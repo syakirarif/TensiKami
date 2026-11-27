@@ -1673,3 +1673,8 @@ Entry template:
 - **Decisions / deviations:** username tidak dikenal kini dijawab sedikit lebih cepat daripada password salah (tidak ada panggilan Auth); diterima karena username pendek dan akun dibuat admin. Perubahan ini juga menutup risiko batas login per IP Supabase dihabiskan username acak: panggilan Auth hanya terjadi untuk username nyata, maksimal 5 per 15 menit. Lockout per username oleh orang luar tetap mungkin (konsekuensi D20), dibuka lewat SQL di README. Angka rate limit remote tetap perlu dicek owner di dashboard.
 - **Next:** T1.8 bagian owner dan preview.
 
+### 2026-11-27 00:45 · Plan · deviation
+- **Changed:** `.githooks/pre-push` (menjalankan `npm run verify` lalu `npm audit --audit-level=high`, berhenti di kegagalan pertama), skrip `hooks:install` di `package.json` (`git config core.hooksPath .githooks`), README Setup lokal. `core.hooksPath` sudah diatur di repo ini.
+- **Evidence:** hook dijalankan langsung: `verify` exit 0, `check-bundle: OK`, `found 0 vulnerabilities`.
+- **Decisions / deviations:** melengkapi D29 (tanpa CI): gerbang lokal kini otomatis saat push. Hook ada di folder yang ikut ter-commit, tetapi `core.hooksPath` adalah config lokal, jadi mesin lain menjalankan `npm run hooks:install` sekali. `--no-verify` tetap bisa dipakai. Hook tidak menjalankan `test:db` dan `test:e2e` (butuh stack Docker lokal dan lambat); keduanya tetap manual di exit gate fase.
+- **Next:** owner commit; T1.8 bagian owner.

@@ -20,7 +20,8 @@
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > lib/database.types.ts",
     "verify": "npm run lint && npm run typecheck && npm run format:check && npm test && npm run build && npm run check:bundle",
-    "check:bundle": "node scripts/check-bundle.mjs"
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "hooks:install": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.9",

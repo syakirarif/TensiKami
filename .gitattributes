@@ -1,0 +1,2 @@
+# Shell hooks must keep LF; CRLF breaks sh.
+.githooks/* text eol=lf

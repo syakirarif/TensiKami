@@ -21,6 +21,8 @@ User lokal dari `supabase/seed.sql` (dibuat ulang oleh `npm run db:reset`). Pass
 
 E2E (`npm run test:e2e`) butuh stack lokal yang sudah di-reset dan `npm run build`. Playwright berjalan dengan 1 worker; alasannya ada di `playwright.config.ts`.
 
+Pasang hook pre-push sekali per mesin: `npm run hooks:install` (mengarahkan `core.hooksPath` ke `.githooks`). Sesudahnya `git push` menjalankan `npm run verify` dan `npm audit --audit-level=high`, dan ditolak jika salah satunya gagal. Lewati sekali dengan `git push --no-verify`.
+
 Gerbang kualitas lokal (tanpa CI, keputusan D29): `npm run verify`, `npm run test:db` (jalankan dari PowerShell), dan `npm audit --audit-level=high` sebelum commit terakhir tiap fase.
 
 ## Setup remote
