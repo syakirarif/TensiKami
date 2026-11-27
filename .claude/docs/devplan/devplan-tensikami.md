@@ -1594,3 +1594,9 @@ Entry template:
 - **Evidence:** `npx supabase stop` lalu `start` tanpa warning; sign-up lokal `POST /auth/v1/signup` status 422; `npm run db:reset` ok; `npm run test:db` 79 dari 79 (PowerShell); `npm run verify` exit 0; `npm audit --audit-level=high` 0 vulnerabilities. Exit gate Fase 0 semua dicentang.
 - **Decisions / deviations:** setelah `.env.local` diisi nilai remote, `test:db` sempat mengarah ke project remote (gagal `Invalid path specified in request URL`; tidak terlihat ada user terbuat, tidak dicek di dashboard). Pengaman di atas mencegah ulangan. `supabase link` menulis `supabase/.temp/rest-version` = `v17.1` (image Docker tidak ada), sehingga `supabase start` gagal; file cache itu dihapus. Jika `link` dijalankan lagi, hapus file itu lagi. Preview Vercel dilindungi login (tidak dites 200 dari luar).
 - **Next:** Fase 1, menunggu persetujuan owner.
+
+### 2026-11-27 21:15 · Hardening · audit fixes
+- **Changed:** `lib/supabase/server.ts`: cookie `secure` hanya di production (WebKit membuang cookie Secure di `http://localhost`, perlu untuk e2e `webkit-iphone` Fase 1). Baru `lib/env.ts` (`requireEnv`), dipakai `server.ts` dan `admin.ts` sehingga env kosong memberi error bernama. `.env.development.local` (gitignored, nilai stack lokal) membuat `npm run dev` tidak menyentuh database remote; `.env.local` tetap berisi nilai remote. `tests/db/helpers.ts`: pengaman memakai `new URL(url).hostname`. README diperbarui.
+- **Evidence:** `npm run verify` exit 0 (termasuk `check:bundle`); `npm run test:db` (PowerShell) 79 dari 79 lolos.
+- **Decisions / deviations:** dari ponytail-audit; pembuktian cookie WebKit menunggu e2e login di T1.
+- **Next:** Fase 1, menunggu persetujuan owner.

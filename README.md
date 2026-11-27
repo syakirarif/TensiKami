@@ -7,7 +7,7 @@ Pencatat riwayat tensi darah. Rencana dan keputusan ada di `.claude/docs/devplan
 Butuh Node 26.x, npm 11, dan Docker.
 
 1. `npm install`
-2. Salin `.env.example` ke `.env.local`, isi nilainya dari dashboard Supabase. Jangan commit `.env.local`. `npm run test:db` hanya boleh ke stack lokal: simpan nilai dari `npx supabase status -o env` di `.env.test.local` (tes menolak URL remote).
+2. Salin `.env.example` ke `.env.local`, isi nilainya dari dashboard Supabase. Jangan commit `.env.local`. `npm run dev` membaca `.env.development.local` (nilai stack lokal dari `npx supabase status -o env`) di atas `.env.local`, jadi dev tidak menyentuh database remote. `npm run test:db` hanya boleh ke stack lokal: simpan nilai dari `npx supabase status -o env` di `.env.test.local` (tes menolak URL remote).
 3. `npx supabase start` lalu `npm run db:reset`
 4. `npm run dev`
 
