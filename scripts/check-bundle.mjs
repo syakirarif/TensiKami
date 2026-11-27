@@ -12,16 +12,19 @@ const SECRET_NAMES = [
 const PREFIXES = ["sb_secret_", "AIza"];
 const STATIC_DIR = ".next/static";
 
-const fileEnv = existsSync(".env.local")
-  ? parseEnv(readFileSync(".env.local", "utf8"))
-  : {};
-const env = { ...fileEnv, ...process.env };
+// .env.prod holds the production keys; Next never loads it, but they must not leak either.
+const envs = [".env.local", ".env.prod"]
+  .filter((file) => existsSync(file))
+  .map((file) => parseEnv(readFileSync(file, "utf8")));
+envs.push(process.env);
 
 const needles = [
-  ...SECRET_NAMES.filter((name) => env[name]).map((name) => ({
-    label: name,
-    value: env[name],
-  })),
+  ...SECRET_NAMES.flatMap((name) =>
+    [...new Set(envs.map((env) => env[name]).filter(Boolean))].map((value) => ({
+      label: name,
+      value,
+    })),
+  ),
   ...PREFIXES.map((prefix) => ({ label: `prefix ${prefix}`, value: prefix })),
 ];
 

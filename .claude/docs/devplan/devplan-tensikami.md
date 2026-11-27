@@ -1606,3 +1606,9 @@ Entry template:
 - **Evidence:** `npm run verify` exit 0.
 - **Decisions / deviations:** Vercel mengisi `VERCEL=1` di build dan runtime, jadi produksi dan preview tetap Secure. Menjalankan `next start` lokal di belakang HTTPS tidak otomatis Secure. Pembuktian cookie WebKit menunggu e2e login di T1.
 - **Next:** Fase 1, menunggu persetujuan owner.
+
+### 2026-11-27 22:00 · Env · deviation
+- **Changed:** owner memindahkan kunci production ke `.env.prod`, membuat `.env.local` baru untuk stack lokal, dan menghapus `.env.development.local` serta `.env.test.local`. `scripts/check-bundle.mjs` mencari nilai secret dari `.env.local` dan `.env.prod`. README Setup lokal diperbarui.
+- **Evidence:** `npm run verify` exit 0, `check-bundle` 5 pola (3 nilai secret); `npm run test:db` (PowerShell) 79 dari 79 lolos; `.env.local` mengarah ke `127.0.0.1`.
+- **Decisions / deviations:** menggantikan susunan env pada entri 20:50 dan 21:15.
+- **Next:** Fase 1, menunggu persetujuan owner.
