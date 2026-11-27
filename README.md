@@ -80,4 +80,4 @@ where email = '<username>@<USERNAME_EMAIL_DOMAIN>';
 
 Jika akun terkunci karena 5 percobaan gagal, tunggu 15 menit atau hapus catatannya: `delete from public.login_attempts where username = '<username>';`
 
-Vercel Production wajib berisi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (dipakai pembatas percobaan login), dan `USERNAME_EMAIL_DOMAIN`. Tanpa salah satunya semua halaman membalas 500.
+Vercel Production wajib berisi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (dipakai pembatas percobaan login), dan `USERNAME_EMAIL_DOMAIN`. Jika `SUPABASE_SECRET_KEY` atau `USERNAME_EMAIL_DOMAIN` kosong, halaman tetap tampil tetapi login gagal dengan "Gagal masuk. Coba lagi.". Jika kunci Supabase lainnya kosong, halaman membalas error.

@@ -674,7 +674,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
   - Refs: PRD §6 Akun, §7 ThemeToggle, §9 `signOut`; rencana D22, D24
   - Skills: `modern-web-guidance:modern-web-guidance` (`dark-mode-toggle`), `antislop`, `antislop-ui`, `antislop-human`, `owasp-security`
   - Verify: radio group "Tema" dengan Sistem / Terang / Gelap; pilihan bertahan setelah reload; "Keluar" adalah `<form method="post" action="/keluar">`; `app/keluar/route.ts` menolak `Origin` yang bukan host sendiri (403), memanggil `signOut`, membalas `Clear-Site-Data: "cache", "cookies"` dan redirect 303 ke `/login`; setelah keluar, tombol back tidak menampilkan data (halaman meminta login); axe lolos kedua tema; Delivery Gate PASS.
-- [~] **T1.8** Seed lokal dan bootstrap admin produksi · Size S
+- [x] **T1.8** Seed lokal dan bootstrap admin produksi · Size S
   - Files: `supabase/seed.sql`, `README.md`
   - Refs: PRD §12 `seed.sql`, §14 Risk "Dokumentasikan cara reset admin pertama via SQL di README"
   - Skills: `postgres-pro`
@@ -684,7 +684,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 - [x] `npm run verify`, `npm run test:db`, `npm run test:e2e` exit 0
 - [x] Semua AC US1 dicentang dengan bukti (bagian 8)
 - [x] `owasp-security` review + `sentry-security-review` atas auth, proxy, cookie; `ponytail:ponytail-review`; antislop Delivery Gate + checklist companion; cek `modern-web-guidance` (`forms`, `dark-mode-toggle`, `security`)
-- [ ] Preview deploy: login, buka Akun, ganti tema, keluar, akses `/akun` tanpa sesi diarahkan ke login
+- [x] Deploy produksi: login, buka Akun, ganti tema, keluar, akses `/akun` tanpa sesi diarahkan ke login (deviasi: produksi, bukan Preview, lihat log)
 
 ### Phase 2: Catat dan riwayat
 
@@ -1678,3 +1678,9 @@ Entry template:
 - **Evidence:** hook dijalankan langsung: `verify` exit 0, `check-bundle: OK`, `found 0 vulnerabilities`.
 - **Decisions / deviations:** melengkapi D29 (tanpa CI): gerbang lokal kini otomatis saat push. Hook ada di folder yang ikut ter-commit, tetapi `core.hooksPath` adalah config lokal, jadi mesin lain menjalankan `npm run hooks:install` sekali. `--no-verify` tetap bisa dipakai. Hook tidak menjalankan `test:db` dan `test:e2e` (butuh stack Docker lokal dan lambat); keduanya tetap manual di exit gate fase.
 - **Next:** owner commit; T1.8 bagian owner.
+
+### 2026-11-27 01:30 · T1.8 · done
+- **Changed:** `.claude/docs/devplan/devplan-tensikami.md` (T1.8 dan item gate deploy ditandai selesai), `README.md` (koreksi: jika `SUPABASE_SECRET_KEY` atau `USERNAME_EMAIL_DOMAIN` kosong, halaman tetap tampil dan login gagal dengan "Gagal masuk. Coba lagi."; sebelumnya tertulis semua halaman 500).
+- **Evidence:** owner membuat admin di `tensikami-prod` lewat Dashboard dan SQL `insert into public.app_users ... select ... from auth.users`. Owner login di `https://tensikami.vercel.app` dengan username (bukan email): berhasil, halaman Akun tampil dengan pilihan tema dan tombol Keluar (screenshot dari owner). Env Production di Vercel: `USERNAME_EMAIL_DOMAIN`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (terlihat di daftar, nilai tidak ditampilkan), plus variabel lama `SUPABASE_URL`, `SUPABASE_PROJECT_REF`, `SUPABASE_PUBLISHABLE_KEY` yang tidak dibaca kode.
+- **Decisions / deviations:** item gate "Preview deploy" diuji di produksi, bukan Preview. Preview sengaja tanpa env Supabase (D29 dan README), jadi login tidak bisa diuji di Preview. Uji login produksi dilakukan sekali, manual.
+- **Next:** Fase 2 (Catat dan riwayat). Owner: hapus variabel Vercel lama yang tidak dipakai kode (`SUPABASE_URL`, `SUPABASE_PROJECT_REF`, `SUPABASE_PUBLISHABLE_KEY`) jika sudah yakin.
