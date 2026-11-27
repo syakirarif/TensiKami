@@ -692,62 +692,62 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 **Covers:** US2, US3; D6, D13, D14.
 **Entry:** Exit gate fase 1 lolos.
 
-- [ ] **T2.1** `lib/bp.ts` bagian 1: kategori, periode default, tensi sangat tinggi · Size S
+- [x] **T2.1** `lib/bp.ts` bagian 1: kategori, periode default, tensi sangat tinggi · Size S
   - Files: `lib/bp.ts`, `lib/bp.test.ts`
   - Refs: PRD §6 Kategori per pengukuran, §8 `period`, §6 Peringatan tensi sangat tinggi, §13 US5 nilai uji kategori
   - Skills: `superpowers:test-driven-development`
   - Verify: `npm test -- lib/bp.test.ts` lolos dengan nilai di 5.6.
-- [ ] **T2.2** Skema input pengukuran · Size S
+- [x] **T2.2** Skema input pengukuran · Size S
   - Files: `lib/schemas.ts`, `lib/schemas.test.ts`
   - Refs: PRD §13 US2 Validasi, §8 Reading
   - Skills: `superpowers:test-driven-development`
   - Verify: `npm test -- lib/schemas.test.ts` lolos; pesan per field berbahasa Indonesia.
-- [ ] **T2.3** Resolver profil aktif · Size S
+- [x] **T2.3** Resolver profil aktif · Size S
   - Files: `lib/data/active-profile.ts`
   - Refs: PRD §10 Profil aktif "URL ?p=<id> + cookie last_profile"
   - Skills: `react-expert`
   - Verify: urutan `?p=` (jika milik user) lalu cookie `last_profile` lalu profil pertama; `?p=` milik akun lain diabaikan (RLS mengembalikan kosong); diuji di `e2e/catat.spec.ts` dan `e2e/profil.spec.ts` (T3.5).
-- [ ] **T2.4** Aksi create/update/delete reading + cek duplikat · Size M
+- [x] **T2.4** Aksi create/update/delete reading + cek duplikat · Size M
   - Files: `lib/actions/readings.ts`, `lib/data/readings.ts`, `tests/db/readings.test.ts`
   - Refs: PRD §9 Server Actions, §13 US2 edge case duplikat ±2 menit, US3 RLS
   - Skills: `owasp-security`, `react-expert`
   - Verify: `npm run test:db -- tests/db/readings.test.ts` lolos: input invalid ditolak zod; insert dengan pengukuran lain ±2 menit membalas `needsConfirm` kecuali `confirmDuplicate` atau `seq=2`; user B tidak bisa update/delete reading user A; `updated_at` berubah saat update.
-- [ ] **T2.5** ReadingForm: field inti dan perilaku validasi · Size M
+- [x] **T2.5** ReadingForm: field inti dan perilaku validasi · Size M
   - Files: `components/readings/reading-form.tsx`, `e2e/catat.spec.ts`
   - Refs: PRD §6 Interaction Model langkah 3, 5; §13 US2 field, keyboard angka, waktu ukur
   - Skills: `modern-web-guidance:modern-web-guidance` (`forms`, `validate-input-after-interaction`, `accessible-error-announcement`), `antislop`, `antislop-ui`, `antislop-human`, `antislop-layoutmobile`, `react-expert`
   - Verify: urutan SYS, DIA, PULSE dengan label persis "SYS (mmHg)", "DIA (mmHg)", "PULSE (/menit)"; `type="text" inputmode="numeric" enterkeyhint="next"` tanpa auto-advance; waktu ukur default sekarang di zona akun dan > 5 menit ke depan ditolak; error tampil setelah blur atau submit, terhubung `aria-describedby`, fokus ke field invalid pertama saat submit; tombol "Simpan pengukuran"; `e2e/catat.spec.ts` lolos; Delivery Gate PASS.
-- [ ] **T2.6** ReadingForm: opsi lanjutan, periode otomatis, BpCategoryChip · Size M
+- [x] **T2.6** ReadingForm: opsi lanjutan, periode otomatis, BpCategoryChip · Size M
   - Files: `components/readings/reading-form.tsx`, `components/readings/bp-category-chip.tsx`
   - Refs: PRD §13 US2 opsi lanjutan, periode, chip; rencana D14
   - Skills: `modern-web-guidance:modern-web-guidance`, `antislop`, `antislop-ui`, `antislop-human`, `react-expert`
   - Verify: `<details>` "Opsi lanjutan" tertutup default berisi checkbox "Manset terpasang benar (ikon OK)", "Detak tidak teratur terdeteksi", radio Lengan (Kiri / Kanan), radio "Sudah minum obat tensi" (Ya / Tidak), "Catatan" maks 500 karakter dengan penghitung; Periode (Pagi / Malam / Lainnya) terisi dari jam ukur dan berhenti mengikuti jam setelah user memilih sendiri; chip muncul saat SYS dan DIA valid dengan label teks kategori dan Popover "Acuan klasifikasi klinik PERHI 2021. Satu kali ukur bukan diagnosis." yang terbuka dengan tap dan Enter; Delivery Gate PASS.
-- [ ] **T2.7** MeasurementGuide · Size S
+- [x] **T2.7** MeasurementGuide · Size S
   - Files: `components/readings/measurement-guide.tsx`
   - Refs: PRD §6 Panduan ukur, §13 US2 "terbuka otomatis di 3 kunjungan pertama"
   - Skills: `modern-web-guidance:modern-web-guidance`, `antislop`, `antislop-ui`, `antislop-copywriting`
   - Verify: `<details>` berisi checklist persis PRD §6; terbuka di kunjungan 1 sampai 3 ke Catat (penghitung di `localStorage`, tanpa data pribadi), tertutup di kunjungan ke-4 (`e2e/catat.spec.ts`).
-- [ ] **T2.8** Alur halaman Catat · Size M
+- [x] **T2.8** Alur halaman Catat · Size M
   - Files: `app/(app)/catat/page.tsx`, `components/readings/catat-flow.tsx`, `components/shell/offline-banner.tsx`, `components/shell/confirm-dialog.tsx`, `e2e/catat.spec.ts`
   - Refs: PRD §6 Interaction Model langkah 6 sampai 9, Error state, Peringatan tensi sangat tinggi; §13 US2
   - Skills: `modern-web-guidance:modern-web-guidance` (`dialog`, `persistent-toast-notifications`), `antislop`, `antislop-ui`, `antislop-human`, `antislop-copywriting`, `react-expert`
   - Verify: `e2e/catat.spec.ts` lolos: simpan sukses mengarahkan ke Beranda dengan toast "Tersimpan" berisi aksi "Catat pengukuran ke-2" (tidak hilang otomatis, punya tombol tutup); aksi membuka `/catat?p=<id>&seq=2&period=<p>&arm=<a>&at=<+1 menit>`; di `seq=2` selisih SYS > 10 mmHg dari pengukuran sebelumnya di sesi menampilkan "Selisih lebih dari 10 mmHg. Disarankan ukur sekali lagi."; duplikat ±2 menit membuka dialog "Sepertinya sudah tercatat. Simpan lagi?" kecuali `seq=2`; nilai ≥ 180 atau ≥ 110 menampilkan dialog peringatan IGD (teks PRD §6) setelah simpan sebelum pindah ke Beranda; gagal jaringan (route diblokir di test) menampilkan "Gagal menyimpan. Coba lagi." di atas tombol + "Coba lagi" dengan isian utuh; offline menampilkan banner PRD dan menonaktifkan tombol simpan; tombol "Menyimpan…" nonaktif selama proses; Delivery Gate PASS.
-- [ ] **T2.9** LatestReadingCard dan tombol empty state Beranda · Size S
+- [x] **T2.9** LatestReadingCard dan tombol empty state Beranda · Size S
   - Files: `components/readings/latest-reading-card.tsx`, `app/(app)/page.tsx`
   - Refs: PRD §6 Kartu pengukuran terakhir, Identity motif; §13 US2 "data baru tampil di kartu terakhir"
   - Skills: `modern-web-guidance:modern-web-guidance`, `antislop`, `antislop-ui`, `antislop-human`, `react-expert`
   - Verify: angka besar `120/80` tabular dengan `64 bpm` di bawahnya, chip kategori, waktu relatif Indonesia; tanpa data: tombol "Catat pengukuran pertama" ke `/catat`; setelah simpan, kartu menampilkan nilai baru (`e2e/catat.spec.ts`).
-- [ ] **T2.10** Halaman Riwayat: daftar, filter rentang, state · Size M
+- [x] **T2.10** Halaman Riwayat: daftar, filter rentang, state · Size M
   - Files: `app/(app)/riwayat/page.tsx`, `app/(app)/riwayat/loading.tsx`, `app/(app)/riwayat/error.tsx`, `components/readings/reading-list.tsx`, `e2e/riwayat.spec.ts`
   - Refs: PRD §6 Riwayat, §10 Rentang, §13 US3
   - Skills: `modern-web-guidance:modern-web-guidance` (`responsive-table`), `antislop`, `antislop-ui`, `antislop-human`, `antislop-layoutmobile`, `react-expert`
   - Verify: dikelompokkan per tanggal lokal, terbaru dulu, default 30 hari; filter 7 / 30 / 90 / tanggal kustom tersimpan di URL; baris: jam, `SYS/DIA`, PULSE, chip, ikon detak tidak teratur dengan teks alternatif "Detak tidak teratur"; kosong: "Tidak ada pengukuran di rentang ini." + "Lihat semua" (menghapus filter rentang); skeleton saat loading; Delivery Gate PASS.
-- [ ] **T2.11** Ubah dan hapus pengukuran · Size M
+- [x] **T2.11** Ubah dan hapus pengukuran · Size M
   - Files: `app/(app)/riwayat/[id]/edit/page.tsx`, `components/readings/reading-list.tsx`, `components/shell/confirm-dialog.tsx`, `e2e/riwayat.spec.ts`
   - Refs: PRD §13 US3 "Ubah membuka form terisi", "Hapus meminta konfirmasi, lalu baris hilang tanpa reload penuh"; §6 Hapus pengukuran
   - Skills: `modern-web-guidance:modern-web-guidance` (`dialog`), `antislop`, `antislop-human`, `react-expert`
   - Verify: edit membuka ReadingForm terisi, simpan memperbarui `updated_at`; id milik akun lain memberi 404; hapus membuka `<dialog>` dengan fokus awal di "Batal", Escape menutup, konfirmasi menghapus baris tanpa navigasi penuh; `e2e/riwayat.spec.ts` lolos; Delivery Gate PASS.
-- [ ] **T2.12** BottomNav menambah Catat dan Riwayat · Size S
+- [x] **T2.12** BottomNav menambah Catat dan Riwayat · Size S
   - Files: `components/shell/bottom-nav.tsx`
   - Refs: PRD §6 Navigasi mobile
   - Skills: `modern-web-guidance:modern-web-guidance`, `antislop-ui`, `antislop-layoutmobile`
@@ -1684,3 +1684,18 @@ Entry template:
 - **Evidence:** owner membuat admin di `tensikami-prod` lewat Dashboard dan SQL `insert into public.app_users ... select ... from auth.users`. Owner login di `https://tensikami.vercel.app` dengan username (bukan email): berhasil, halaman Akun tampil dengan pilihan tema dan tombol Keluar (screenshot dari owner). Env Production di Vercel: `USERNAME_EMAIL_DOMAIN`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (terlihat di daftar, nilai tidak ditampilkan), plus variabel lama `SUPABASE_URL`, `SUPABASE_PROJECT_REF`, `SUPABASE_PUBLISHABLE_KEY` yang tidak dibaca kode.
 - **Decisions / deviations:** item gate "Preview deploy" diuji di produksi, bukan Preview. Preview sengaja tanpa env Supabase (D29 dan README), jadi login tidak bisa diuji di Preview. Uji login produksi dilakukan sekali, manual.
 - **Next:** Fase 2 (Catat dan riwayat). Owner: hapus variabel Vercel lama yang tidak dipakai kode (`SUPABASE_URL`, `SUPABASE_PROJECT_REF`, `SUPABASE_PUBLISHABLE_KEY`) jika sudah yakin.
+
+### 2026-11-28 03:00 · T2.1 sampai T2.12 · done
+- **Changed:** `lib/bp.ts`, `lib/range.ts`, `lib/schemas.ts` (`makeReadingSchema(timeZone)`), `lib/data/readings.ts`, `lib/data/active-profile.ts`, `lib/data/account.ts`, `lib/actions/readings.ts` (`lib/data/profiles.ts` dihapus, digantikan resolver); `app/(app)/catat/` (page, loading), `app/(app)/riwayat/(list)/` (page, loading, error), `app/(app)/riwayat/[id]/edit/page.tsx`, `app/(app)/(beranda)/` (Beranda dan loading dipindah ke route group), `app/(app)/not-found.tsx`; `components/readings/` (reading-form, bp-category-chip, measurement-guide, catat-flow, latest-reading-card, reading-list, edit-reading-form, igd-warning), `components/shell/` (confirm-dialog, offline-banner, app-shell dengan Toaster, bottom-nav), `components/ui/` (field-error, popover, sonner); test `lib/*.test.ts`, `tests/db/readings.test.ts`, `tests/db/active-profile.test.ts`, `e2e/catat.spec.ts`, `e2e/riwayat.spec.ts`, `e2e/a11y.spec.ts`; dependency `date-fns` 4.4.0, `@date-fns/tz` 1.5.0 (bagian 3); screenshot `docs/evidence/t2-*.png`; `.prettierignore` (`.superpowers/`).
+- **Evidence:** dikerjakan dalam 4 batch subagent (Opus, effort xhigh, permintaan owner), setiap batch direview spec + kualitas, lalu review seluruh fase dan satu gelombang fix. Hasil akhir: `npm run verify` exit 0; `npm test` 94/94; `npm run test:db` (PowerShell) 121/121; `npm run test:e2e` 140/140 (Chromium 360x800 dan WebKit iPhone). Delivery Gate antislop PASS per batch (laporan di `.superpowers/sdd/devplan-tensikami/batch-*-report.md`, folder lokal yang tidak di-commit). Seed `budi` tetap tanpa pengukuran; spec fase 2 membuat user uji sendiri.
+- **Decisions / deviations:**
+  - Waktu ukur diisi sebagai waktu dinding `YYYY-MM-DDTHH:mm` di zona akun; server membaca zona dari `app_users.timezone`, tidak dari client.
+  - Saran selisih SYS > 10 mmHg tampil langsung di form saat `seq=2`. Toast "Tersimpan" dengan aksi "Catat pengukuran ke-2" hanya muncul setelah simpan pertama.
+  - "Lihat semua" memakai `?range=all`; filter `?range=7|30|90` dan `?from=&to=`.
+  - Peringatan IGD juga tampil setelah mengubah pengukuran ke nilai sangat tinggi.
+  - Update tidak pernah mengubah `profile_id`.
+  - Halaman edit dengan id milik akun lain atau tidak ada membalas HTTP 404. Caranya: `loading.tsx` dibatasi ke Beranda dan daftar Riwayat lewat route group; tanpa itu streaming membuat status 200.
+  - Teks baru di luar PRD, untuk ditinjau owner: pesan validasi field ("Isi SYS.", "SYS harus angka 50 sampai 299.", "DIA harus lebih kecil dari SYS.", "Waktu ukur tidak boleh lebih dari 5 menit ke depan.", dan lainnya), "Gagal menghapus. Coba lagi.", "Pengukuran tidak ditemukan. Mungkin sudah dihapus.", "Halaman tidak ditemukan", "Kembali ke Riwayat".
+  - Sisa yang diketahui: pesan error 5 menit memanjang jadi 2 baris di layar 360px dan masih menggeser radio periode satu baris. Minor ditunda: link `seq=2` lama mengisi waktu lampau; tombol tutup toast 48px menutupi ikon; teks 404 khusus pengukuran; `addDays` di `lib/range.ts` memakai zona server; nav punya 4 item sehingga Catat belum benar-benar di tengah.
+  - Pelanggaran proses: satu subagent menjalankan `git checkout --` tanpa path. Tidak ada yang berubah (diff dicek utuh).
+- **Next:** owner commit. Owner: T2.13 (stopwatch 5 kali di HP, median ≤ 20 s) dan uji deploy exit gate (catat 2 pengukuran berurutan, ubah 1, hapus 1, keyboard saja). Lalu Fase 3.
