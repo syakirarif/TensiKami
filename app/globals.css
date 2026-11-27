@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Nilai dari DESIGN.md bagian 4, 5, 7. Tema gelap lewat kelas .dark (next-themes, D24). */
+:root {
+  color-scheme: light;
+  --bg: #f6f3ee;
+  --surface: #ffffff;
+  --text: #23201c;
+  --text-muted: #5c554c;
+  --border-strong: #857c70;
+  --divider: #e4ded4;
+  --primary: #0b5d59;
+  --primary-hover: #084744;
+  --on-primary: #ffffff;
+  --focus: #0b5d59;
+  --error: #a52a1f;
+  --cat-normal: #2d7a47;
+  --cat-normal-tinggi: #8a6400;
+  --cat-derajat-1: #c2410c;
+  --cat-derajat-2: #9f1239;
+  --on-cat: #ffffff;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #171513;
+  --surface: #221f1b;
+  --text: #f3eee7;
+  --text-muted: #b9b0a4;
+  --border-strong: #8e8477;
+  --divider: #3a352f;
+  --primary: #5bc2b8;
+  --primary-hover: #7fd3ca;
+  --on-primary: #0a2220;
+  --focus: #7fd3ca;
+  --error: #ff8a80;
+  --cat-normal: #5dbb7c;
+  --cat-normal-tinggi: #e0b53e;
+  --cat-derajat-1: #f08c52;
+  --cat-derajat-2: #f27ca0;
+  --on-cat: #161310;
+}
+
+@theme inline {
+  --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-border-strong: var(--border-strong);
+  --color-divider: var(--divider);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-focus: var(--focus);
+  --color-error: var(--error);
+  --color-cat-normal: var(--cat-normal);
+  --color-cat-normal-tinggi: var(--cat-normal-tinggi);
+  --color-cat-derajat-1: var(--cat-derajat-1);
+  --color-cat-derajat-2: var(--cat-derajat-2);
+  --color-on-cat: var(--on-cat);
+
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-full: 9999px;
+
+  --shadow-dialog: 0 12px 32px rgb(0 0 0 / 0.18);
+
+  --text-caption: 0.9375rem;
+  --text-caption--line-height: 1.45;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.55;
+  --text-title: 1.1875rem;
+  --text-title--line-height: 1.35;
+  --text-h2: 1.375rem;
+  --text-h2--line-height: 1.3;
+  --text-h1: 1.625rem;
+  --text-h1--line-height: 1.25;
+  --text-bp-input: 2rem;
+  --text-bp-input--line-height: 1.2;
+  --text-bp-pulse: 1.25rem;
+  --text-bp-pulse--line-height: 1.3;
+  --text-bp-reading: 3rem;
+  --text-bp-reading--line-height: 1.05;
+}
+
+@layer base {
+  /* Ukuran di body, bukan html: pengaturan ukuran teks browser tetap berlaku (DESIGN.md bagian 3). */
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Cegah zoom otomatis iOS saat fokus. */
+  input,
+  select,
+  textarea,
+  button {
+    font-size: max(1rem, 1em);
+  }
+
+  :is(
+      a[href],
+      button,
+      summary,
+      select,
+      label[for],
+      [role="button"],
+      [role="tab"],
+      [role="switch"],
+      input:is([type="checkbox"], [type="radio"], [type="submit"])
+    ):not(:disabled, [aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  :is(button, input, select, textarea):disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    [role="button"],
+    [role="tab"],
+    [role="switch"] {
+      transition-property: background-color, border-color, color, opacity;
+      transition-duration: 150ms;
+      transition-timing-function: ease-out;
+    }
+  }
+}
