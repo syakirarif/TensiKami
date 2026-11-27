@@ -1,10 +1,11 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeSlash, WarningCircle } from "@phosphor-icons/react";
+import { Eye, EyeSlash } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
+import { FieldError } from "@/components/ui/field-error";
 import { signIn } from "@/lib/actions/auth";
 import { safeNext } from "@/lib/auth";
 import { type LoginInput, loginSchema } from "@/lib/schemas";
@@ -126,19 +127,5 @@ export function LoginForm({ next }: { next: string | null }) {
         {pending ? "Sedang masuk…" : "Masuk"}
       </button>
     </form>
-  );
-}
-
-function FieldError({ id, text }: { id: string; text: string }) {
-  return (
-    <p id={id} className="flex items-start gap-2 text-error">
-      <WarningCircle
-        size={20}
-        weight="bold"
-        aria-hidden="true"
-        className="mt-0.5 shrink-0"
-      />
-      {text}
-    </p>
   );
 }

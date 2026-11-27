@@ -225,6 +225,35 @@
     border: 1.5px dashed var(--border-strong);
   }
 
+  /* DESIGN.md bagian 7: the dialog is the only layer above the page, so only it has a shadow. */
+  .dialog {
+    width: min(100% - 2rem, 28rem);
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 1.25rem;
+    background: var(--surface);
+    color: var(--text);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-dialog);
+  }
+  .dialog[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .dark .dialog {
+    border: 1px solid var(--divider);
+  }
+  /* Without these, scrolling over the backdrop or inside the dialog scrolls the page behind it. */
+  .dialog:modal {
+    overscroll-behavior: contain;
+  }
+  .dialog::backdrop {
+    background: rgb(0 0 0 / 0.5);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
   @media (min-width: 640px) {
     .card {
       padding: 1.25rem;

@@ -7,7 +7,11 @@ export const BUDI = {
   nickname: "Budi",
 };
 
-export async function login(page: Page, user = BUDI, path = "/login") {
+export async function login(
+  page: Page,
+  user: { username: string; password: string } = BUDI,
+  path = "/login",
+) {
   await page.goto(path);
   await page.getByLabel("Username").fill(user.username);
   await page.getByLabel("Password", { exact: true }).fill(user.password);

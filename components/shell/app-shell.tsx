@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BottomNav } from "@/components/shell/bottom-nav";
+import { Toaster } from "@/components/ui/sonner";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -29,6 +30,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
       <BottomNav />
+      {/* One named region for every toast (plan 5.4); top, so it never covers the bottom nav. */}
+      <Toaster position="top-center" containerAriaLabel="Notifikasi" />
     </>
   );
 }

@@ -40,6 +40,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast: "cn-toast",
+          // Important: Sonner's own styles are unlayered and set 20px; DESIGN.md bagian 6 asks 48px.
+          closeButton: "!size-12",
+          actionButton: "!min-h-12 !px-4 !text-body",
         },
       }}
       {...props}

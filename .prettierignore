@@ -1,4 +1,5 @@
 .claude/
+.superpowers/
 package-lock.json
 lib/database.types.ts
 supabase/.temp

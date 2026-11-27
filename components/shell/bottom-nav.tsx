@@ -1,17 +1,27 @@
 "use client";
 
-import { House, type Icon, UserCircle } from "@phosphor-icons/react";
+import {
+  ClockCounterClockwise,
+  House,
+  type Icon,
+  Plus,
+  UserCircle,
+} from "@phosphor-icons/react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
-// R-24: only pages that exist. Riwayat, Catat and Pengingat join when their phases ship.
+// R-24: only pages that exist. Pengingat joins when its phase ships.
 const ITEMS: { href: string; label: string; icon: Icon }[] = [
   { href: "/", label: "Beranda", icon: House },
+  { href: "/riwayat", label: "Riwayat", icon: ClockCounterClockwise },
+  { href: "/catat", label: "Catat", icon: Plus },
   { href: "/akun", label: "Akun", icon: UserCircle },
 ];
 
 export function BottomNav() {
   const pathname = usePathname();
+  // PRD §10: the active profile travels with ?p= between pages.
+  const p = useSearchParams().get("p");
   return (
     <nav
       aria-label="Menu utama"
@@ -21,20 +31,30 @@ export function BottomNav() {
         {ITEMS.map(({ href, label, icon: ItemIcon }) => {
           const active =
             href === "/" ? pathname === "/" : pathname.startsWith(href);
+          // DESIGN.md bagian 4: Catat is the one nav item with a full teal block.
+          const primary = href === "/catat";
           return (
             <li key={href} className="flex-1">
               <Link
-                href={href}
+                href={p ? `${href}?p=${encodeURIComponent(p)}` : href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 px-2 py-1.5 text-caption hover:bg-bg ${
+                className={`group flex min-h-14 flex-col items-center justify-center gap-0.5 px-2 py-1.5 text-caption hover:bg-bg ${
                   active ? "font-semibold text-primary" : "text-text-muted"
                 }`}
               >
-                <ItemIcon
-                  size={24}
-                  weight={active ? "fill" : "bold"}
-                  aria-hidden="true"
-                />
+                <span
+                  className={
+                    primary
+                      ? "flex h-8 w-12 items-center justify-center rounded-md bg-primary text-on-primary group-hover:bg-primary-hover"
+                      : "flex h-8 items-center"
+                  }
+                >
+                  <ItemIcon
+                    size={24}
+                    weight={active ? "fill" : "bold"}
+                    aria-hidden="true"
+                  />
+                </span>
                 {label}
               </Link>
             </li>
