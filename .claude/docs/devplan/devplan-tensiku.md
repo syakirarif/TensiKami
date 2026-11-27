@@ -620,7 +620,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
   - Refs: PRD §11 Styling; rencana D13, D14, D19
   - Skills: `modern-web-guidance:modern-web-guidance`, `antislop-ui`
   - Verify: `npx shadcn@4.23.1 init` lalu `add dropdown-menu popover switch sonner`; `components.json` `iconLibrary` diset ke Phosphor jika didukung, jika tidak jalankan `npx shadcn@4.23.1 migrate icons` atau ganti impor manual; `npm ls lucide-react tw-animate-css` tidak menemukan paket; `npm run verify` exit 0.
-- [ ] **T0.15** Remote: Supabase, Vercel, dan deploy preview · Size M
+- [~] **T0.15** Remote: Supabase, Vercel, dan deploy preview · Size M
   - Files: `README.md` (bagian Setup remote)
   - Refs: PRD §15 langkah 2, 3; rencana 6, D26, A6
   - Skills: `postgres-pro`
@@ -630,7 +630,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 - [ ] `npm run verify` exit 0 dan `npm run test:db` exit 0 di lokal; `npm audit --audit-level=high` exit 0
 - [ ] Standar di Covers punya bukti: RLS test 2 user lolos, `check:bundle` terbukti mendeteksi secret palsu, header lolos
 - [ ] `DESIGN.md` disetujui owner (tanggal di log)
-- [ ] Review: `ponytail:ponytail-review` atas migrasi dan config; `postgres-pro` review migrasi; temuan diperbaiki atau dicatat
+- [x] Review: `ponytail:ponytail-review` atas migrasi dan config; `postgres-pro` review migrasi; temuan diperbaiki atau dicatat
 - [ ] Preview Vercel membalas 200; `npx supabase db push` ke remote sukses
 
 ### Phase 1: Login dan sesi
@@ -1535,3 +1535,38 @@ Entry template:
 - **Evidence:** run CI `45927003838` dan `45928056158` berakhir `startup_failure` (0 detik). Penyebab: billing akun GitHub bermasalah (keterangan owner). `npm audit --audit-level=high`: `found 0 vulnerabilities`, exit 0. `npm run verify` exit 0 (lihat entri T0.13 dan T0.14).
 - **Decisions / deviations:** owner memutuskan tanpa GitHub Actions. Gerbang kualitas pindah ke lokal: `npm run verify` dan `npm audit --audit-level=high` sebelum commit terakhir tiap fase; Vercel build saat T0.15 jadi pemeriksa kedua. Konsekuensi: tidak ada pemblokir otomatis, jadi disiplin owner dan agent yang menjaga. Entri log T0.5 sebelumnya (blocked) tetap sebagai riwayat.
 - **Next:** T0.15 (owner membuat project Supabase dan Vercel)
+
+### 2026-11-27 12:15 · T0.15 · started
+- **Changed:** rencana (T0.15 `[~]`). Tidak ada file kode.
+- **Evidence:** screenshot dari HP owner (tidak disimpan di repo):
+  - Vercel production deployment `Ready`, commit `89543bc`, domain `tensiku-two.vercel.app`, halaman membalas dan menampilkan "Tensiku".
+  - Vercel Settings > Build and Deployment: Node.js Version `26.x`.
+  - Vercel Settings > Functions: Function Region `sin1` tersimpan setelah `iad1` dicabut (Hobby maksimal 1 region), lalu redeploy.
+  - Project Supabase dan Vercel sudah dibuat owner dan terhubung ke repo GitHub. Opsi Supabase: Data API, auto-grant, dan auto-RLS semua ON.
+- **Decisions / deviations:** none. URL produksi publik (tanpa Vercel Authentication); aman selama app kosong, Deployment Protection atau login wajib sebelum data kesehatan masuk (Fase 1).
+- **Blocked:** `supabase login`, `link`, `db push`, `.env.local`, env Vercel, tes sign-up remote, Security Advisor menunggu owner di laptop.
+- **Next:** daftar nama env Vercel dari owner; lalu `link` dan `db push`.
+
+### 2026-11-27 12:30 · T0.15 · deviation
+- **Changed:** rencana (log saja). Env Vercel diubah oleh owner di dashboard.
+- **Evidence:** screenshot daftar env Vercel (nilai tersamar). Integrasi Supabase membuat variabel Production: `POSTGRES_*` (8), `SUPABASE_JWT_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, selain `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_PROJECT_REF`. Owner menghapus 12 variabel yang tidak dipakai (password DB, JWT secret, service role key, key anon lama). Preview tidak punya env (R32).
+- **Decisions / deviations:** nama env Vercel dari integrasi sama dengan bagian 6 untuk 3 variabel yang dipakai; sisanya tidak dipakai. Jika integrasi menambahkan ulang variabel yang dihapus, hapus lagi atau biarkan; tidak ada kode yang membacanya.
+- **Next:** owner di laptop: `supabase login`, `link`, `db push`, `.env.local`.
+### 2026-11-27 12:45 · Phase 0 exit gate · gate
+- **Changed:** `supabase/migrations/20261126181929_0001_init.sql` (3 komentar pemisah dekoratif `-- Tables ---`, `-- Indexes ---`, `-- Triggers ---` dihapus; tanpa perubahan SQL; migrasi belum di-push), rencana (log ini, centang exit gate Review).
+- **Evidence:**
+  - `postgres-pro` atas migrasi dan `supabase/config.jsonc`: RLS aktif di 7 tabel; setiap policy cocok dengan tabel Access control 5.1 dan memakai `(select auth.uid())`; `is_admin()` `security definer`, `set search_path = ''`, execute dicabut dari `public, anon`; column grant D7 ada; check constraint sesuai 5.2; 6 index sesuai T0.7; trigger `updated_at`, `weight_updated_at`, profil default ada; `reminders.profile_id on delete set null` sesuai persetujuan owner. Remote dengan Data API, auto-grant, auto-RLS ON: tidak ada yang bertabrakan (`enable row level security` idempoten; grant default ke anon/authenticated sama dengan lokal dan dibatasi RLS + revoke eksplisit). `config.jsonc`: `enable_signup` false di auth dan email, password min 8. 0 temuan wajib.
+  - `ponytail:ponytail-review` atas seluruh tree fase 0: 0 temuan wajib diperbaiki; 3 temuan dicatat (lihat Decisions).
+  - `antislop-code` atas komentar: 1 temuan (separator dekoratif di migrasi), diperbaiki. Komentar lain menjelaskan alasan.
+  - `npm run db:reset` exit 0; `npx supabase db lint --level warning`: `No schema errors found`; `npm run test:db` (PowerShell) `Test Files 4 passed (4)`, `Tests 75 passed (75)`; `npm run verify` exit 0 (`check-bundle: OK`); `npm audit --audit-level=high`: `found 0 vulnerabilities`.
+- **Decisions / deviations:**
+  - Dicatat, perlu owner: (1) `app_users.display_name` tanpa check panjang; nilai > 30 karakter membuat trigger profil default gagal (`nickname` maks 30) sehingga pembuatan user gagal, dan user bisa mengubahnya lewat REST ke string kosong atau sangat panjang. (2) `app_users.timezone` bisa diubah user ke string bebas; zona tidak valid bisa membuat kueri cron fase 6 (`at time zone`) error untuk semua user. Usul: check panjang `display_name` 1..30 dan validasi zona (trigger cek `pg_timezone_names`), lewat migrasi baru setelah owner setuju.
+  - Dicatat: (3) `reminders.profile_id` tanpa index; Performance Advisor bisa menandai `unindexed_foreign_keys` (INFO). Dampak kecil pada skala ini.
+  - Catatan lingkungan: `npm run test:db` dari Git Bash gagal `Vitest failed to find the runner` (huruf drive `/d/` vs `d:\` memuat vitest dua kali); dari PowerShell lolos. Jalankan test dari PowerShell.
+- **Next:** owner commit; T0.15 (`link`, `db push`) lalu sisa exit gate.
+
+### 2026-11-27 13:12 · T0.9 · deviation
+- **Changed:** `supabase/migrations/20261126181929_0001_init.sql` (diedit di tempat; belum di-push ke remote, boleh menurut T0.9), `tests/db/constraints.test.ts`.
+- **Evidence:** owner menyetujui 3 temuan review exit gate. Migrasi sekarang punya: check `char_length(display_name) between 1 and 30`; fungsi `public.is_valid_timezone(tz)` (stable, `search_path=''`) dipakai check pada `app_users.timezone`; index `reminders_profile_id_idx`. 4 test baru di `describe("app_users")` (nama kosong, 31 karakter, zona `Mars/Olympus` ditolak dengan kode 23514; 30 karakter + `Asia/Makassar` diterima). `npm run db:reset` exit 0; `npm run test:db` (PowerShell) 79 dari 79 lolos (sebelumnya 75); `npm run verify` exit 0.
+- **Decisions / deviations:** check zona waktu memakai fungsi karena CHECK tidak boleh berisi subquery ke `pg_timezone_names`. Fungsi tetap bisa dipanggil lewat Data API; tidak sensitif.
+- **Next:** T0.15 (owner di laptop: `supabase login`, `link`, `db push`).

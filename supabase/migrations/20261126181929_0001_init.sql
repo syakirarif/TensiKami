@@ -1,13 +1,20 @@
 -- 0001_init: tables, constraints, indexes, triggers (PRD §8, plan 5.2).
 
--- Tables ---------------------------------------------------------------
+create function public.is_valid_timezone(tz text) returns boolean
+language plpgsql stable set search_path = '' as $$
+begin
+  perform now() at time zone tz;
+  return true;
+exception when others then
+  return false;
+end $$;
 
 create table public.app_users (
   id uuid primary key references auth.users (id) on delete cascade,
   username text not null unique check (username ~ '^[a-z0-9_]{3,20}$'),
-  display_name text not null,
+  display_name text not null check (char_length(display_name) between 1 and 30),
   role text not null default 'user' check (role in ('admin', 'user')),
-  timezone text not null default 'Asia/Jakarta',
+  timezone text not null default 'Asia/Jakarta' check (public.is_valid_timezone(timezone)),
   must_change_password boolean not null default true,
   is_active boolean not null default true,
   ai_consent_at timestamptz,
@@ -90,16 +97,13 @@ create table public.login_attempts (
   attempted_at timestamptz not null default now()
 );
 
--- Indexes --------------------------------------------------------------
-
 create index readings_profile_id_measured_at_idx on public.readings (profile_id, measured_at desc);
 create index profiles_owner_id_idx on public.profiles (owner_id);
 create index reminders_owner_id_idx on public.reminders (owner_id);
+create index reminders_profile_id_idx on public.reminders (profile_id);
 create index push_subscriptions_owner_id_idx on public.push_subscriptions (owner_id);
 create index ai_insights_profile_id_created_at_idx on public.ai_insights (profile_id, created_at desc);
 create index login_attempts_username_attempted_at_idx on public.login_attempts (username, attempted_at desc);
-
--- Triggers -------------------------------------------------------------
 
 create function public.set_updated_at()
 returns trigger

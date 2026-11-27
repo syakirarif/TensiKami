@@ -172,3 +172,25 @@ describe("reminders", () => {
     expect(data![0].days_of_week).toEqual([0, 1, 2, 3, 4, 5, 6]);
   });
 });
+
+describe("app_users", () => {
+  test.each([
+    ["empty display_name", { display_name: "" }],
+    ["display_name of 31 characters", { display_name: "a".repeat(31) }],
+    ["unknown timezone", { timezone: "Mars/Olympus" }],
+  ])("rejects %s", async (_name, patch) => {
+    const { error } = await db
+      .from("app_users")
+      .update(patch)
+      .eq("id", user.id);
+    expect(error?.code).toBe(CHECK_VIOLATION);
+  });
+
+  test("accepts 30 characters and a valid timezone", async () => {
+    const { error } = await db
+      .from("app_users")
+      .update({ display_name: "a".repeat(30), timezone: "Asia/Makassar" })
+      .eq("id", user.id);
+    expect(error).toBeNull();
+  });
+});
