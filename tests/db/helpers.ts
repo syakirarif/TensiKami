@@ -2,6 +2,11 @@ import { randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
 const url = requireEnv("NEXT_PUBLIC_SUPABASE_URL");
+// These tests create and delete users; never let them reach a remote project.
+if (!/^https?:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url))
+  throw new Error(
+    "tests/db must target the local stack. Put local values in .env.test.local (npx supabase status -o env).",
+  );
 const publishableKey = requireEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
 const secretKey = requireEnv("SUPABASE_SECRET_KEY");
 const emailDomain = requireEnv("USERNAME_EMAIL_DOMAIN");

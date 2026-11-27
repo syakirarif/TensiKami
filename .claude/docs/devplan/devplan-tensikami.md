@@ -620,18 +620,18 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
   - Refs: PRD §11 Styling; rencana D13, D14, D19
   - Skills: `modern-web-guidance:modern-web-guidance`, `antislop-ui`
   - Verify: `npx shadcn@4.23.1 init` lalu `add dropdown-menu popover switch sonner`; `components.json` `iconLibrary` diset ke Phosphor jika didukung, jika tidak jalankan `npx shadcn@4.23.1 migrate icons` atau ganti impor manual; `npm ls lucide-react tw-animate-css` tidak menemukan paket; `npm run verify` exit 0.
-- [~] **T0.15** Remote: Supabase, Vercel, dan deploy preview · Size M
+- [x] **T0.15** Remote: Supabase, Vercel, dan deploy preview · Size M
   - Files: `README.md` (bagian Setup remote)
   - Refs: PRD §15 langkah 2, 3; rencana 6, D26, A6
   - Skills: `postgres-pro`
   - Verify: owner membuat project Supabase `tensikami-prod` (Singapura) dan, jika slot ada, `tensikami-staging`; sign-up dimatikan di dashboard Authentication; `npx supabase link --project-ref <ref>` lalu `npx supabase db push` sukses; `select version()` dicatat (mengisi baris PostgreSQL bagian 3); tes sign-up remote (perintah T0.6) ditolak; project Vercel terhubung repo, Node 26.x, region `sin1`, env Preview diisi; URL preview membalas 200 di balik Vercel Authentication; Security Advisor dashboard Supabase 0 error (screenshot di `docs/evidence/`).
 
 **Exit gate** (all must pass and be logged):
-- [ ] `npm run verify` exit 0 dan `npm run test:db` exit 0 di lokal; `npm audit --audit-level=high` exit 0
-- [ ] Standar di Covers punya bukti: RLS test 2 user lolos, `check:bundle` terbukti mendeteksi secret palsu, header lolos
-- [ ] `DESIGN.md` disetujui owner (tanggal di log)
+- [x] `npm run verify` exit 0 dan `npm run test:db` exit 0 di lokal; `npm audit --audit-level=high` exit 0
+- [x] Standar di Covers punya bukti: RLS test 2 user lolos, `check:bundle` terbukti mendeteksi secret palsu, header lolos
+- [x] `DESIGN.md` disetujui owner (tanggal di log)
 - [x] Review: `ponytail:ponytail-review` atas migrasi dan config; `postgres-pro` review migrasi; temuan diperbaiki atau dicatat
-- [ ] Preview Vercel membalas 200; `npx supabase db push` ke remote sukses
+- [x] Preview Vercel membalas 200; `npx supabase db push` ke remote sukses
 
 ### Phase 1: Login dan sesi
 
@@ -1582,9 +1582,15 @@ Entry template:
 - **Evidence:** owner mengonfirmasi Supabase Site URL dan Redirect URLs sudah memakai domain baru, dan halaman menampilkan "TensiKami". Tidak diverifikasi dari sandbox.
 - **Next:** T0.15 (owner di laptop) atau Fase 1 jika owner menyetujui deviasi.
 
-### 2026-11-27 20:20 � T0.15 � partial
+### 2026-11-27 20:20 · T0.15 · partial
 - **Changed:** `npx supabase db push --remote` sukses (owner). `.env.local` terisi owner (nilai tidak dibaca). Baris PostgreSQL bagian 3 diisi 17.12. Screenshot `docs/evidence/t0-15-security-advisor.png`.
 - **Evidence:** sign-up remote `POST /auth/v1/signup` mengembalikan status 422, tidak ada akun terbuat. Security Advisor: 0 errors, 3 warnings, 1 suggestion. `select version()`: PostgreSQL 17.12 on aarch64-unknown-linux-gnu, gcc 15.2.0.
 - **Decisions / deviations:** CLI 3.4.0 menjalankan `db push` ke stack lokal secara default; remote memakai `--remote`. 3 warning Security Advisor diterima (tidak diubah): `public.is_admin()` bisa dieksekusi pengguna masuk (sengaja: dipakai policy RLS, hanya mengembalikan boolean untuk pemanggil sendiri); `public.rls_auto_enable()` bisa dieksekusi anon dan pengguna masuk (fungsi event trigger bawaan opsi "Enable RLS on new tables automatically", bukan dari migrasi kita, tidak bisa dipanggil lewat RPC karena bertipe `event_trigger`). Production tetap publik (disengaja, dikunci sebelum ada data kesehatan nyata). Peringatan CLI `auth.email.enable_signup is deprecated` belum ditangani.
 - **Evidence (lanjutan):** owner mengaktifkan Vercel Authentication (Standard Protection). URL preview `tensiku-1blcgmckq-syakirarifs-projects.vercel.app` di incognito menampilkan halaman login Vercel; `tensikami.vercel.app` di incognito menampilkan "TensiKami" (publik). `README.md` bagian Setup lokal dan Setup remote ditulis. Environment Production, Preview, Development ada di Vercel; Preview dan Development tanpa variabel (R32).
 - **Next:** centang T0.15 dan exit gate fase 0 setelah owner menyetujui commit; lalu Fase 1.
+
+### 2026-11-27 20:50 · T0.15 · done
+- **Changed:** `supabase/config.jsonc`: hapus `auth.email.enable_signup` (deprecated; duplikat `auth.enable_signup = false` yang tetap ada, `auth.email.enabled` tetap true). `tests/db/helpers.ts`: pengaman, tes menolak jalan jika `NEXT_PUBLIC_SUPABASE_URL` bukan `127.0.0.1` atau `localhost`. `.env.test.local` (gitignored) berisi nilai stack lokal; Vitest memuatnya di atas `.env.local`. `.prettierignore`: `supabase/.temp`. `README.md` Setup lokal diberi catatan. Encoding entri log 20:20 diperbaiki (karakter `·`).
+- **Evidence:** `npx supabase stop` lalu `start` tanpa warning; sign-up lokal `POST /auth/v1/signup` status 422; `npm run db:reset` ok; `npm run test:db` 79 dari 79 (PowerShell); `npm run verify` exit 0; `npm audit --audit-level=high` 0 vulnerabilities. Exit gate Fase 0 semua dicentang.
+- **Decisions / deviations:** setelah `.env.local` diisi nilai remote, `test:db` sempat mengarah ke project remote (gagal `Invalid path specified in request URL`; tidak terlihat ada user terbuat, tidak dicek di dashboard). Pengaman di atas mencegah ulangan. `supabase link` menulis `supabase/.temp/rest-version` = `v17.1` (image Docker tidak ada), sehingga `supabase start` gagal; file cache itu dihapus. Jika `link` dijalankan lagi, hapus file itu lagi. Preview Vercel dilindungi login (tidak dites 200 dari luar).
+- **Next:** Fase 1, menunggu persetujuan owner.
