@@ -1576,3 +1576,8 @@ Entry template:
 - **Evidence:** `npx supabase stop` (project lama `tensiku`), `npx supabase start` (container `supabase_db_tensikami`), `npm run db:reset` exit 0, `npm run test:db` 79 dari 79 lolos, `npm run verify` exit 0. Grep: `Tensiku` hanya tersisa di entri log lama (riwayat, tidak diedit) dan baris arsip opsi nama di PRD §1.
 - **Decisions / deviations:** owner memilih nama TensiKami (2026-11-27) karena nama `tensiku` di Vercel sudah terpakai. PRD §14 "Nama final aplikasi" dan R5 ditandai selesai. Entri log sebelum entri ini tetap memakai nama lama dan path lama. Nama repo GitHub `Tensiku`, folder lokal, project Vercel, dan project Supabase remote di luar repo; diganti owner jika diinginkan.
 - **Next:** T0.15 (owner di laptop) atau Fase 1 jika owner menyetujui deviasi.
+
+### 2026-11-27 14:05 · Plan · deviation
+- **Changed:** domain produksi Vercel diganti owner menjadi `tensikami.vercel.app`. Domain lama `tensiku-two.vercel.app` pada entri sebelumnya tidak berlaku lagi.
+- **Evidence:** owner mengonfirmasi Supabase Site URL dan Redirect URLs sudah memakai domain baru, dan halaman menampilkan "TensiKami". Tidak diverifikasi dari sandbox.
+- **Next:** T0.15 (owner di laptop) atau Fase 1 jika owner menyetujui deviasi.
