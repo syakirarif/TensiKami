@@ -1,4 +1,4 @@
-# DESIGN.md: Tensiku
+# DESIGN.md: TensiKami
 
 Status: **DRAFT, menunggu persetujuan owner** (T0.12). Sumber: PRD §6 Design Read dan Design Direction, rencana 5.3 dan 5.4. File ini adalah data arah desain untuk semua task UI; agent membacanya sebelum membangun UI, lalu memakai `antislop` sebagai filter.
 
@@ -167,7 +167,7 @@ Skala 4px: `4, 8, 12, 16, 20, 24, 32, 48` (px).
 
 ## 11. Aset yang belum disetujui (R-23)
 
-- Logo: wordmark teks "Tensiku", Plus Jakarta Sans 700, warna `primary`. Placeholder sampai owner memberi konsep logo.
+- Logo: wordmark teks "TensiKami", Plus Jakarta Sans 700, warna `primary`. Placeholder sampai owner memberi konsep logo.
 - Ikon PWA 192, 512, maskable: monogram placeholder, ditandai di `public/icons/README.md` (fase 6).
 - Tanpa foto, avatar, ilustrasi, testimoni, atau statistik.
 - Warna garis grafik SYS, DIA, PULSE dan garis acuan 135/85 belum ditetapkan di sini; ditetapkan di T4.3 dengan validator `dataviz`, lalu file ini diperbarui dan diajukan ulang ke owner.

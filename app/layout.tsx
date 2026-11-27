@@ -12,7 +12,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Tensiku",
+  title: "TensiKami",
   other: { "text-scale": "scale" },
 };
 

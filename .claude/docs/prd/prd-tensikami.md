@@ -1,4 +1,4 @@
-# PRD: Tensiku (working title), Pencatat Riwayat Tensi Darah
+# PRD: TensiKami, Pencatat Riwayat Tensi Darah
 
 Status: Draft v1 · Tanggal: 2026-11-26 · Bahasa produk: Bahasa Indonesia
 
@@ -6,16 +6,17 @@ Status: Draft v1 · Tanggal: 2026-11-26 · Bahasa produk: Bahasa Indonesia
 
 ## 1. Overview
 
-**Feature / Project Name:** Tensiku (working title, lihat opsi nama di bawah)
+**Feature / Project Name:** TensiKami (nama final, diputuskan owner 2026-11-27; domain dan nama project "tensiku" di Vercel sudah dipakai pihak lain)
 
-**Saran nama aplikasi** (cek ketersediaan nama dan domain sebelum dipakai):
+**Saran nama aplikasi** (arsip; nama terpilih: TensiKami):
 
 | Nama | Alasan |
 |------|--------|
-| **Tensiku** (rekomendasi) | Langsung dipahami orang Indonesia segala usia, termasuk orang tua. Mudah diucapkan ke dokter. |
+| Tensiku (rekomendasi awal, tidak dipakai: nama di Vercel sudah terpakai) | Langsung dipahami orang Indonesia segala usia, termasuk orang tua. Mudah diucapkan ke dokter. |
 | Sistola | Diambil dari "sistolik", lebih unik dan terdengar medis tanpa kaku. |
 | Nadiku | Hangat dan personal, mencakup tensi dan denyut nadi. |
 | Catat Tensi | Paling deskriptif, cocok kalau target utama pengguna lanjut usia. |
+| **TensiKami** (terpilih) | Tetap dekat dengan "tensi", dan "Kami" mencerminkan satu akun untuk satu keluarga. |
 
 **Problem Statement:**
 Orang yang rutin cek tensi di rumah (penderita hipertensi, lansia, keluarga yang merawat orang tua) biasanya mencatat hasil di kertas, galeri foto, atau tidak mencatat sama sekali. Saat kontrol, dokter butuh riwayat yang rapi per rentang waktu, sedangkan memori alat OMRON terbatas dan tidak bisa dicetak. Akibatnya pola tensi (misalnya pagi selalu tinggi) tidak terlihat, dan konsultasi bergantung pada ingatan pasien.
@@ -120,7 +121,7 @@ PWA berbahasa Indonesia untuk mencatat hasil tensi (SYS, DIA, PULSE, waktu) untu
 - Tipografi: Plus Jakarta Sans (via `next/font`). Alasan: dirancang untuk identitas Jakarta, terbaca baik di ukuran besar, punya tabular numerals untuk angka tensi.
 - Warna: 1 netral hangat (latar), 1 warna inti teal tua untuk aksi utama, dan warna kategori tensi sebagai warna semantik (bukan dekorasi). Kategori selalu disertai teks label, tidak pernah hanya warna.
 - Tema: ikut sistem, bisa diganti di halaman Akun. Kedua tema wajib lolos kontras AA.
-- Logo: belum ada. Pakai wordmark teks "Tensiku" sampai owner menyetujui logo (lihat Open Questions).
+- Logo: belum ada. Pakai wordmark teks "TensiKami" sampai owner menyetujui logo (lihat Open Questions).
 - Navigasi mobile: bottom nav 5 item: Beranda, Riwayat, **Catat** (aksi utama, tengah), Pengingat, Akun. Desktop: side rail dengan item yang sama.
 - Profil aktif: pemilih profil di header (chip nama + dropdown), berlaku untuk Beranda, Riwayat, Catat, dan Ekspor.
 
@@ -474,7 +475,7 @@ PWA memakai `app/manifest.ts` bawaan Next.js dan `public/sw.js` manual, sesuai p
 ## 12. Suggested File Structure
 
 ```
-tensiku/
+tensikami/
 ├── app/
 │   ├── manifest.ts
 │   ├── layout.tsx
@@ -615,7 +616,7 @@ tensiku/
 - [ ] Blok HBPM memuat catatan metode: "Dihitung sesuai Konsensus PERHI 2021: rerata ≥ 3 hari, hari pertama tidak dihitung, pagi dan malam dipisah."
 - [ ] PDF juga berisi: rentang tanggal, tanggal cetak, ringkasan (min, maks, rerata nadi, rerata tekanan nadi), grafik SYS/DIA, tabel (tanggal, jam, periode, lengan, SYS, DIA, PULSE, kategori, sudah minum obat, catatan).
 - [ ] Kolom kategori diberi keterangan di bawah tabel: "Kategori: klasifikasi TD klinik, Tabel 1 Konsensus PERHI 2021."
-- [ ] Footer tiap halaman: nomor halaman dan "Dicatat mandiri oleh pasien menggunakan Tensiku. Bukan hasil pemeriksaan klinik."
+- [ ] Footer tiap halaman: nomor halaman dan "Dicatat mandiri oleh pasien menggunakan TensiKami. Bukan hasil pemeriksaan klinik."
 - [ ] Analisis AI tidak masuk PDF.
 - [ ] Nama file: `tensi-<nama-lengkap-slug>-<YYYYMMDD>-<YYYYMMDD>.pdf`.
 - [ ] 180 pengukuran menghasilkan PDF ≤ 5 detik di Android kelas menengah, tanpa freeze UI lebih dari 1 detik (render di Web Worker atau dengan indikator progres).
@@ -658,7 +659,7 @@ tensiku/
 ## 14. Open Questions & Risks
 
 - **Q:** Logo dan ikon aplikasi: bentuk, warna, konsep? Sampai disetujui, pakai wordmark teks dan ikon placeholder. *Owner: Design / Owner*
-- **Q:** Nama final aplikasi? *Owner: Owner*
+- **Resolved (2026-11-27):** Nama final aplikasi: TensiKami. *Owner: Owner*
 - **Q:** Apakah chip kategori Tabel 1 (klasifikasi klinik) tetap ditampilkan per pengukuran rumah, atau cukup status rerata HBPM? Konfirmasi dengan 1 dokter. *Owner: Owner*
 - **Q:** Interpretasi "hari pertama diabaikan" untuk pencatatan terus-menerus: aplikasi membuang hari pertama di setiap rentang ringkasan. Konfirmasi dengan dokter. *Owner: Owner*
 - **Q:** Apakah sudah ada konsensus PERHI yang lebih baru dari 2021? Cek sebelum rilis. *Owner: Owner*

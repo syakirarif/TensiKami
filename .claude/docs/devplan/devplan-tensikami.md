@@ -1,6 +1,6 @@
-# Development Plan: Tensiku
+# Development Plan: TensiKami
 
-PRD: [prd-tensiku.md](../prd/prd-tensiku.md) (Draft v1, 2026-11-26) · Plan version: 1 · Created: 2026-11-27 · Language: Bahasa Indonesia
+PRD: [prd-tensikami.md](../prd/prd-tensikami.md) (Draft v1, 2026-11-26) · Plan version: 1 · Created: 2026-11-27 · Language: Bahasa Indonesia
 
 ---
 
@@ -26,7 +26,7 @@ PRD: [prd-tensiku.md](../prd/prd-tensiku.md) (Draft v1, 2026-11-26) · Plan vers
 
 ## 1. Summary
 
-- Tensiku adalah PWA berbahasa Indonesia untuk mencatat tensi (SYS, DIA, PULSE, waktu) beberapa anggota keluarga dalam satu akun.
+- TensiKami adalah PWA berbahasa Indonesia untuk mencatat tensi (SYS, DIA, PULSE, waktu) beberapa anggota keluarga dalam satu akun.
 - Dasbor menampilkan grafik, rerata tensi rumah (HBPM) sesuai Konsensus PERHI 2021, dan analisis Gemini on-demand berlabel "Dibuat oleh AI".
 - Riwayat bisa diekspor ke PDF untuk dokter. Pengingat ukur dikirim sebagai Web Push lewat pg_cron Supabase.
 - Stack: Next.js 16.4 + Supabase Free + Vercel Hobby, Node.js 26 LTS. Akun dibuat admin, tanpa pendaftaran publik. RLS di semua tabel.
@@ -390,7 +390,7 @@ Suggested skills (tidak terpasang):
 | Profil | (minimal 1 profil selalu ada) | skeleton daftar | `error.tsx` |
 | Admin | daftar berisi minimal admin sendiri | skeleton tabel | `error.tsx` |
 
-- **Aset yang belum disetujui owner:** logo memakai wordmark teks "Tensiku". Ikon PWA 192/512/maskable memakai placeholder monogram yang ditandai placeholder di `public/icons/README.md` dan di bagian 9 (R-23). Tanpa foto, avatar, ilustrasi, testimoni, atau statistik.
+- **Aset yang belum disetujui owner:** logo memakai wordmark teks "TensiKami". Ikon PWA 192/512/maskable memakai placeholder monogram yang ditandai placeholder di `public/icons/README.md` dan di bagian 9 (R-23). Tanpa foto, avatar, ilustrasi, testimoni, atau statistik.
 - **Gate:** setiap task UI ditutup dengan antislop Delivery Gate (laporan PASS/FAIL 4 blok dengan bukti) + Human, UI, Layoutmobile, Copywriting Skill Checklist. Report yang berisi FAIL tidak boleh diserahkan.
 
 ### 5.4 Accessibility
@@ -504,7 +504,7 @@ proxy.ts
 |---|---|---|---|
 | GitHub | Free, repo privat | Tanpa Actions (billing akun, D29) | Owner membuat repo dan menjalankan semua perintah Git |
 | Vercel | Hobby | Lihat 5.2; non-komersial | Project terhubung ke repo GitHub; Node 26.x; region fungsi `sin1`; Deployment Protection (Vercel Authentication) aktif untuk Preview |
-| Supabase | Free | Lihat 5.2; 2 project aktif | Project `tensiku-prod` (region Singapura). Project `tensiku-staging` untuk Preview jika slot kosong (lihat A6) |
+| Supabase | Free | Lihat 5.2; 2 project aktif | Project `tensikami-prod` (region Singapura). Project `tensikami-staging` untuk Preview jika slot kosong (lihat A6) |
 | Google AI Studio | Free tier, tanpa billing | Limit per project di AI Studio | API key dibuat di project tanpa billing |
 | Docker Desktop | gratis (pemakaian pribadi) | | Untuk `npx supabase start` |
 
@@ -551,7 +551,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 **Entry:** Rencana ini disetujui owner. Docker Desktop terpasang. Owner siap membuat akun GitHub repo, Supabase, Vercel.
 
 - [x] **T0.1** Cek ulang semua versi stack dan library di bagian 3 pada hari mulai · Size S
-  - Files: `.claude/docs/devplan/devplan-tensiku.md` (bagian 3)
+  - Files: `.claude/docs/devplan/devplan-tensikami.md` (bagian 3)
   - Refs: PRD §11 "Jalankan npm show <pkg> version saat scaffold"
   - Skills: `ponytail:ponytail`
   - Verify: `npm view <pkg> version` untuk setiap baris bagian 3, schedule.json Node, support policy Next.js, dan `npm view typescript-eslint peerDependencies` dijalankan; hasil dan perubahan versi tercatat di log; jika typescript-eslint sudah mendukung TS 7, catat sebagai opsi upgrade (bukan otomatis).
@@ -624,7 +624,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
   - Files: `README.md` (bagian Setup remote)
   - Refs: PRD §15 langkah 2, 3; rencana 6, D26, A6
   - Skills: `postgres-pro`
-  - Verify: owner membuat project Supabase `tensiku-prod` (Singapura) dan, jika slot ada, `tensiku-staging`; sign-up dimatikan di dashboard Authentication; `npx supabase link --project-ref <ref>` lalu `npx supabase db push` sukses; `select version()` dicatat (mengisi baris PostgreSQL bagian 3); tes sign-up remote (perintah T0.6) ditolak; project Vercel terhubung repo, Node 26.x, region `sin1`, env Preview diisi; URL preview membalas 200 di balik Vercel Authentication; Security Advisor dashboard Supabase 0 error (screenshot di `docs/evidence/`).
+  - Verify: owner membuat project Supabase `tensikami-prod` (Singapura) dan, jika slot ada, `tensikami-staging`; sign-up dimatikan di dashboard Authentication; `npx supabase link --project-ref <ref>` lalu `npx supabase db push` sukses; `select version()` dicatat (mengisi baris PostgreSQL bagian 3); tes sign-up remote (perintah T0.6) ditolak; project Vercel terhubung repo, Node 26.x, region `sin1`, env Preview diisi; URL preview membalas 200 di balik Vercel Authentication; Security Advisor dashboard Supabase 0 error (screenshot di `docs/evidence/`).
 
 **Exit gate** (all must pass and be logged):
 - [ ] `npm run verify` exit 0 dan `npm run test:db` exit 0 di lokal; `npm audit --audit-level=high` exit 0
@@ -663,7 +663,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
   - Files: `app/(app)/layout.tsx`, `components/shell/app-shell.tsx`, `components/shell/bottom-nav.tsx`, `e2e/a11y.spec.ts`
   - Refs: PRD §6 Navigasi mobile, §7 AppShell, BottomNav
   - Skills: `modern-web-guidance:modern-web-guidance`, `antislop`, `antislop-ui`, `antislop-human`, `antislop-layoutmobile`, `react-expert`
-  - Verify: header dengan wordmark teks "Tensiku"; nav hanya berisi halaman yang sudah ada (Beranda, Akun); `aria-current="page"` di item aktif; ikon Phosphor `aria-hidden` dengan label teks; skip link ke `main`; di 360px dan 320px `document.documentElement.scrollWidth <= innerWidth`; axe 0 serious/critical di kedua tema; Delivery Gate PASS.
+  - Verify: header dengan wordmark teks "TensiKami"; nav hanya berisi halaman yang sudah ada (Beranda, Akun); `aria-current="page"` di item aktif; ikon Phosphor `aria-hidden` dengan label teks; skip link ke `main`; di 360px dan 320px `document.documentElement.scrollWidth <= innerWidth`; axe 0 serious/critical di kedua tema; Delivery Gate PASS.
 - [ ] **T1.6** Beranda awal dengan empty state profil default · Size S
   - Files: `app/(app)/page.tsx`, `lib/data/profiles.ts`
   - Refs: PRD §13 US1 "membuka Beranda dengan profil default", §6 Empty state Beranda
@@ -678,7 +678,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
   - Files: `supabase/seed.sql`, `README.md`
   - Refs: PRD §12 `seed.sql`, §14 Risk "Dokumentasikan cara reset admin pertama via SQL di README"
   - Skills: `postgres-pro`
-  - Verify: `npm run db:reset` membuat admin lokal dan 2 user lokal (password khusus dev, tertulis di README bagian Lokal, tidak pernah dipakai di remote); README punya langkah produksi: owner membuat user di Dashboard Authentication > Add user (auto confirm, email `<username>@<USERNAME_EMAIL_DOMAIN>`), lalu SQL `insert into public.app_users (id, username, display_name, role) values (...)`; owner menjalankannya di `tensiku-prod` dan login di preview berhasil (dicatat).
+  - Verify: `npm run db:reset` membuat admin lokal dan 2 user lokal (password khusus dev, tertulis di README bagian Lokal, tidak pernah dipakai di remote); README punya langkah produksi: owner membuat user di Dashboard Authentication > Add user (auto confirm, email `<username>@<USERNAME_EMAIL_DOMAIN>`), lalu SQL `insert into public.app_users (id, username, display_name, role) values (...)`; owner menjalankannya di `tensikami-prod` dan login di preview berhasil (dicatat).
 
 **Exit gate** (all must pass and be logged):
 - [ ] `npm run verify`, `npm run test:db`, `npm run test:e2e` exit 0
@@ -865,7 +865,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
   - Files: `components/export/report-document.tsx`
   - Refs: PRD §13 US7 isi PDF, keterangan kategori, footer, hitam-putih
   - Skills: `dataviz`, `antislop-copywriting`
-  - Verify: halaman 1 berisi Data Pasien, Rerata Tensi Rumah (HBPM), rentang tanggal, tanggal cetak, ringkasan, grafik SYS/DIA (`Svg` dari T5.2); tabel (tanggal, jam, periode, lengan, SYS, DIA, PULSE, kategori, sudah minum obat, catatan) dengan header berulang; teks "Kategori: klasifikasi TD klinik, Tabel 1 Konsensus PERHI 2021." di bawah tabel; footer setiap halaman berisi nomor halaman dan "Dicatat mandiri oleh pasien menggunakan Tensiku. Bukan hasil pemeriksaan klinik."; kategori berupa teks; angka kolom rata kanan (react-pdf tidak mendukung `tnum`, lihat R17); PDF contoh dari data seed dibuka tanpa error.
+  - Verify: halaman 1 berisi Data Pasien, Rerata Tensi Rumah (HBPM), rentang tanggal, tanggal cetak, ringkasan, grafik SYS/DIA (`Svg` dari T5.2); tabel (tanggal, jam, periode, lengan, SYS, DIA, PULSE, kategori, sudah minum obat, catatan) dengan header berulang; teks "Kategori: klasifikasi TD klinik, Tabel 1 Konsensus PERHI 2021." di bawah tabel; footer setiap halaman berisi nomor halaman dan "Dicatat mandiri oleh pasien menggunakan TensiKami. Bukan hasil pemeriksaan klinik."; kategori berupa teks; angka kolom rata kanan (react-pdf tidak mendukung `tnum`, lihat R17); PDF contoh dari data seed dibuka tanpa error.
 - [ ] **T5.5** Render di Web Worker, unduh, dan share · Size M
   - Files: `components/export/pdf.worker.ts`, `components/export/export-form.tsx`
   - Refs: PRD §6 Flow ekspor "diunduh atau dibuka lewat share sheet", §13 US7 "tanpa freeze UI lebih dari 1 detik"; rencana D17
@@ -890,7 +890,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 
 ### Phase 6: Pengingat dan PWA
 
-**Goal:** Pengguna memasang Tensiku di Layar Utama dan menerima pengingat ukur tepat waktu walau app tertutup.
+**Goal:** Pengguna memasang TensiKami di Layar Utama dan menerima pengingat ukur tepat waktu walau app tertutup.
 **Covers:** US8, US9; D10, D11, D12, D22 (push), D23.
 **Entry:** Exit gate fase 5 lolos. PRD AC US9 sudah disesuaikan owner (R4) atau keputusan D23 dicatat sebagai deviasi.
 
@@ -943,7 +943,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
   - Files: `supabase/migrations/<timestamp>_0002_cron.sql`, `supabase/seed.sql`, `README.md`
   - Refs: PRD §9 pg_cron + pg_net, §12 `0002_cron.sql`; rencana D11
   - Skills: `postgres-pro`, `owasp-security`
-  - Verify: migrasi `create extension if not exists pg_cron`, `create extension if not exists pg_net with schema extensions`, `cron.schedule('tensiku-reminders', '* * * * *', ...)` dengan URL dan Bearer dari `vault.decrypted_secrets` (`reminders_url`, `cron_secret`) dan `timeout_milliseconds := 10000`; seed lokal membuat secret dev; README menulis langkah membuat secret Vault per environment; lokal: `select status_code from net._http_response order by created desc limit 5` menampilkan 200 saat `npm run dev` jalan; produksi: owner membuat secret, hasil 200 dicatat.
+  - Verify: migrasi `create extension if not exists pg_cron`, `create extension if not exists pg_net with schema extensions`, `cron.schedule('tensikami-reminders', '* * * * *', ...)` dengan URL dan Bearer dari `vault.decrypted_secrets` (`reminders_url`, `cron_secret`) dan `timeout_milliseconds := 10000`; seed lokal membuat secret dev; README menulis langkah membuat secret Vault per environment; lokal: `select status_code from net._http_response order by created desc limit 5` menampilkan 200 saat `npm run dev` jalan; produksi: owner membuat secret, hasil 200 dicatat.
 - [ ] **T6.11** Keluar menghapus push subscription device · Size S
   - Files: `components/shell/sign-out-button.tsx`, `app/(app)/akun/page.tsx`
   - Refs: rencana D22
@@ -1003,7 +1003,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
   - Skills: `modern-web-guidance:modern-web-guidance`, `antislop`, `antislop-human`, `antislop-copywriting`, `react-expert`
   - Verify: Switch "Analisis AI" mencerminkan `ai_consent_at`; mematikan mengosongkan `ai_consent_at` dan kartu kembali ke langkah persetujuan; `e2e/ai.spec.ts` lolos.
 - [ ] **T7.7** Pilih `GEMINI_MODEL` dan cek key tidak di bundle · Size S
-  - Files: `README.md`, `.claude/docs/devplan/devplan-tensiku.md` (log)
+  - Files: `README.md`, `.claude/docs/devplan/devplan-tensikami.md` (log)
   - Refs: PRD §9 "Pilih model Flash yang tersedia di free tier saat build (cek AI Studio). Jangan hardcode."; §13 US6 key
   - Skills: `owasp-security`
   - Verify: owner membuka AI Studio rate-limit page dan memilih model Flash stabil yang tersedia di free tier (per 2026-11-27 kandidat: `gemini-3.6-flash`, `gemini-3.8-flash`, `gemini-3.5-flash-lite`; jangan `gemini-2.5-flash`, shutdown 2026-12-01; jangan alias `gemini-flash-latest`); ID dan limit dicatat di log; `npm run build && npm run check:bundle` exit 0; di produksi DevTools Sources search `AIza` tanpa hasil.
@@ -1064,7 +1064,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 
 ### Phase 9: Hardening & Release
 
-**Goal:** Tensiku dirilis ke keluarga dengan keamanan, aksesibilitas, performa, dan pemulihan data yang terverifikasi.
+**Goal:** TensiKami dirilis ke keluarga dengan keamanan, aksesibilitas, performa, dan pemulihan data yang terverifikasi.
 **Covers:** semua US; 5.1 sampai 5.8.
 **Entry:** Exit gate fase 8 lolos.
 
@@ -1099,7 +1099,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
   - Skills: `antislop-copywriting`
   - Verify: README berisi setup lokal, env vars, bootstrap dan reset admin (Dashboard + SQL), restore project yang ter-pause, kueri cek cron (`cron.job`, `net._http_response`), rotasi `CRON_SECRET` (Vercel + Vault), dampak rotasi VAPID (semua subscription harus subscribe ulang), mengganti `GEMINI_MODEL`, menangani permintaan hapus data (UU PDP: hapus `app_users` dengan cascade + user Auth), backup.
 - [ ] **T9.7** Sign-off owner dan klinis · Size S
-  - Files: `.claude/docs/devplan/devplan-tensiku.md` (log, bagian 9)
+  - Files: `.claude/docs/devplan/devplan-tensikami.md` (log, bagian 9)
   - Refs: PRD §14 Open Questions, §15 Sign-off, Next steps 1 dan 6
   - Skills: `superpowers:verification-before-completion`
   - Verify: jawaban owner dicatat untuk R5 (nama final), R6 (logo; jika disetujui, ganti ikon placeholder), R7 (chip kategori dikonfirmasi 1 dokter), R8 (interpretasi hari pertama), R9 (konsensus PERHI lebih baru), contoh PDF ditunjukkan ke dokter dan revisi format dicatat.
@@ -1109,7 +1109,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
   - Skills: `run`, `superpowers:verification-before-completion`
   - Verify: checklist: env Production lengkap; Supabase Auth Site URL = domain produksi; sign-up mati (tes T0.6 ke produksi); Vault `reminders_url` ke domain produksi; `GEMINI_FAKE` tidak ada; smoke test login, catat, riwayat, profil, dasbor, ekspor, pengingat, AI, admin di HP; hasil di log.
 - [ ] **T9.9** Pantau pause Supabase 7 hari · Size S
-  - Files: `.claude/docs/devplan/devplan-tensiku.md` (log)
+  - Files: `.claude/docs/devplan/devplan-tensikami.md` (log)
   - Refs: PRD §14 Risk "Pantau di minggu pertama"
   - Skills: `superpowers:verification-before-completion`
   - Verify: hari ke-7 dan ke-8 setelah rilis, dashboard Supabase menunjukkan project aktif dan tidak ada email peringatan pause; jika ter-pause, restore dan catat.
@@ -1236,7 +1236,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 | R2 | Risk | Syarat Gemini: pengguna API harus 18+ dan app tidak boleh ditujukan ke < 18 tahun | Fase 7 | Owner | Lihat R3 |
 | R3 | Open question | Apakah tombol analisis AI dinonaktifkan untuk profil berumur < 18 tahun atau tanpa tanggal lahir? | Fase 7 | Owner | Ya, nonaktifkan untuk umur < 18 dengan alasan terlihat; profil tanpa tanggal lahir tetap boleh (umur dikirim `null`). Cek sederhana di route dan kartu |
 | R4 | Open question | PRD AC US9 menulis "Lighthouse PWA installability lolos", padahal Lighthouse 12+ menghapus kategori PWA. Owner memilih DevTools + install nyata (D23) | Fase 6 | Owner memperbarui PRD | Jalankan `prd-maker` untuk mengganti AC US9 sebelum fase 6 |
-| R5 | Open question | Nama final aplikasi (PRD §14) | Rilis (T9.7) | Owner | Tensiku, sesuai rekomendasi PRD; cek ketersediaan nama sebelum rilis |
+| R5 | Resolved | Nama final aplikasi (PRD §14): TensiKami, diputuskan owner 2026-11-27 karena nama "tensiku" di Vercel sudah terpakai | tidak ada | Owner | Selesai |
 | R6 | Open question | Logo dan ikon app (PRD §14). Ikon PWA sekarang placeholder | Rilis (T9.7) | Owner / Design | Tetap wordmark + placeholder sampai owner memberi konsep; ganti 3 file ikon saat disetujui |
 | R7 | Open question | Chip kategori Tabel 1 per pengukuran rumah, atau cukup status HBPM? (PRD §14) | Rilis (T9.7) | Owner + 1 dokter | Tampilkan sesuai PRD dengan info "Satu kali ukur bukan diagnosis"; ubah hanya jika dokter menolak |
 | R8 | Open question | Interpretasi "hari pertama diabaikan" untuk pencatatan terus-menerus (PRD §14) | Rilis (T9.7) | Owner + dokter | Implementasi sesuai PRD (buang hari pertama di setiap rentang); konfirmasi saat menunjukkan PDF ke dokter |
@@ -1256,14 +1256,14 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 | R22 | Risk | Supabase Free tanpa PITR; backup bergantung pada dump manual | Rilis | T9.5 | Dump manual mingguan oleh owner, disimpan terenkripsi di luar repo |
 | R23 | Risk | UU PDP: hak subjek data (akses, hapus) tanpa fitur mandiri di MVP | Rilis | PDF (akses), admin menghapus via SQL (README T9.6) | Terima untuk app keluarga; catat di README |
 | R24 | Risk | Vercel Hobby hanya untuk penggunaan non-komersial (PRD §2 anti-goal) | Rilis | Owner | Tetap pemakaian pribadi keluarga |
-| R25 | Assumption | `USERNAME_EMAIL_DOMAIN`: domain yang owner kendalikan atau subdomain `.invalid`; Supabase Auth menerima email sintetis tanpa mengirim email (konfirmasi dilewati `email_confirm: true`, reset email tidak dipakai) | Fase 1 | Diverifikasi di T1.2 dan T8.5 | Pakai `tensiku.invalid` jika Supabase menerimanya; jika ditolak, pakai subdomain domain milik owner. Jangan pakai domain milik orang lain |
+| R25 | Assumption | `USERNAME_EMAIL_DOMAIN`: domain yang owner kendalikan atau subdomain `.invalid`; Supabase Auth menerima email sintetis tanpa mengirim email (konfirmasi dilewati `email_confirm: true`, reset email tidak dipakai) | Fase 1 | Diverifikasi di T1.2 dan T8.5 | Pakai `tensikami.invalid` jika Supabase menerimanya; jika ditolak, pakai subdomain domain milik owner. Jangan pakai domain milik orang lain |
 | R26 | Assumption | Sesi = ≤ 10 menit dari pengukuran pertama sesi; periode sesi = periode pengukuran pertama (D8) | Fase 4 | Penyusun rencana | Konfirmasi ke dokter bersama R8 |
 | R27 | Assumption | Rerata HBPM tidak menghitung sesi `lainnya`; rerata dibulatkan ke bilangan bulat sebelum dibandingkan dengan 135/85 (D9) | Fase 4 | Penyusun rencana | Konfirmasi ke dokter bersama R8 |
 | R28 | Assumption | Peringatan IGD tampil sebagai dialog di halaman Catat setelah simpan, sebelum pindah ke Beranda | Fase 2 | Penyusun rencana | Murah diubah; pertahankan |
 | R29 | Assumption | Pengingat tanpa profil: body notifikasi hanya label, URL `/catat` | Fase 6 | Penyusun rencana | Murah diubah; pertahankan |
 | R30 | Assumption | "Lihat semua" di Riwayat menghapus filter rentang (semua data, tanpa paginasi) | Fase 2 | Penyusun rencana | Cukup untuk ribuan baris; tambah paginasi jika daftar terasa lambat |
 | R31 | Assumption | Repo GitHub privat sebagai penyimpanan kode saja, tanpa GitHub Actions (billing akun bermasalah, D29); owner menjalankan semua perintah Git (CLAUDE.md global) | Fase 0 | Owner | Pertahankan; gerbang kualitas = `npm run verify` lokal + build Vercel |
-| R32 | Assumption | Slot Supabase Free kedua tersedia untuk `tensiku-staging` (Preview) | Fase 0 | Owner | Jika tidak ada slot, Preview tanpa env Supabase (hanya build) dan uji data dilakukan lokal; jangan arahkan Preview ke produksi |
+| R32 | Assumption | Slot Supabase Free kedua tersedia untuk `tensikami-staging` (Preview) | Fase 0 | Owner | Jika tidak ada slot, Preview tanpa env Supabase (hanya build) dan uji data dilakukan lokal; jangan arahkan Preview ke produksi |
 | R33 | Assumption | Teks UI baru di luar PRD (pesan throttle, "Username sudah dipakai.", teks persetujuan AI, panduan izin) ditulis dengan `antislop-copywriting` | Fase 1, 6, 7, 8 | Agent, owner meninjau di exit gate | Owner membaca teks baru di exit gate fase |
 | R34 | Tradeoff | Input offline tidak didukung di MVP (PRD §14) | tidak ada | PRD | Pertahankan |
 | R35 | Tradeoff | Pengingat lewat pg_cron + route Vercel, bukan Vercel Cron (PRD §14) | tidak ada | PRD | Pertahankan (D11) |
@@ -1570,3 +1570,9 @@ Entry template:
 - **Evidence:** owner menyetujui 3 temuan review exit gate. Migrasi sekarang punya: check `char_length(display_name) between 1 and 30`; fungsi `public.is_valid_timezone(tz)` (stable, `search_path=''`) dipakai check pada `app_users.timezone`; index `reminders_profile_id_idx`. 4 test baru di `describe("app_users")` (nama kosong, 31 karakter, zona `Mars/Olympus` ditolak dengan kode 23514; 30 karakter + `Asia/Makassar` diterima). `npm run db:reset` exit 0; `npm run test:db` (PowerShell) 79 dari 79 lolos (sebelumnya 75); `npm run verify` exit 0.
 - **Decisions / deviations:** check zona waktu memakai fungsi karena CHECK tidak boleh berisi subquery ke `pg_timezone_names`. Fungsi tetap bisa dipanggil lewat Data API; tidak sensitif.
 - **Next:** T0.15 (owner di laptop: `supabase login`, `link`, `db push`).
+
+### 2026-11-27 13:40 · Plan · deviation
+- **Changed:** rebranding Tensiku menjadi TensiKami. File diganti nama: `.claude/docs/devplan/devplan-tensiku.md` menjadi `devplan-tensikami.md`, `.claude/docs/prd/prd-tensiku.md` menjadi `prd-tensikami.md`. Teks diganti di rencana (bagian 0 sampai 10), PRD, `referensi-konsensus-perhi-2021.md`, `DESIGN.md`, `app/layout.tsx` (title), `app/page.tsx` (h1), `package.json` dan `package-lock.json` (`name: tensikami`), `supabase/config.jsonc` (`project_id: tensikami`), `.env.local` (`USERNAME_EMAIL_DOMAIN`, tidak di-commit). Turunan huruf kecil ikut berubah: `tensikami-prod`, `tensikami-staging`, `tensikami.invalid`, job cron `tensikami-reminders`.
+- **Evidence:** `npx supabase stop` (project lama `tensiku`), `npx supabase start` (container `supabase_db_tensikami`), `npm run db:reset` exit 0, `npm run test:db` 79 dari 79 lolos, `npm run verify` exit 0. Grep: `Tensiku` hanya tersisa di entri log lama (riwayat, tidak diedit) dan baris arsip opsi nama di PRD §1.
+- **Decisions / deviations:** owner memilih nama TensiKami (2026-11-27) karena nama `tensiku` di Vercel sudah terpakai. PRD §14 "Nama final aplikasi" dan R5 ditandai selesai. Entri log sebelum entri ini tetap memakai nama lama dan path lama. Nama repo GitHub `Tensiku`, folder lokal, project Vercel, dan project Supabase remote di luar repo; diganti owner jika diinginkan.
+- **Next:** T0.15 (owner di laptop) atau Fase 1 jika owner menyetujui deviasi.

@@ -1,8 +1,8 @@
-# Referensi Klinis Tensiku: Konsensus PERHI 2021
+# Referensi Klinis TensiKami: Konsensus PERHI 2021
 
 Sumber: *Konsensus Penatalaksanaan Hipertensi 2021: Update Konsensus PERHI 2019*, Perhimpunan Dokter Hipertensi Indonesia, Jakarta, Februari 2021 (`konsensus-hipertensi-2021.pdf`). Nomor halaman mengikuti nomor cetak di buku.
 
-Dokumen ini memilah isi konsensus yang dipakai Tensiku dan yang sengaja tidak dipakai. Aplikasi memakai konsensus sebagai acuan tampilan dan edukasi, bukan untuk mendiagnosis.
+Dokumen ini memilah isi konsensus yang dipakai TensiKami dan yang sengaja tidak dipakai. Aplikasi memakai konsensus sebagai acuan tampilan dan edukasi, bukan untuk mendiagnosis.
 
 ---
 
