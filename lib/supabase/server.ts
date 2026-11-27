@@ -21,8 +21,8 @@ export async function createClient() {
               cookieStore.set(name, value, {
                 ...options,
                 httpOnly: true,
-                // WebKit drops Secure cookies on http://localhost.
-                secure: process.env.NODE_ENV === "production",
+                // WebKit drops Secure cookies on http://localhost, also under `next start` (e2e).
+                secure: process.env.VERCEL === "1",
                 sameSite: "lax",
               });
             }

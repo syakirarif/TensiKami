@@ -1600,3 +1600,9 @@ Entry template:
 - **Evidence:** `npm run verify` exit 0 (termasuk `check:bundle`); `npm run test:db` (PowerShell) 79 dari 79 lolos.
 - **Decisions / deviations:** dari ponytail-audit; pembuktian cookie WebKit menunggu e2e login di T1.
 - **Next:** Fase 1, menunggu persetujuan owner.
+
+### 2026-11-27 21:40 · Hardening · deviation
+- **Changed:** `lib/supabase/server.ts`: cookie `secure` kini `process.env.VERCEL === "1"`, bukan `NODE_ENV === "production"`. Playwright memakai `npm run start` (NODE_ENV production), jadi aturan lama tetap mengirim Secure di `http://localhost` dan WebKit membuang cookie. Temuan ponytail-review atas commit 08c7d79.
+- **Evidence:** `npm run verify` exit 0.
+- **Decisions / deviations:** Vercel mengisi `VERCEL=1` di build dan runtime, jadi produksi dan preview tetap Secure. Menjalankan `next start` lokal di belakang HTTPS tidak otomatis Secure. Pembuktian cookie WebKit menunggu e2e login di T1.
+- **Next:** Fase 1, menunggu persetujuan owner.
