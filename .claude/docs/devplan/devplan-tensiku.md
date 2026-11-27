@@ -35,7 +35,7 @@ PRD: [prd-tensiku.md](../prd/prd-tensiku.md) (Draft v1, 2026-11-26) · Plan vers
 
 | Phase | Goal | User stories | Size (tasks S/M) | Exit gate |
 |---|---|---|---|---|
-| 0 | Fondasi: tooling, CI, skema + RLS, DESIGN.md, deploy preview | prasyarat semua | 9 S / 6 M | `npm run verify` + RLS test 2 user + DESIGN.md disetujui + preview 200 |
+| 0 | Fondasi: tooling, gerbang lokal, skema + RLS, DESIGN.md, deploy preview | prasyarat semua | 9 S / 6 M | `npm run verify` + RLS test 2 user + DESIGN.md disetujui + preview 200 |
 | 1 | Login, sesi, keluar, tema | US1 | 3 S / 5 M | AC US1 + CSP nonce + axe 0 serius |
 | 2 | Catat dan riwayat pengukuran | US2, US3 | 7 S / 6 M | AC US2, US3 + alur catat ≤ 20 s di HP |
 | 3 | Profil keluarga dan pemilih profil | US4 | 2 S / 3 M | AC US4 |
@@ -120,6 +120,7 @@ Batas kepercayaan:
 | D26 | Supabase region Southeast Asia (Singapura), fungsi Vercel region `sin1` | Latensi Indonesia; fungsi dekat DB | §3 | Default `iad1` |
 | D27 | Test: Vitest (unit + integrasi DB ke Supabase lokal via Docker), Playwright + axe (E2E dan a11y). Tanpa jsdom/Testing Library | E2E menutup perilaku komponen; dependency lebih sedikit | §11 Testing | Test komponen RTL + jsdom |
 | D28 | Nama file kebab-case (`reading-form.tsx`), export PascalCase (`ReadingForm`) | Konvensi shadcn | §12 | File PascalCase |
+| D29 | Tanpa CI GitHub Actions. Gerbang kualitas: `npm run verify` dan `npm audit --audit-level=high` dijalankan lokal; Vercel membangun setiap push sebagai pemeriksa kedua | Billing akun GitHub bermasalah (keputusan owner 2026-11-27); Stage 1 hanya layanan gratis tanpa pembayaran | §11 | GitHub Actions (`.github/workflows/ci.yml`, sudah dihapus) |
 
 ---
 
@@ -231,7 +232,7 @@ Aturan menambah library: cek fitur platform dan dependency yang sudah ada dulu (
 | `antislop-code` | Review komentar kode sebelum exit gate | Exit gate setiap fase |
 | `react-expert` | Server Components, Server Actions, `useActionState`, Suspense, client components | T1.3 sampai T1.7, T2.5 sampai T2.12, T3.3 sampai T3.5, T4.3, T4.5, T5.5, T5.6, T6.3, T6.6, T7.5, T8.3, T8.7 |
 | `postgres-pro` | Migrasi, constraint, index, trigger, RLS, pg_cron | T0.7, T0.9, T6.10, T7.1 |
-| `owasp-security` | Auth, sesi, akses, input tak tepercaya, header, LLM, dependency, CI | T0.4, T0.5, T0.9, T0.11, T1.1, T1.2, T1.4, T1.7, T6.6, T6.9, T7.2 sampai T7.4, T8.1, T8.2, T8.4 sampai T8.6, T9.1, T9.2 |
+| `owasp-security` | Auth, sesi, akses, input tak tepercaya, header, LLM, dependency, gerbang lokal | T0.4, T0.5, T0.9, T0.11, T1.1, T1.2, T1.4, T1.7, T6.6, T6.9, T7.2 sampai T7.4, T8.1, T8.2, T8.4 sampai T8.6, T9.1, T9.2 |
 | `sentry-security-review` | Review keamanan kedua dengan pelaporan berbasis keyakinan | Exit gate fase 1, 6, 7, 8; T9.1 |
 | `dataviz` | Grafik, stat tile, warna seri | T4.3, T4.4, T5.2, T5.4 |
 | `ui-ux-pro-max` | Opsional saat menyusun DESIGN.md (palet, pasangan font) | T0.12 |
@@ -288,7 +289,7 @@ Suggested skills (tidak terpasang):
 | Kuota Gemini habis atau disalahgunakan | 5 analisis per profil per hari lokal, 429; `abortSignal` 20 s | T7.4 `tests/db/ai-insight.test.ts` |
 | Data kesehatan tertinggal di HP keluarga | SW tidak meng-cache respons ber-sesi (D12); D22 saat keluar | T6.5 `e2e/pwa.spec.ts`, T1.7, T6.11 |
 | Clickjacking | `frame-ancestors 'none'` + `X-Frame-Options: DENY` | T0.11, T1.4 |
-| Supply chain | `package-lock.json` di-commit; `npm ci`; `npm audit --audit-level=high` di CI; GitHub Actions di-pin ke SHA penuh | T0.5 |
+| Supply chain | `package-lock.json` di-commit; `npm ci`; `npm audit --audit-level=high` dijalankan lokal di exit gate setiap fase (tanpa CI, lihat D29) | T0.5, T9.1 |
 | Data sensitif di log | Aturan 5.8 | T9.1 grep log statements |
 
 **Secrets:**
@@ -301,7 +302,7 @@ Suggested skills (tidak terpasang):
 | `CRON_SECRET` | Vercel env + Supabase Vault `cron_secret` (dibuat manual per environment, tidak di migrasi) | Hanya route cron; `check:bundle` mencari nilai |
 | Password DB Supabase | Dashboard Supabase dan password manager owner | Tidak dipakai app |
 
-`scripts/check-bundle.mjs` membaca `.env.local` (atau env CI), mencari setiap nilai secret di atas dan prefix `sb_secret_`, `AIza` di semua file `.next/static/**`, lalu keluar dengan kode 1 jika ada temuan.
+`scripts/check-bundle.mjs` membaca `.env.local` (env proses menimpa file), mencari setiap nilai secret di atas dan prefix `sb_secret_`, `AIza` di semua file `.next/static/**`, lalu keluar dengan kode 1 jika ada temuan.
 
 **Access control (policy per tabel, semua dengan `(select auth.uid())`):**
 
@@ -327,7 +328,7 @@ Suggested skills (tidak terpasang):
 | Push service | `title`, `body` (`<label> · <nama panggilan>`), `url` (`/catat?p=<profileId>`), terenkripsi Web Push | `lib/push.test.ts` |
 | Supabase | Semua data app (pemroses utama) | RLS test |
 
-**Dependency hygiene:** `package-lock.json` di-commit; CI memakai `npm ci`; `npm audit --audit-level=high` di CI wajib 0 temuan high/critical atau tercatat dengan alasan; action GitHub di-pin ke SHA penuh dengan komentar versi.
+**Dependency hygiene:** `package-lock.json` di-commit; `npm ci` untuk instal bersih; `npm audit --audit-level=high` dijalankan lokal sebelum commit terakhir tiap fase dan wajib 0 temuan high/critical atau tercatat dengan alasan. Tanpa CI (D29): gerbang kualitas adalah `npm run verify` lokal, ditambah build Vercel saat deploy.
 
 ### 5.2 Reliability
 
@@ -365,7 +366,6 @@ Suggested skills (tidak terpasang):
 | Vercel Hobby | 1.000.000 function invocations/bulan, 4 CPU-jam Active CPU, 100 GB Fast Data Transfer, durasi max 300 s, log runtime 1 jam, non-komersial | Cron 43.200 panggilan/bulan (4,3%). Route cron wajib selesai < 1 s untuk ≤ 20 pengingat |
 | Supabase Free | 500 MB DB/project, 2 project aktif, 5 GB egress, 50.000 MAU, pause setelah 7 hari aktivitas rendah (restore sampai 1 tahun) | ±15.000 pengukuran/tahun untuk 10 profil (±5 MB dengan index). Cron memanggil API Supabase tiap menit lewat route, terhitung aktivitas ("making API calls to your project") |
 | Gemini free tier | Limit per project (bukan per key), dilihat di AI Studio; RPD reset tengah malam waktu Pasifik; konten dipakai Google untuk meningkatkan produk | Maks 5/profil/hari; hasil di-cache di `ai_insights` |
-| GitHub Actions (repo privat, Free) | 2.000 menit/bulan | CI ±6 menit/run |
 
 ### 5.3 UI Quality (anti-slop)
 
@@ -502,7 +502,7 @@ proxy.ts
 
 | Layanan | Plan | Batas penting | Catatan |
 |---|---|---|---|
-| GitHub | Free, repo privat | Actions 2.000 menit/bulan | Owner membuat repo dan menjalankan semua perintah Git |
+| GitHub | Free, repo privat | Tanpa Actions (billing akun, D29) | Owner membuat repo dan menjalankan semua perintah Git |
 | Vercel | Hobby | Lihat 5.2; non-komersial | Project terhubung ke repo GitHub; Node 26.x; region fungsi `sin1`; Deployment Protection (Vercel Authentication) aktif untuk Preview |
 | Supabase | Free | Lihat 5.2; 2 project aktif | Project `tensiku-prod` (region Singapura). Project `tensiku-staging` untuk Preview jika slot kosong (lihat A6) |
 | Google AI Studio | Free tier, tanpa billing | Limit per project di AI Studio | API key dibuat di project tanpa billing |
@@ -546,7 +546,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 
 ### Phase 0: Fondasi
 
-**Goal:** Repo berisi app Next.js kosong yang lolos lint, type check, test, dan build di CI, dengan skema Supabase ber-RLS dan arah desain yang disetujui, ter-deploy ke Vercel preview.
+**Goal:** Repo berisi app Next.js kosong yang lolos lint, type check, test, dan build secara lokal, dengan skema Supabase ber-RLS dan arah desain yang disetujui, ter-deploy ke Vercel preview.
 **Covers:** 5.1 (RLS, secrets, headers, supply chain), 5.2 (constraint), 5.3 (DESIGN.md), 5.6 (harness), 5.7; prasyarat US1 sampai US11.
 **Entry:** Rencana ini disetujui owner. Docker Desktop terpasang. Owner siap membuat akun GitHub repo, Supabase, Vercel.
 
@@ -570,11 +570,11 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
   - Refs: PRD §13 US6 "GEMINI_API_KEY tidak ada di bundle client", US11 secret key
   - Skills: `owasp-security`
   - Verify: dengan secret palsu `TEST_SECRET_PLANTED` ditaruh sementara di komponen client, `npm run build && npm run check:bundle` exit 1 dan menyebut nama file; setelah dihapus exit 0.
-- [!] **T0.5** CI GitHub Actions · Size S
-  - Files: `.github/workflows/ci.yml`
+- [x] **T0.5** Gerbang kualitas lokal, tanpa CI (menggantikan CI GitHub Actions, D29) · Size S
+  - Files: tidak ada (workflow `.github/workflows/ci.yml` dihapus)
   - Refs: 5.1 dependency hygiene
   - Skills: `owasp-security`
-  - Verify: workflow menjalankan `npm ci`, `npm run verify`, `npm audit --audit-level=high` di Node dari `.nvmrc`; setiap `uses:` di-pin ke SHA 40 karakter dengan komentar versi; owner membuat repo privat dan push (owner menjalankan Git); run pertama hijau, URL run dicatat di log.
+  - Verify: `npm ci`, `npm run verify`, dan `npm audit --audit-level=high` dijalankan lokal dengan exit 0 dan hasilnya dicatat di log; direktori `.github/` tidak ada; owner menjalankan perintah itu sebelum commit terakhir tiap fase.
 - [x] **T0.6** Supabase lokal dan konfigurasi Auth · Size S
   - Files: `supabase/config.toml`
   - Refs: PRD §3 Auth, §13 US1 "Sign-up via API Supabase ditolak"
@@ -627,7 +627,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
   - Verify: owner membuat project Supabase `tensiku-prod` (Singapura) dan, jika slot ada, `tensiku-staging`; sign-up dimatikan di dashboard Authentication; `npx supabase link --project-ref <ref>` lalu `npx supabase db push` sukses; `select version()` dicatat (mengisi baris PostgreSQL bagian 3); tes sign-up remote (perintah T0.6) ditolak; project Vercel terhubung repo, Node 26.x, region `sin1`, env Preview diisi; URL preview membalas 200 di balik Vercel Authentication; Security Advisor dashboard Supabase 0 error (screenshot di `docs/evidence/`).
 
 **Exit gate** (all must pass and be logged):
-- [ ] `npm run verify` exit 0 dan `npm run test:db` exit 0 di lokal; CI hijau
+- [ ] `npm run verify` exit 0 dan `npm run test:db` exit 0 di lokal; `npm audit --audit-level=high` exit 0
 - [ ] Standar di Covers punya bukti: RLS test 2 user lolos, `check:bundle` terbukti mendeteksi secret palsu, header lolos
 - [ ] `DESIGN.md` disetujui owner (tanggal di log)
 - [ ] Review: `ponytail:ponytail-review` atas migrasi dan config; `postgres-pro` review migrasi; temuan diperbaiki atau dicatat
@@ -1262,7 +1262,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 | R28 | Assumption | Peringatan IGD tampil sebagai dialog di halaman Catat setelah simpan, sebelum pindah ke Beranda | Fase 2 | Penyusun rencana | Murah diubah; pertahankan |
 | R29 | Assumption | Pengingat tanpa profil: body notifikasi hanya label, URL `/catat` | Fase 6 | Penyusun rencana | Murah diubah; pertahankan |
 | R30 | Assumption | "Lihat semua" di Riwayat menghapus filter rentang (semua data, tanpa paginasi) | Fase 2 | Penyusun rencana | Cukup untuk ribuan baris; tambah paginasi jika daftar terasa lambat |
-| R31 | Assumption | Repo GitHub privat + Actions sebagai CI; owner menjalankan semua perintah Git (CLAUDE.md global) | Fase 0 | Owner | Pertahankan |
+| R31 | Assumption | Repo GitHub privat sebagai penyimpanan kode saja, tanpa GitHub Actions (billing akun bermasalah, D29); owner menjalankan semua perintah Git (CLAUDE.md global) | Fase 0 | Owner | Pertahankan; gerbang kualitas = `npm run verify` lokal + build Vercel |
 | R32 | Assumption | Slot Supabase Free kedua tersedia untuk `tensiku-staging` (Preview) | Fase 0 | Owner | Jika tidak ada slot, Preview tanpa env Supabase (hanya build) dan uji data dilakukan lokal; jangan arahkan Preview ke produksi |
 | R33 | Assumption | Teks UI baru di luar PRD (pesan throttle, "Username sudah dipakai.", teks persetujuan AI, panduan izin) ditulis dengan `antislop-copywriting` | Fase 1, 6, 7, 8 | Agent, owner meninjau di exit gate | Owner membaca teks baru di exit gate fase |
 | R34 | Tradeoff | Input offline tidak didukung di MVP (PRD §14) | tidak ada | PRD | Pertahankan |
@@ -1529,3 +1529,9 @@ Entry template:
   - Toaster belum dipasang di layout (Phase 1, saat ada toast pertama).
   - T0.15 dan T0.5 menunggu owner.
 - **Next:** T0.15 (owner)
+
+### 2026-11-27 10:49 · T0.5 · deviation
+- **Changed:** rencana: D29 baru; bagian 1 (baris Fase 0), 4 (owasp-security), 5.1 (supply chain, dependency hygiene, catatan `check-bundle`), 5.2 (baris GitHub Actions dihapus), 6 (baris GitHub), T0.5 (ditulis ulang), Goal dan exit gate Fase 0, R31. File `.github/workflows/ci.yml` dihapus. PRD tidak diubah: PRD tidak menyebut CI.
+- **Evidence:** run CI `45927003838` dan `45928056158` berakhir `startup_failure` (0 detik). Penyebab: billing akun GitHub bermasalah (keterangan owner). `npm audit --audit-level=high`: `found 0 vulnerabilities`, exit 0. `npm run verify` exit 0 (lihat entri T0.13 dan T0.14).
+- **Decisions / deviations:** owner memutuskan tanpa GitHub Actions. Gerbang kualitas pindah ke lokal: `npm run verify` dan `npm audit --audit-level=high` sebelum commit terakhir tiap fase; Vercel build saat T0.15 jadi pemeriksa kedua. Konsekuensi: tidak ada pemblokir otomatis, jadi disiplin owner dan agent yang menjaga. Entri log T0.5 sebelumnya (blocked) tetap sebagai riwayat.
+- **Next:** T0.15 (owner membuat project Supabase dan Vercel)
