@@ -139,7 +139,7 @@ Stack versions (runtime, language, framework, platform):
 | React | 19.3.1 | stable (tanpa LTS) | tidak dipublikasikan | https://github.com/facebook/react/releases |
 | TypeScript | 6.0.3 | stable (versi terbaru yang kompatibel; 7.0.2 adalah stable terbaru, lihat D2) | tidak dipublikasikan | https://github.com/microsoft/TypeScript/releases |
 | Tailwind CSS | 4.3.5 | stable | tidak dipublikasikan | https://github.com/tailwindlabs/tailwindcss/releases |
-| PostgreSQL | 17.x dikelola Supabase (inferensi dari dokumen upgrade; diverifikasi T0.1 dengan `select version()`) | managed | mengikuti Supabase | https://supabase.com/docs/guides/platform/upgrading |
+| PostgreSQL | 17.12 dikelola Supabase (diverifikasi owner 2026-11-27 dengan `select version()` di remote: PostgreSQL 17.12 on aarch64-unknown-linux-gnu) | managed | mengikuti Supabase | https://supabase.com/docs/guides/platform/upgrading |
 | Supabase CLI | 3.4.0 | stable | tidak dipublikasikan | https://www.npmjs.com/package/supabase |
 | Target browser | Chrome/Edge/Firefox 111+, Safari 16.4+ (Next.js 16) | | | https://nextjs.org/blog/next-16 |
 
@@ -1581,3 +1581,10 @@ Entry template:
 - **Changed:** domain produksi Vercel diganti owner menjadi `tensikami.vercel.app`. Domain lama `tensiku-two.vercel.app` pada entri sebelumnya tidak berlaku lagi.
 - **Evidence:** owner mengonfirmasi Supabase Site URL dan Redirect URLs sudah memakai domain baru, dan halaman menampilkan "TensiKami". Tidak diverifikasi dari sandbox.
 - **Next:** T0.15 (owner di laptop) atau Fase 1 jika owner menyetujui deviasi.
+
+### 2026-11-27 20:20 · T0.15 · partial
+- **Changed:** `npx supabase db push --remote` sukses (owner). `.env.local` terisi owner (nilai tidak dibaca). Baris PostgreSQL bagian 3 diisi 17.12. Screenshot `docs/evidence/t0-15-security-advisor.png`.
+- **Evidence:** sign-up remote `POST /auth/v1/signup` mengembalikan status 422, tidak ada akun terbuat. Security Advisor: 0 errors, 3 warnings, 1 suggestion. `select version()`: PostgreSQL 17.12 on aarch64-unknown-linux-gnu, gcc 15.2.0.
+- **Decisions / deviations:** CLI 3.4.0 menjalankan `db push` ke stack lokal secara default; remote memakai `--remote`. 3 warning Security Advisor diterima (tidak diubah): `public.is_admin()` bisa dieksekusi pengguna masuk (sengaja: dipakai policy RLS, hanya mengembalikan boolean untuk pemanggil sendiri); `public.rls_auto_enable()` bisa dieksekusi anon dan pengguna masuk (fungsi event trigger bawaan opsi "Enable RLS on new tables automatically", bukan dari migrasi kita, tidak bisa dipanggil lewat RPC karena bertipe `event_trigger`). Production tetap publik (disengaja, dikunci sebelum ada data kesehatan nyata). Peringatan CLI `auth.email.enable_signup is deprecated` belum ditangani.
+- **Evidence (lanjutan):** owner mengaktifkan Vercel Authentication (Standard Protection). URL preview `tensiku-1blcgmckq-syakirarifs-projects.vercel.app` di incognito menampilkan halaman login Vercel; `tensikami.vercel.app` di incognito menampilkan "TensiKami" (publik). `README.md` bagian Setup lokal dan Setup remote ditulis. Environment Production, Preview, Development ada di Vercel; Preview dan Development tanpa variabel (R32).
+- **Next:** centang T0.15 dan exit gate fase 0 setelah owner menyetujui commit; lalu Fase 1.
