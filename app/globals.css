@@ -63,6 +63,20 @@
   --color-cat-derajat-2: var(--cat-derajat-2);
   --color-on-cat: var(--on-cat);
 
+  /* Nama token shadcn dipetakan ke token DESIGN.md supaya komponen ui/ memakai palet kita. */
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text);
+  --color-accent: var(--bg);
+  --color-accent-foreground: var(--text);
+  --color-muted-foreground: var(--text-muted);
+  --color-border: var(--border-strong);
+  --color-input: var(--border-strong);
+  --color-ring: var(--focus);
+  --color-destructive: var(--error);
+  --color-primary-foreground: var(--on-primary);
+
   --radius-md: 10px;
   --radius-lg: 14px;
   --radius-xl: 18px;
@@ -108,16 +122,16 @@
   }
 
   :is(
-      a[href],
-      button,
-      summary,
-      select,
-      label[for],
-      [role="button"],
-      [role="tab"],
-      [role="switch"],
-      input:is([type="checkbox"], [type="radio"], [type="submit"])
-    ):not(:disabled, [aria-disabled="true"]) {
+    a[href],
+    button,
+    summary,
+    select,
+    label[for],
+    [role="button"],
+    [role="tab"],
+    [role="switch"],
+    input:is([type="checkbox"], [type="radio"], [type="submit"])
+  ):not(:disabled, [aria-disabled="true"]) {
     cursor: pointer;
   }
 

@@ -610,12 +610,12 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
   - Refs: PRD §6 Design Read, Design Direction; antislop R-37, R-29, R-25
   - Skills: `antislop`, `antislop-ui`, `antislop-human`, `ui-ux-pro-max`, `dataviz`
   - Verify: `DESIGN.md` berisi baris `Dial: ENERGY 1 / RHYTHM 1 / MOTION 1`, identity motif, Plus Jakarta Sans + alasan, palet hex terang dan gelap (netral hangat, teal tua, 4 warna kategori + warna teks di atasnya, border, fokus), skala tipe (dasar 17px), spasi, radius, aturan ikon Phosphor; setiap pasangan teks/latar dan non-teks punya output `contrast-check.py` (PASS) tertempel; owner menyetujui, persetujuan dicatat di log dengan tanggal.
-- [ ] **T0.13** Token desain, font, tema, dan base layer a11y · Size M
+- [x] **T0.13** Token desain, font, tema, dan base layer a11y · Size M
   - Files: `app/globals.css`, `app/layout.tsx`, `components/shell/theme-provider.tsx`
   - Refs: PRD §6, §10 Tema; rencana 5.3, 5.4, D24
   - Skills: `modern-web-guidance:modern-web-guidance`, `antislop-ui`, `antislop-human`
   - Verify: token Tailwind v4 `@theme` + variabel CSS untuk terang dan `.dark`; `next/font/google` Plus Jakarta Sans; `body` 17px; `<html lang="id">`; `<meta name="text-scale" content="scale">`; base layer `cursor: pointer`/`not-allowed`, `:focus-visible` ring sesuai DESIGN.md, transisi di dalam `prefers-reduced-motion: no-preference`; ThemeProvider `attribute="class"`, `defaultTheme="system"`, `nonce`; halaman uji menampilkan `0123456789` dan `1111111111` dengan lebar sama saat `tabular-nums` (screenshot di log; jika font tidak punya `tnum`, catat dan tanya owner).
-- [ ] **T0.14** shadcn init dengan Phosphor dan komponen minimal · Size S
+- [x] **T0.14** shadcn init dengan Phosphor dan komponen minimal · Size S
   - Files: `components.json`, `components/ui/dropdown-menu.tsx`, `components/ui/popover.tsx`, `components/ui/switch.tsx`, `components/ui/sonner.tsx`, `lib/utils.ts`
   - Refs: PRD §11 Styling; rencana D13, D14, D19
   - Skills: `modern-web-guidance:modern-web-guidance`, `antislop-ui`
@@ -1494,3 +1494,38 @@ Entry template:
 - **Evidence:** owner menyetujui 3 poin DESIGN.md bagian 13 (palet kategori, batas buta warna dengan label teks wajib + penanda kedua di T4.3, pemetaan ikon) pada 2026-11-27.
 - **Decisions / deviations:** none. Pertanyaan agent soal `reminders.profile_id on delete set null` dan Cache Components dimatikan belum dijawab owner.
 - **Next:** T0.13
+
+### 2026-11-27 09:25 · Plan · deviation
+- **Changed:** tidak ada file; pencatatan keputusan owner.
+- **Evidence:** jawaban owner diterima.
+- **Decisions / deviations:** `reminders.profile_id` tetap `on delete set null` (disetujui). Cache Components tetap mati karena CSP nonce membuat render dinamis (disetujui).
+- **Next:** T0.13
+
+### 2026-11-27 09:26 · T0.13 · done
+- **Changed:** `app/globals.css` (token `@theme inline` + variabel terang/`.dark`, skala tipe, base layer), `app/layout.tsx` (Plus Jakarta Sans 400/600/700, `lang="id"`, meta `text-scale`, ThemeProvider dengan nonce dari header `x-nonce`), `components/shell/theme-provider.tsx`, `package.json` (`next-themes` 0.4.6). Halaman uji `app/uji-tnum` dibuat lalu dihapus.
+- **Evidence:**
+  - Skill dimuat: `modern-web-guidance` (search "dark mode toggle"; D24 tetap kelas `.dark` karena target Safari 16.4), `antislop-ui`, `antislop-human`. antislop active: during (global preference).
+  - Uji tnum, Chromium 360px, `next start`: lebar `0123456789` = 288px, `1111111111` = 288px (sama); dengan `proportional-nums` `1111111111` = 193,45px. Font punya `tnum` nyata. Screenshot: `docs/evidence/t0-13-tabular-nums.png`.
+  - Computed: body `17px`, `html lang="id"`, meta `text-scale=scale`, font `Plus Jakarta Sans`, bg `rgb(246, 243, 238)` terang dan `rgb(23, 21, 19)` saat `prefers-color-scheme: dark` (kelas `dark` terpasang). Grep `html {` di globals.css = 0.
+  - `rm -rf .next` membuat `LayoutProps` hilang sampai `npx next typegen` dijalankan; `npm run verify` exit 0 sesudahnya. `npm run test:db` 75 lolos.
+  - Delivery Gate antislop:
+    - Blok 1: R-02 PASS (grep em dash 0). R-03 N/A (belum ada halaman). R-17/R-18/R-36/R-38 PASS (tanpa angka, testimoni, klaim). R-23 PASS (tanpa aset). R-24/R-26/R-27/R-28 N/A (belum ada nav, kontrol, data, FAQ). R-25 PASS (nilai dari DESIGN.md bagian 12, tidak diubah). R-32 PASS (`:focus-visible` outline 3px `--focus`, tanpa `outline: none`). R-33 PASS. R-34 PASS sebagian: kedua set variabel ada; verifikasi komponen per tema di task UI berikut. R-35 PASS (build, cek computed light dan dark; tidak ada kontrol untuk diklik). R-37 PASS (DESIGN.md disetujui). R-39 PASS (cursor pointer/not-allowed di base layer, transisi hanya di `prefers-reduced-motion: no-preference`; label, alt N/A). R-40 N/A.
+    - Blok 2: R-01, R-04, R-06, R-07, R-08, R-09, R-10, R-12, R-13, R-14, R-19, R-22 PASS (tanpa gradient, glow, glass, pola, badge; Plus Jakarta Sans beralasan PRD).
+    - Blok 3: dial ENERGY 1/RHYTHM 1/MOTION 1 dan Design Read dari DESIGN.md PASS. Focal point, aksen, identity motif N/A sampai ada halaman.
+    - Blok 4: C-1 sampai C-5 N/A atau PASS (tanpa konten). R-11, R-29, R-30, R-31 PASS: token dari DESIGN.md.
+- **Decisions / deviations:** nonce dibaca dari header `x-nonce` (belum ada sampai `proxy.ts` T1.4), membuat layout dinamis (sesuai keputusan Cache Components). Token DESIGN.md dibuat tanpa tema kartu gelap bergaris `divider` (itu aturan komponen, dikerjakan saat kartu dibuat).
+- **Next:** T0.14
+
+### 2026-11-27 09:27 · T0.14 · done
+- **Changed:** `components.json` (`iconLibrary: phosphor`, style `radix-nova`), `components/ui/{dropdown-menu,popover,switch,sonner}.tsx`, `lib/utils.ts`, `app/globals.css` (alias token shadcn ke token DESIGN.md), `package.json`: `radix-ui` 1.8.1, `class-variance-authority` 0.7.1, `clsx` 2.1.1, `tailwind-merge` 3.7.1, `sonner` 2.0.8, `@phosphor-icons/react` 2.1.10 (semua versi persis bagian 3).
+- **Evidence:**
+  - `npx shadcn@4.23.1 init` interaktif (menu preset); dijalankan dengan `-t next -b radix -p nova -y`. Ia memasang `lucide-react`, `tw-animate-css`, paket `cn` dan `shadcn`, menimpa `globals.css` dan `layout.tsx` (Geist), dan membuat `components/ui/button.tsx`. Semua dikembalikan: globals dan layout dipulihkan dari salinan, `button.tsx` dihapus (di luar daftar Files), paket dihapus.
+  - `npx shadcn@4.23.1 add dropdown-menu popover switch sonner` memasang kembali `cn` (impor `from "cn"` di registry). Impor diganti ke `@/lib/utils`, `lib/utils.ts` ditulis ulang dengan `clsx` + `tailwind-merge`, paket `cn` dihapus.
+  - Ikon di komponen sudah Phosphor (`CheckIcon`, `CaretRightIcon`, `CheckCircleIcon`, dst.) dengan `weight="bold"`; spinner `motion-safe:animate-spin`.
+  - `npm ls lucide-react tw-animate-css cn shadcn framer-motion motion`: `(empty)`. `npm run verify` exit 0.
+- **Decisions / deviations:**
+  - Kelas `animate-in`/`animate-out`/`fade-*` dari komponen shadcn tidak berefek tanpa `tw-animate-css`; sengaja dibiarkan karena MOTION 1 (tanpa animasi masuk).
+  - `npm run build` memakai typegen: setelah `rm -rf .next`, jalankan `npx next typegen` sebelum `typecheck`.
+  - Toaster belum dipasang di layout (Phase 1, saat ada toast pertama).
+  - T0.15 dan T0.5 menunggu owner.
+- **Next:** T0.15 (owner)
