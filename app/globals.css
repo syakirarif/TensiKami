@@ -127,6 +127,7 @@
     summary,
     select,
     label[for],
+    label:has(input:is([type="checkbox"], [type="radio"])),
     [role="button"],
     [role="tab"],
     [role="switch"],
@@ -147,6 +148,7 @@
 
   @media (prefers-reduced-motion: no-preference) {
     a[href],
+    label,
     button,
     input,
     select,
@@ -157,6 +159,80 @@
       transition-property: background-color, border-color, color, opacity;
       transition-duration: 150ms;
       transition-timing-function: ease-out;
+    }
+  }
+}
+
+/* Shared controls (DESIGN.md bagian 6 to 8). One definition so every form looks and behaves the same (RHYTHM 1). */
+@layer components {
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 1rem;
+  }
+  .dark .card {
+    border: 1px solid var(--divider);
+  }
+
+  .input {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 0.625rem 0.875rem;
+    background: var(--surface);
+    color: var(--text);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-md);
+  }
+  .input[aria-invalid="true"] {
+    border: 2px solid var(--error);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0.625rem 1.25rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    border: 1.5px solid transparent;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+  }
+  .btn-primary:active:not(:disabled) {
+    background: var(--primary-hover);
+    box-shadow: inset 0 1px 0 rgb(0 0 0 / 0.25);
+  }
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .btn-secondary:hover:not(:disabled),
+  .btn-secondary:active:not(:disabled) {
+    background: var(--bg);
+  }
+  .btn:disabled {
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1.5px dashed var(--border-strong);
+  }
+
+  @media (min-width: 640px) {
+    .card {
+      padding: 1.25rem;
+    }
+  }
+  @media (pointer: coarse) {
+    .input {
+      min-height: 52px;
     }
   }
 }

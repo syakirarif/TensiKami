@@ -1,0 +1,25 @@
+import { expect, type Page } from "@playwright/test";
+
+// Seed users from supabase/seed.sql (local stack only).
+export const BUDI = {
+  username: "budi",
+  password: "dev-budi-123",
+  nickname: "Budi",
+};
+
+export async function login(page: Page, user = BUDI, path = "/login") {
+  await page.goto(path);
+  await page.getByLabel("Username").fill(user.username);
+  await page.getByLabel("Password", { exact: true }).fill(user.password);
+  await page.getByRole("button", { name: "Masuk" }).click();
+  await expect(page).not.toHaveURL(/\/login/);
+}
+
+export function collectCspViolations(page: Page) {
+  const violations: string[] = [];
+  page.on("console", (message) => {
+    if (message.text().includes("Content Security Policy"))
+      violations.push(message.text());
+  });
+  return violations;
+}

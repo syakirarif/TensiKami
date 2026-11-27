@@ -9,8 +9,6 @@ export default defineConfig({
     alias: { "@": root },
   },
   test: {
-    // shortcut: passes with zero unit tests, remove once lib/*.test.ts exist (T1.1)
-    passWithNoTests: true,
     projects: [
       {
         extends: true,

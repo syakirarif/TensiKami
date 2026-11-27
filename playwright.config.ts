@@ -1,9 +1,16 @@
+import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+
+// e2e/disabled.spec.ts talks to the local database with the secret key.
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // One worker: on Laptop B parallel workers stall up to 30 s before requests reach
+  // next start (proxy logs 0-23 ms per request). Serial run takes about 40 s.
+  workers: 1,
   use: {
     baseURL: "http://localhost:3000",
     trace: "on-first-retry",

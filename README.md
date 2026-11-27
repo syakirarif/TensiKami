@@ -11,6 +11,16 @@ Butuh Node 26.x, npm 11, dan Docker.
 3. `npx supabase start` lalu `npm run db:reset`
 4. `npm run dev`
 
+User lokal dari `supabase/seed.sql` (dibuat ulang oleh `npm run db:reset`). Password ini hanya untuk stack lokal dan tidak pernah dipakai di remote:
+
+| Username      | Password        | Peran |
+| ------------- | --------------- | ----- |
+| `admin_lokal` | `dev-admin-123` | admin |
+| `siti`        | `dev-siti-123`  | user  |
+| `budi`        | `dev-budi-123`  | user  |
+
+E2E (`npm run test:e2e`) butuh stack lokal yang sudah di-reset dan `npm run build`. Playwright berjalan dengan 1 worker; alasannya ada di `playwright.config.ts`.
+
 Gerbang kualitas lokal (tanpa CI, keputusan D29): `npm run verify`, `npm run test:db` (jalankan dari PowerShell), dan `npm audit --audit-level=high` sebelum commit terakhir tiap fase.
 
 ## Setup remote
@@ -37,3 +47,35 @@ Vercel (project terhubung ke repo GitHub, plan Hobby):
 2. Settings > Environment Variables: hanya Production yang diisi (kunci Supabase dan `USERNAME_EMAIL_DOMAIN`). Preview dan Development sengaja tanpa variabel Supabase agar tidak menyentuh database produksi.
 3. Settings > Deployment Protection: Vercel Authentication aktif (Standard Protection). URL preview meminta login Vercel. Production tetap publik sampai ada data kesehatan nyata; kunci sebelum itu.
 4. Produksi: `https://tensikami.vercel.app`.
+
+## Admin pertama di produksi
+
+Tidak ada pendaftaran publik dan `seed.sql` hanya untuk lokal. Admin pertama dibuat manual satu kali:
+
+1. Supabase Dashboard `TensiKami` > Authentication > Users > Add user > Create new user.
+   - Email: `<username>@<USERNAME_EMAIL_DOMAIN>` (nilai env Production di Vercel), contoh `syakir@tensikami.invalid`.
+   - Password: buat di password manager, minimal 8 karakter.
+   - Centang "Auto Confirm User".
+2. Salin User UID dari daftar user.
+3. SQL Editor, jalankan (ganti nilai dalam `<>`; username huruf kecil, angka, atau `_`, 3 sampai 20 karakter):
+
+   ```sql
+   insert into public.app_users (id, username, display_name, role, must_change_password)
+   values ('<user-uid>', '<username>', '<nama tampilan>', 'admin', false);
+   ```
+
+   Trigger membuat profil default dari nama tampilan.
+
+4. Buka `https://tensikami.vercel.app/login`, masuk dengan username dan password tadi.
+
+Reset password admin jika lupa (tanpa email, PRD §14), di SQL Editor:
+
+```sql
+update auth.users
+set encrypted_password = extensions.crypt('<password baru>', extensions.gen_salt('bf'))
+where email = '<username>@<USERNAME_EMAIL_DOMAIN>';
+```
+
+Jika akun terkunci karena 5 percobaan gagal, tunggu 15 menit atau hapus catatannya: `delete from public.login_attempts where username = '<username>';`
+
+Vercel Production wajib berisi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (dipakai pembatas percobaan login), dan `USERNAME_EMAIL_DOMAIN`. Tanpa salah satunya semua halaman membalas 500.

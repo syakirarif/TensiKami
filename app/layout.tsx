@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { headers } from "next/headers";
 import { ThemeProvider } from "@/components/shell/theme-provider";
@@ -16,8 +16,11 @@ export const metadata: Metadata = {
   other: { "text-scale": "scale" },
 };
 
+// cover: lets the bottom nav pad itself with env(safe-area-inset-bottom) on notched phones.
+export const viewport: Viewport = { viewportFit: "cover" };
+
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  // Nonce dari proxy.ts (T1.4); sebelum itu kosong.
+  // Per-request nonce from proxy.ts (D25).
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="id" className={plusJakarta.variable} suppressHydrationWarning>

@@ -639,51 +639,51 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 **Covers:** US1; D4, D5, D20, D22 (bagian keluar), D24, D25.
 **Entry:** Exit gate fase 0 lolos.
 
-- [ ] **T1.1** Skema dan helper auth · Size S
+- [x] **T1.1** Skema dan helper auth · Size S
   - Files: `lib/schemas.ts`, `lib/auth.ts`, `lib/auth.test.ts`
   - Refs: PRD §3 Auth, §8 `username`, §13 US1 "Username dinormalisasi ke lowercase dan di-trim", "/login?next=<path>"
   - Skills: `superpowers:test-driven-development`, `owasp-security`
   - Verify: `npm test -- lib/auth.test.ts` lolos (normalisasi, regex `^[a-z0-9_]{3,20}$`, `toSyntheticEmail`, `safeNext`).
-- [ ] **T1.2** Aksi `signIn` dengan throttle dan pemetaan error · Size M
+- [x] **T1.2** Aksi `signIn` dengan throttle dan pemetaan error · Size M
   - Files: `lib/actions/auth.ts`, `lib/data/auth.ts`, `tests/db/auth.test.ts`
   - Refs: PRD §9 `signIn`, §13 US1; rencana D20
   - Skills: `owasp-security`, `react-expert`, `antislop-copywriting`
   - Verify: `npm run test:db -- tests/db/auth.test.ts` lolos: kredensial salah membalas "Username atau password salah" (sama untuk username tidak ada); akun `is_active=false` atau ter-ban membalas "Akun dinonaktifkan. Hubungi admin." dan sesi tidak tersisa; percobaan gagal ke-6 dalam 15 menit membalas "Terlalu banyak percobaan masuk. Coba lagi dalam 15 menit." tanpa memanggil Supabase Auth; sukses membalas `{ ok: true }`.
-- [ ] **T1.3** Halaman Login · Size M
+- [x] **T1.3** Halaman Login · Size M
   - Files: `app/(auth)/login/page.tsx`, `components/auth/login-form.tsx`, `e2e/login.spec.ts`
   - Refs: PRD §6 Login, §7 LoginForm, §13 US1
   - Skills: `modern-web-guidance:modern-web-guidance` (`forms`, `autofill-sign-in-form`), `antislop`, `antislop-ui`, `antislop-human`, `antislop-copywriting`, `react-expert`
   - Verify: `npm run test:e2e -- e2e/login.spec.ts` lolos: field "Username" (`autocomplete="username"`, tanpa autocapitalize/autocorrect/spellcheck) dan "Password" (`autocomplete="current-password"`), tombol "Masuk", teks "Lupa password? Hubungi admin.", tidak ada link daftar; login benar membuka `/` berisi nama profil default; login salah menampilkan pesan PRD dan fokus kembali ke field; Delivery Gate antislop PASS.
-- [ ] **T1.4** `proxy.ts`: refresh sesi, guard, CSP nonce · Size M
+- [x] **T1.4** `proxy.ts`: refresh sesi, guard, CSP nonce · Size M
   - Files: `proxy.ts`, `app/layout.tsx`, `e2e/login.spec.ts`, `e2e/headers.spec.ts`
   - Refs: PRD §10 Sesi auth, §13 US1 "Mengakses route (app) tanpa sesi mengarahkan ke /login?next=<path>"; rencana D5, D25
   - Skills: `owasp-security`, `react-expert`
   - Verify: tanpa sesi, `/akun` diarahkan ke `/login?next=%2Fakun` lalu setelah login kembali ke `/akun`; user bersesi yang membuka `/login` diarahkan ke `/`; setiap respons HTML punya `Content-Security-Policy` dengan nonce baru per request (2 request, nonce berbeda); console browser tanpa pelanggaran CSP saat click-through; matcher mengecualikan `_next/static`, `_next/image`, `icons`, `fonts`, `manifest.webmanifest`, `sw.js`, `offline`.
-- [ ] **T1.5** AppShell: header, BottomNav, side rail · Size M
+- [x] **T1.5** AppShell: header, BottomNav, side rail · Size M
   - Files: `app/(app)/layout.tsx`, `components/shell/app-shell.tsx`, `components/shell/bottom-nav.tsx`, `e2e/a11y.spec.ts`
   - Refs: PRD §6 Navigasi mobile, §7 AppShell, BottomNav
   - Skills: `modern-web-guidance:modern-web-guidance`, `antislop`, `antislop-ui`, `antislop-human`, `antislop-layoutmobile`, `react-expert`
   - Verify: header dengan wordmark teks "TensiKami"; nav hanya berisi halaman yang sudah ada (Beranda, Akun); `aria-current="page"` di item aktif; ikon Phosphor `aria-hidden` dengan label teks; skip link ke `main`; di 360px dan 320px `document.documentElement.scrollWidth <= innerWidth`; axe 0 serious/critical di kedua tema; Delivery Gate PASS.
-- [ ] **T1.6** Beranda awal dengan empty state profil default · Size S
+- [x] **T1.6** Beranda awal dengan empty state profil default · Size S
   - Files: `app/(app)/page.tsx`, `lib/data/profiles.ts`
   - Refs: PRD §13 US1 "membuka Beranda dengan profil default", §6 Empty state Beranda
   - Skills: `react-expert`, `antislop`, `antislop-ui`
   - Verify: Beranda menampilkan "Belum ada pengukuran untuk <nama profil>." untuk profil default; tombol "Catat pengukuran pertama" belum dirender sampai T2.9 (R-26); `e2e/login.spec.ts` lolos.
-- [ ] **T1.7** Halaman Akun: keluar dan tema · Size M
+- [x] **T1.7** Halaman Akun: keluar dan tema · Size M
   - Files: `app/(app)/akun/page.tsx`, `components/shell/theme-toggle.tsx`, `app/keluar/route.ts`, `e2e/akun.spec.ts`
   - Refs: PRD §6 Akun, §7 ThemeToggle, §9 `signOut`; rencana D22, D24
   - Skills: `modern-web-guidance:modern-web-guidance` (`dark-mode-toggle`), `antislop`, `antislop-ui`, `antislop-human`, `owasp-security`
   - Verify: radio group "Tema" dengan Sistem / Terang / Gelap; pilihan bertahan setelah reload; "Keluar" adalah `<form method="post" action="/keluar">`; `app/keluar/route.ts` menolak `Origin` yang bukan host sendiri (403), memanggil `signOut`, membalas `Clear-Site-Data: "cache", "cookies"` dan redirect 303 ke `/login`; setelah keluar, tombol back tidak menampilkan data (halaman meminta login); axe lolos kedua tema; Delivery Gate PASS.
-- [ ] **T1.8** Seed lokal dan bootstrap admin produksi · Size S
+- [~] **T1.8** Seed lokal dan bootstrap admin produksi · Size S
   - Files: `supabase/seed.sql`, `README.md`
   - Refs: PRD §12 `seed.sql`, §14 Risk "Dokumentasikan cara reset admin pertama via SQL di README"
   - Skills: `postgres-pro`
   - Verify: `npm run db:reset` membuat admin lokal dan 2 user lokal (password khusus dev, tertulis di README bagian Lokal, tidak pernah dipakai di remote); README punya langkah produksi: owner membuat user di Dashboard Authentication > Add user (auto confirm, email `<username>@<USERNAME_EMAIL_DOMAIN>`), lalu SQL `insert into public.app_users (id, username, display_name, role) values (...)`; owner menjalankannya di `tensikami-prod` dan login di preview berhasil (dicatat).
 
 **Exit gate** (all must pass and be logged):
-- [ ] `npm run verify`, `npm run test:db`, `npm run test:e2e` exit 0
-- [ ] Semua AC US1 dicentang dengan bukti (bagian 8)
-- [ ] `owasp-security` review + `sentry-security-review` atas auth, proxy, cookie; `ponytail:ponytail-review`; antislop Delivery Gate + checklist companion; cek `modern-web-guidance` (`forms`, `dark-mode-toggle`, `security`)
+- [x] `npm run verify`, `npm run test:db`, `npm run test:e2e` exit 0
+- [x] Semua AC US1 dicentang dengan bukti (bagian 8)
+- [x] `owasp-security` review + `sentry-security-review` atas auth, proxy, cookie; `ponytail:ponytail-review`; antislop Delivery Gate + checklist companion; cek `modern-web-guidance` (`forms`, `dark-mode-toggle`, `security`)
 - [ ] Preview deploy: login, buka Akun, ganti tema, keluar, akses `/akun` tanpa sesi diarahkan ke login
 
 ### Phase 2: Catat dan riwayat
@@ -1612,3 +1612,64 @@ Entry template:
 - **Evidence:** `npm run verify` exit 0, `check-bundle` 5 pola (3 nilai secret); `npm run test:db` (PowerShell) 79 dari 79 lolos; `.env.local` mengarah ke `127.0.0.1`.
 - **Decisions / deviations:** menggantikan susunan env pada entri 20:50 dan 21:15.
 - **Next:** Fase 1, menunggu persetujuan owner.
+
+### 2026-11-27 22:30 · Phase 1 · started
+- **Changed:** owner memberi perintah mulai Fase 1 (persetujuan entry gate). Dependency dari bagian 3 dipasang: `zod` 4.6.7, `react-hook-form` 7.92.0, `@hookform/resolvers` 7.0.9, `@axe-core/playwright` 4.14.1 (dev). Tidak ada library di luar bagian 3.
+- **Evidence:** `npm install --save-exact` 0 vulnerabilities.
+- **Next:** T1.1
+
+### 2026-11-27 23:55 · T1.1 sampai T1.7 · done
+- **Changed:**
+  - T1.1: `lib/auth.ts` (`normalizeUsername`, `USERNAME_PATTERN`, `toSyntheticEmail`, `safeNext` lewat parser `URL`), `lib/schemas.ts` (`loginSchema`), `lib/auth.test.ts`. Shortcut `passWithNoTests` di `vitest.config.ts` dihapus.
+  - T1.2: `lib/data/auth.ts` (`signInWithThrottle`: catat percobaan dulu, lalu hitung, sehingga request paralel tidak bisa semua lolos di bawah batas; sukses menghapus catatan username itu; akun `is_active=false` di-`signOut`), `lib/actions/auth.ts`, `tests/db/auth.test.ts` (7 test).
+  - T1.3: `app/(auth)/login/page.tsx`, `components/auth/login-form.tsx` (react-hook-form + `zodResolver`, tombol "Tampilkan" dengan `aria-pressed`, `method="post"` supaya submit sebelum hidrasi tidak menaruh password di URL).
+  - T1.4: `proxy.ts` (refresh sesi dengan `getClaims`, guard, CSP nonce per request sesuai D25, `'unsafe-eval'` hanya di development). `lib/supabase/server.ts` mengekspor `sessionCookieOptions` lewat opsi `cookieOptions` dari `@supabase/ssr`; proxy memakai nilai yang sama.
+  - T1.5: `app/(app)/layout.tsx`, `components/shell/app-shell.tsx` (skip link "Langsung ke isi", header wordmark), `components/shell/bottom-nav.tsx` (Beranda, Akun; side rail di lebar 1024px ke atas), `app/layout.tsx` (`viewportFit: "cover"` untuk safe area).
+  - T1.6: `app/(app)/page.tsx`, `app/(app)/loading.tsx`, `app/(app)/error.tsx` (`retry()` Next 16.4), `lib/data/profiles.ts`. `app/page.tsx` dihapus.
+  - T1.7: `app/(app)/akun/page.tsx`, `components/shell/theme-toggle.tsx`, `app/keluar/route.ts` (403 jika `Origin` bukan host sendiri, `signOut({ scope: "local" })`, `Clear-Site-Data`, 303).
+  - Bersama: `app/globals.css` (`.card`, `.input`, `.btn-primary`, `.btn-secondary`, state nonaktif putus-putus; `cursor: pointer` untuk label yang membungkus radio atau checkbox). E2E: `e2e/helpers.ts`, `login.spec.ts`, `akun.spec.ts`, `a11y.spec.ts`, tambahan di `headers.spec.ts`.
+- **Evidence:**
+  - Skill dimuat: `superpowers:test-driven-development`, `owasp-security`, `react-expert`, `modern-web-guidance` (`autofill-sign-in-form`, `forms`, `dark-mode-toggle`), `antislop-ui`, `antislop-human`, `antislop-copywriting`, `antislop-layoutmobile`, `sentry-security-review`. antislop active: during (global preference).
+  - TDD: `lib/auth.test.ts` dan `tests/db/auth.test.ts` gagal dulu (modul belum ada), lalu lolos.
+  - `npm test` 22 lolos; `npm run test:db` (PowerShell) 86 dari 86; `npm run verify` exit 0 (`check-bundle: OK`); `npm audit --audit-level=high` 0 vulnerabilities; `npm run test:e2e` 52 dari 52, dua kali berturut (Chromium 360x800 dan WebKit iPhone), sekitar 37 s.
+  - AC US1 (bagian 8):
+    - Login benar membuka `/` dengan "Belum ada pengukuran untuk Budi." (`login.spec.ts`; username `"  BUDI "` dinormalisasi).
+    - Salah membalas "Username atau password salah", sama untuk username tidak ada dan password salah (`auth.test.ts`, `login.spec.ts`).
+    - `is_active=false` dan akun ter-ban membalas "Akun dinonaktifkan. Hubungi admin." tanpa sesi tersisa (`auth.test.ts`).
+    - Percobaan ke-6 dalam 15 menit ditolak walau password benar; kegagalan lebih dari 15 menit lalu tidak dihitung; sukses menghapus hitungan (`auth.test.ts`).
+    - Tidak ada link daftar dan `/daftar` diarahkan ke login (`login.spec.ts`); sign-up API membalas 422 (T0.6, T0.15).
+    - `/akun` tanpa sesi ke `/login?next=%2Fakun`, lalu kembali ke `/akun` setelah login (`login.spec.ts`). `safeNext` menolak `//evil.com`, backslash, `https://evil.com`, tab, dan `javascript:` (`auth.test.ts`).
+  - CSP: nonce berbeda di 2 request, semua `<script>` membawa nonce, 0 pesan pelanggaran CSP di console selama login (`headers.spec.ts`, `login.spec.ts`).
+  - Akun: radio "Tema" 3 opsi, Gelap bertahan setelah reload; Keluar membalas 303 + `Clear-Site-Data: "cache", "cookies"` (dicek juga dengan curl); tombol back setelah keluar tetap di login; POST `/keluar` dengan `Origin` lain 403 dan sesi tetap (`akun.spec.ts`).
+  - A11y: axe 0 serious/critical di `/login`, `/`, `/akun`, terang dan gelap, kedua browser; semua kontrol setinggi 48px atau lebih dengan `cursor: pointer`; `scrollWidth <= innerWidth` di 360 dan 320; viewport tanpa `maximum-scale`; judul unik per halaman; satu `h1`, `main#main`, `aria-current="page"` (`a11y.spec.ts`). Screenshot `docs/evidence/t1-*.png` (data seed, bukan data pribadi).
+  - Review keamanan (`owasp-security` + `sentry-security-review`) atas `lib/auth.ts`, `lib/data/auth.ts`, `lib/actions/auth.ts`, `proxy.ts`, `lib/supabase/server.ts`, `app/keluar/route.ts`, `login-form.tsx`: tidak ada temuan high-confidence. Dicek: open redirect (`safeNext` + test), CSRF (Server Action membandingkan Origin; `/keluar` cek Origin), cookie `HttpOnly; SameSite=Lax` dan `Secure` saat `VERCEL=1`, `getClaims` bukan `getSession`, race throttle (insert sebelum count), log tanpa username atau password.
+  - Needs verification (dicatat, tidak diubah):
+    1. Rate limit Auth Supabase remote dihitung per IP. Semua login datang dari IP Vercel, jadi batas dashboard (default 30 login per 5 menit) berlaku untuk seluruh keluarga, dan orang luar yang mengirim username acak berformat valid bisa menghabiskannya. Usul: cek Authentication > Rate Limits di dashboard. Jika perlu, naikkan batas, atau tolak username yang tidak ada di `app_users` sebelum memanggil Auth (konsekuensi: beda waktu respons bisa membocorkan username yang ada).
+    2. Baris `login_attempts` untuk username yang tidak pernah sukses tidak pernah dihapus. Tumbuh pelan, dibatasi rate limit di atas.
+  - `ponytail:ponytail-review` (atas diff fase 1): tidak ada abstraksi atau opsi tanpa pemakai; satu shortcut bertanda (`lib/data/profiles.ts`: profil tertua sampai cookie `last_profile` di T3).
+  - Delivery Gate antislop (T1.3, T1.5, T1.6, T1.7), dial ENERGY 1 / RHYTHM 1 / MOTION 1 dari DESIGN.md:
+    - Block 1 Hard Gate: R-02 PASS (grep em dash di app, components, lib, e2e, README = 0). R-03 PASS (360 dan 320 tanpa overflow, kontrol 48px atau lebih, bottom nav tidak menutupi isi karena `main` diberi padding bawah + safe area). R-17, R-18, R-28, R-36, R-38 PASS (tidak ada angka, testimoni, FAQ, atau klaim). R-23 PASS (wordmark teks, tanpa logo atau avatar). R-24 PASS (nav hanya Beranda dan Akun). R-25 PASS (hanya token DESIGN.md yang sudah diukur di bagian 12; axe color-contrast 0). R-26 PASS (Masuk, Tampilkan, radio Tema, Keluar, link nav, skip link, Coba lagi semua berperilaku; "Catat pengukuran pertama" sengaja belum dirender). R-27 PASS (Beranda: kosong, `loading.tsx` dengan `role="status"`, `error.tsx` + "Coba lagi"). R-32 PASS (`:focus-visible` 3px, skip link, Tab ke semua kontrol). R-33 PASS. R-34 PASS (axe kedua tema, screenshot terang dan gelap). R-35 PASS (click-through tercatat di e2e: Masuk kosong ke error field; salah ke pesan + fokus password; benar ke `/`; Tampilkan ke `aria-pressed`; Gelap ke kelas `dark` yang bertahan; Keluar ke 303 `/login`; back tetap login; nav Akun ke `/akun`). R-37 PASS (DESIGN.md disetujui). R-39 PASS (cursor, `<button>` dan `<a href>`, label terlihat, ikon `aria-hidden`, `lang`, `<title>` unik, landmark, satu `h1`, zoom tidak diblokir). R-40 PASS (tanpa gambar dan script pihak ketiga; performa "not measured").
+    - Block 2 Purpose-Gate: R-01 PASS (tanpa gradient atau glow). R-04 PASS (Phosphor bold/fill sesuai pemetaan DESIGN.md: House, UserCircle, Eye/EyeSlash, WarningCircle). R-06 PASS (Plus Jakarta Sans, tanpa mono atau uppercase). R-07, R-08, R-09, R-10, R-13, R-14, R-22 PASS (tidak dipakai). R-12 PASS (tanpa bayangan; inset 1px hanya untuk state tekan). R-19 PASS (hanya transisi warna 150 ms di dalam `prefers-reduced-motion: no-preference`).
+    - Block 3 Liveliness: dial dideklarasikan (DESIGN.md); RHYTHM 1 konsisten (semua halaman: h1 + kartu); satu titik fokus per layar (form login, kartu Beranda, kartu Tema); whitespace 24px antar bagian; aksen teal hanya di tombol utama, wordmark, item nav aktif, dan pilihan terpilih; motif identitas (angka tensi) belum muncul karena belum ada pengukuran.
+    - Block 4: C-1 sampai C-5 PASS. R-05 PASS (bukan template landing). R-11 PASS (radius 10 dan 14px, tanpa pil). R-15 PASS ("Masuk", "Keluar", "Coba lagi"). R-16 PASS. R-20 PASS (palet dan font DESIGN.md). R-21 PASS (ikut sistem + pilihan 3 tema berfungsi). R-29 PASS. R-30 PASS. R-31 PASS (alasan di DESIGN.md dan komentar kode).
+    - Checklist companion (UI, Human, Layoutmobile, Copywriting): semua ya. Teks baru di luar PRD: "Isi username.", "Isi password.", "Tampilkan", "Sedang masuk…", "Gagal masuk. Coba lagi.", "Langsung ke isi", "Data gagal dimuat.", "Memuat…", "Ikut pengaturan HP".
+- **Decisions / deviations:**
+  - `signIn` membalas `{ ok: true } | { error }` (bentuk PRD §9) dan form bernavigasi dengan `router.replace(safeNext(next))`. Alasan: `redirect()` di Server Action membuat Next mengambil halaman tujuan dari dirinya sendiri lewat `localhost:3000`; di Laptop B koneksi itu timeout 10 s (`UND_ERR_CONNECT_TIMEOUT` di log server) dan login macet.
+  - `playwright.config.ts` `workers: 1`. Dengan 2 worker atau lebih, request tertahan sampai 30 s sebelum sampai ke `next start`. Log waktu sementara di proxy (sudah dihapus) menunjukkan 0 sampai 23 ms per request, dan CPU server 0,2 detik dalam 20 s. Penyebab ada di lapisan koneksi Windows mesin ini dan belum ditemukan. `baseURL` `127.0.0.1` dan `next start -H 127.0.0.1` tidak memperbaiki, jadi dikembalikan.
+  - `supabase/config.jsonc` `auth.rate_limit.sign_in_sign_ups` dari 30 ke 1000, hanya stack lokal (e2e + test:db login lebih dari 30 kali per 5 menit). Remote tetap nilai dashboard.
+  - Tombol "Tampilkan" password tidak ada di PRD. Ditambahkan dari guide `autofill-sign-in-form` ("You should add a Show password toggle") karena pengguna lansia. Owner boleh minta dihapus.
+  - Header `Clear-Site-Data` dicek lewat request API Playwright, karena WebKit tidak mengekspos header itu pada redirect yang dilihat lewat event halaman. curl membuktikan header terkirim.
+- **Next:** T1.8 bagian owner, lalu item exit gate terakhir.
+
+### 2026-11-27 23:58 · T1.8 · partial
+- **Changed:** `supabase/seed.sql` (3 user lokal: `admin_lokal` admin, `siti`, `budi`; profil default dari trigger), `README.md` (tabel user lokal; bagian "Admin pertama di produksi": Add user + SQL `insert into public.app_users`, reset password lewat SQL, buka kunci `login_attempts`, env wajib di Vercel Production).
+- **Evidence:** `npm run db:reset` membuat 3 user + 3 profil (dicek dengan `select`). SQL reset password di README diuji di lokal: `POST /auth/v1/token` dengan password baru membalas 200, lalu `db:reset` lagi.
+- **Decisions / deviations:** `must_change_password = false` untuk seed dan admin pertama (password dibuat sendiri, bukan sementara). Belum ada yang memaksa ganti password sampai Fase 8.
+- **Next:** owner: pastikan `SUPABASE_SECRET_KEY` ada di Vercel Production, buat admin di `tensikami-prod` mengikuti README, deploy, lalu uji login, Akun, tema, Keluar, dan `/akun` tanpa sesi di `https://tensikami.vercel.app`. Setelah deploy ini Production tidak lagi publik (semua halaman minta login). Preview tanpa env Supabase membalas 500 di semua halaman (sesuai keputusan sebelumnya: Preview tanpa variabel).
+
+### 2026-11-27 00:30 · Phase 1 · review fixes
+- **Changed:** `lib/data/auth.ts`: username yang tidak ada di `app_users` ditolak sebelum menyentuh `login_attempts` dan Supabase Auth; percobaan yang ditolak throttle dihapus lagi, jadi kunci tidak bisa diperpanjang dan berakhir 15 menit setelah kegagalan ke-5. `proxy.ts`: user bersesi yang membuka `/login?next=<path>` dikirim ke `safeNext(next)`, bukan selalu `/`. `e2e/disabled.spec.ts` baru (akun nonaktif ditolak dan `/akun` tetap minta login; `next` saat sudah login); `playwright.config.ts` memuat `.env.local` untuk spec itu. `tests/db/auth.test.ts`: 2 test baru.
+- **Evidence:** `npm run test:db` 88 dari 88; `npm run verify` exit 0; `npm run test:e2e` 56 dari 56. Dari ponytail-review dan ponytail-audit (temuan 1 sampai 5).
+- **Decisions / deviations:** username tidak dikenal kini dijawab sedikit lebih cepat daripada password salah (tidak ada panggilan Auth); diterima karena username pendek dan akun dibuat admin. Perubahan ini juga menutup risiko batas login per IP Supabase dihabiskan username acak: panggilan Auth hanya terjadi untuk username nyata, maksimal 5 per 15 menit. Lockout per username oleh orang luar tetap mungkin (konsekuensi D20), dibuka lewat SQL di README. Angka rate limit remote tetap perlu dicek owner di dashboard.
+- **Next:** T1.8 bagian owner dan preview.
+

@@ -1,0 +1,89 @@
+import { createServerClient } from "@supabase/ssr";
+import { type NextRequest, NextResponse } from "next/server";
+import type { Database } from "@/lib/database.types";
+import { safeNext } from "@/lib/auth";
+import { requireEnv } from "@/lib/env";
+import { sessionCookieOptions } from "@/lib/supabase/server";
+
+// Reachable without a session. /keluar signs out on its own and must work with an expired session.
+const PUBLIC_PATHS = ["/login", "/keluar"];
+
+function contentSecurityPolicy(nonce: string) {
+  // React needs eval only in development for its error overlay.
+  const devEval =
+    process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
+  return [
+    `script-src 'nonce-${nonce}' 'strict-dynamic' 'report-sample'${devEval}`,
+    "object-src 'none'",
+    "base-uri 'none'",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+  ].join("; ");
+}
+
+export async function proxy(request: NextRequest) {
+  const nonce = btoa(crypto.randomUUID());
+  const csp = contentSecurityPolicy(nonce);
+
+  // Rebuilt after Supabase refreshes cookies, so the page renders with the new session.
+  const next = () => {
+    const headers = new Headers(request.headers);
+    headers.set("x-nonce", nonce);
+    headers.set("content-security-policy", csp);
+    return NextResponse.next({ request: { headers } });
+  };
+  let response = next();
+
+  const supabase = createServerClient<Database>(
+    requireEnv("NEXT_PUBLIC_SUPABASE_URL"),
+    requireEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
+    {
+      cookieOptions: sessionCookieOptions,
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet, headers) {
+          for (const { name, value } of cookiesToSet)
+            request.cookies.set(name, value);
+          response = next();
+          for (const { name, value, options } of cookiesToSet)
+            response.cookies.set(name, value, options);
+          for (const [key, value] of Object.entries(headers))
+            response.headers.set(key, value);
+        },
+      },
+    },
+  );
+
+  // D5: getClaims validates the JWT; getSession would trust the cookie as-is.
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = Boolean(data?.claims);
+  const { pathname, search } = request.nextUrl;
+
+  let redirectTo: URL | null = null;
+  if (signedIn && pathname === "/login")
+    redirectTo = new URL(
+      safeNext(request.nextUrl.searchParams.get("next")),
+      request.url,
+    );
+  if (!signedIn && !PUBLIC_PATHS.includes(pathname)) {
+    redirectTo = new URL("/login", request.url);
+    redirectTo.searchParams.set("next", pathname + search);
+  }
+
+  if (redirectTo) {
+    const redirect = NextResponse.redirect(redirectTo);
+    for (const cookie of response.cookies.getAll())
+      redirect.cookies.set(cookie);
+    response = redirect;
+  }
+  response.headers.set("content-security-policy", csp);
+  return response;
+}
+
+export const config = {
+  matcher: [
+    "/((?!_next/static|_next/image|icons|fonts|manifest.webmanifest|sw.js|offline|favicon.ico).*)",
+  ],
+};
