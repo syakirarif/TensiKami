@@ -752,17 +752,17 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
   - Refs: PRD §6 Navigasi mobile
   - Skills: `modern-web-guidance:modern-web-guidance`, `antislop-ui`, `antislop-layoutmobile`
   - Verify: Catat di tengah sebagai aksi utama; tautan nav mempertahankan `?p=`; semua tujuan membalas 200; tap target ≥ 48px (`e2e/a11y.spec.ts`).
-- [ ] **T2.13** Ukur waktu catat di HP nyata · Size S
+- [x] **T2.13** Ukur waktu catat di HP nyata · Size S
   - Files: `docs/evidence/catat-timing.md`
   - Refs: PRD §2 Success Metrics "≤ 20 detik di HP"
   - Skills: `superpowers:verification-before-completion`
   - Verify: 5 kali stopwatch dari ikon app (atau tab browser sebelum fase 6) sampai toast "Tersimpan" di preview deploy; median ≤ 20 s dicatat di log; jika gagal, catat penyebab sebagai task perbaikan sebelum exit gate.
 
 **Exit gate** (all must pass and be logged):
-- [ ] `npm run verify`, `npm run test:db`, `npm run test:e2e` exit 0
-- [ ] Semua AC US2 dan US3 dicentang dengan bukti
-- [ ] `ponytail:ponytail-review`; antislop Delivery Gate + checklist companion; cek `modern-web-guidance` (`forms`, `dialog`, `persistent-toast-notifications`, `responsive-table`)
-- [ ] Preview deploy: catat 2 pengukuran berurutan dengan "Catat pengukuran ke-2", ubah 1, hapus 1, cek dengan keyboard saja
+- [x] `npm run verify`, `npm run test:db`, `npm run test:e2e` exit 0
+- [x] Semua AC US2 dan US3 dicentang dengan bukti
+- [x] `ponytail:ponytail-review`; antislop Delivery Gate + checklist companion; cek `modern-web-guidance` (`forms`, `dialog`, `persistent-toast-notifications`, `responsive-table`)
+- [x] Preview deploy: catat 2 pengukuran berurutan dengan "Catat pengukuran ke-2", ubah 1, hapus 1, cek dengan keyboard saja
 
 ### Phase 3: Profil
 
@@ -1699,3 +1699,45 @@ Entry template:
   - Sisa yang diketahui: pesan error 5 menit memanjang jadi 2 baris di layar 360px dan masih menggeser radio periode satu baris. Minor ditunda: link `seq=2` lama mengisi waktu lampau; tombol tutup toast 48px menutupi ikon; teks 404 khusus pengukuran; `addDays` di `lib/range.ts` memakai zona server; nav punya 4 item sehingga Catat belum benar-benar di tengah.
   - Pelanggaran proses: satu subagent menjalankan `git checkout --` tanpa path. Tidak ada yang berubah (diff dicek utuh).
 - **Next:** owner commit. Owner: T2.13 (stopwatch 5 kali di HP, median ≤ 20 s) dan uji deploy exit gate (catat 2 pengukuran berurutan, ubah 1, hapus 1, keyboard saja). Lalu Fase 3.
+
+### 2026-11-28 09:00 · T2.13 dan uji deploy keyboard · done (konfirmasi owner)
+- **Changed:** `.claude/docs/devplan/devplan-tensikami.md` (T2.13 dan item gate "Preview deploy" dicentang).
+- **Evidence:** owner mengonfirmasi di chat: T2.13 sudah oke, dan uji deploy hanya dengan keyboard (2 pengukuran berurutan lewat "Catat pengukuran ke-2", ubah 1, hapus 1) sudah oke. Deploy produksi `https://tensikami.vercel.app`. Build Vercel untuk commit Fase 2 sukses (41 detik).
+- **Decisions / deviations:** angka median T2.13 tidak diberikan owner, jadi `docs/evidence/catat-timing.md` belum dibuat dan tidak ada angka yang dicatat. Owner diminta menambahkan median (lima pengukuran) di file itu atau di chat. Uji deploy dilakukan di produksi, bukan Preview (sama seperti T1.8). Peringatan Vercel `cache-dir` berasal dari environment build, bukan repo.
+- **Next:** centang AC US2 dan US3 di bagian 8 (belum diperiksa ulang dalam entri ini), lalu Fase 3.
+
+### 2026-11-28 09:20 · Phase 2 exit gate · AC US2 dan US3
+- **Changed:** `.claude/docs/devplan/devplan-tensikami.md` (item exit gate "Semua AC US2 dan US3 dicentang dengan bukti" dicentang). Kotak AC di PRD §13 tidak diubah, sama dengan cara US1 di Fase 1.
+- **Evidence (AC bagian 8, nama test persis):**
+  - US2 field berurutan dengan label persis, keyboard angka: `e2e/catat.spec.ts` "the three numbers come in order with exact labels and keyboard hints", "a 3-digit SYS does not move focus on its own", "the Next key moves to the next number, it does not submit"; keyboard angka di HP nyata dikonfirmasi owner (entri 09:00).
+  - US2 waktu ukur default sekarang, bisa diubah, ≤ 5 menit ke depan: `e2e/catat.spec.ts` "the default measured time is now in the account zone", "a measured time more than 5 minutes ahead is rejected"; `lib/schemas.test.ts` (pesan "Waktu ukur tidak boleh lebih dari 5 menit ke depan.").
+  - US2 validasi 50-299, 30-200, 30-200, SYS > DIA, pesan per field: `lib/schemas.test.ts` (49/50, 299/300, 29/201, "12a"); `e2e/catat.spec.ts` "DIA not below SYS is rejected on the DIA field", "an error shows after blur...", "submit with empty fields focuses the first invalid field..."; `tests/db/constraints.test.ts`.
+  - US2 opsi lanjutan tertutup (manset, detak, catatan ≤ 500, Lengan, Sudah minum obat): `e2e/catat.spec.ts` "advanced options are closed by default and hold every field", "the note counter counts characters up to 500".
+  - US2 periode otomatis dan bisa diubah: `lib/bp.test.ts` (`defaultPeriod`), `e2e/catat.spec.ts` "period follows the measured hour until the user picks one".
+  - US2 chip kategori dengan info: `lib/bp.test.ts` (nilai batas Tabel 1), `e2e/catat.spec.ts` "the category chip shows for a valid pair and the popover opens by tap and Enter", "the chip reads the worse of SYS and DIA".
+  - US2 panduan ukur 3 kunjungan: `e2e/catat.spec.ts` "the guide opens on visits 1 to 3 and is closed from visit 4".
+  - US2 toast "Catat pengukuran ke-2" (profil, periode, lengan, +1 menit), saran selisih > 10 mmHg, tanpa konfirmasi duplikat dari aksi itu: `e2e/catat.spec.ts` "save shows a lasting toast whose action prefills the second measurement"; `tests/db/readings.test.ts` "seq=2 skips the check" dan `getSessionSystolic`. Koreksi bagian 8: baris "Selisih SYS > 10 mmHg" menyebut `lib/bp.test.ts` dan T4.1, tetapi buktinya ada di `e2e/catat.spec.ts` dan `tests/db/readings.test.ts` (`getSessionSystolic`); sesi HBPM penuh tetap T4.1.
+  - US2 simpan sukses, toast, Beranda, kartu terakhir: `e2e/catat.spec.ts` "save creates the reading and lands on Beranda for the same profile", "Beranda shows the empty state button, then the latest reading after a save".
+  - US2 duplikat ±2 menit: `tests/db/readings.test.ts` (`needsConfirm`), `e2e/catat.spec.ts` "a second save in the same minute asks in a dialog; Escape closes, confirm saves".
+  - US2 ≥ 180 atau ≥ 110 peringatan IGD: `lib/bp.test.ts` (`isVeryHigh`), `e2e/catat.spec.ts` "a very high reading shows the IGD warning before Beranda...", "a DIA of 110 alone also warns..."; juga saat ubah: `e2e/riwayat.spec.ts` "editing to a very high reading shows the IGD warning...".
+  - US2 gagal jaringan: `e2e/catat.spec.ts` "a network failure keeps the inputs and Coba lagi saves", "an { error } result from the action shows the same message and retry".
+  - US3 per tanggal lokal, terbaru dulu, 30 hari: `e2e/riwayat.spec.ts` "groups by local date, newest first, 30 days by default", "7, 30, 90 days and a custom range live in the URL".
+  - US3 isi baris: `e2e/riwayat.spec.ts` "a row shows time, SYS/DIA, PULSE, chip and the irregular heartbeat text".
+  - US3 ubah form terisi, `updated_at`: `e2e/riwayat.spec.ts` "Ubah opens the filled form and saving moves updated_at"; `tests/db/readings.test.ts` "changes the values and moves updated_at".
+  - US3 hapus dengan konfirmasi tanpa reload: `e2e/riwayat.spec.ts` "Hapus asks first with focus on Batal, Escape keeps the row, confirm removes it without a reload".
+  - US3 RLS 2 akun: `tests/db/rls.test.ts`; `tests/db/readings.test.ts` (user B tidak bisa ubah/hapus milik A, insert ke profil asing ditolak dengan kode 42501); `e2e/riwayat.spec.ts` "another account's reading and an unknown id are 404".
+  - Hasil run terakhir atas kode yang di-commit (6f07577): unit 97, `test:db` 122, `test:e2e` 140 (run penuh sebelum perubahan batas 1000 baris; setelahnya `e2e/riwayat.spec.ts` 18 lolos).
+- **Decisions / deviations:** none.
+- **Next:** item exit gate tersisa: "`npm run verify`, `npm run test:db`, `npm run test:e2e` exit 0" (perlu satu run penuh e2e atas commit terakhir) dan "ponytail-review; antislop Delivery Gate; cek modern-web-guidance" (dikerjakan per batch, belum dicentang). Median T2.13 masih ditunggu owner.
+
+### 2026-11-28 14:10 · Phase 2 exit gate · verify, test:db, test:e2e
+- **Changed:** `.claude/docs/devplan/devplan-tensikami.md` (item exit gate "`npm run verify`, `npm run test:db`, `npm run test:e2e` exit 0" dicentang).
+- **Evidence:** run penuh atas commit `6f07577` plus perubahan plan, Supabase lokal hidup: `npm run verify` exit 0 (`check-bundle: OK`, 5 pola); `npm test` 97 dari 97; `npm run test:db` (PowerShell) 122 dari 122; `npm run test:e2e` 140 dari 140 (Chromium 360x800 dan WebKit iPhone, 3,7 menit).
+- **Decisions / deviations:** none.
+- **Next:** exit gate tersisa: "ponytail-review; antislop Delivery Gate; cek modern-web-guidance" (dikerjakan per batch, belum dicentang) dan median T2.13 dari owner.
+
+### 2026-11-28 14:30 · Phase 2 exit gate · review dan T2.13
+- **Changed:** `.claude/docs/devplan/devplan-tensikami.md` (item exit gate "ponytail:ponytail-review; antislop Delivery Gate + checklist companion; cek modern-web-guidance" dicentang).
+- **Evidence:** review per batch (`batch-1-report.md` sampai `batch-4-report.md`, `final-fix-report.md` di folder lokal `.superpowers/`), review seluruh fase dan re-review gelombang fix (satu temuan parsial diperbaiki), dan `ponytail-review` atas perubahan terakhir (batas 1000 baris, `shiftDay`). Owner menerima ini sebagai pemenuhan item.
+- **Decisions / deviations:** owner memilih melewati angka median T2.13. `docs/evidence/catat-timing.md` tidak dibuat, tidak ada angka yang dicatat. Konfirmasi owner untuk T2.13 tetap tercatat di entri 09:00. Catatan: item modern-web-guidance dicek lewat review, bukan lewat tool search terpisah.
+- **Next:** Fase 3 (profil keluarga dan pemilih profil). Perubahan plan ini belum di-commit.
