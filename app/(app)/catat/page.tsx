@@ -62,7 +62,9 @@ export default async function CatatPage({ searchParams }: PageProps<"/catat">) {
       <p className="text-text-muted">Untuk {profile.nickname}.</p>
       <MeasurementGuide />
       <section className="card">
+        {/* useForm reads defaultValues only on mount: a new key remounts the form after a profile switch. */}
         <CatatFlow
+          key={profile.id}
           timeZone={timeZone}
           initialValues={initialValues}
           seq={seq}

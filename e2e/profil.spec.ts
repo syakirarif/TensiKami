@@ -211,3 +211,48 @@ test("Akun menaut ke halaman Profil", async ({ page }) => {
     page.getByRole("heading", { name: "Profil", level: 1 }),
   ).toBeVisible();
 });
+
+// Regression: the form kept the first profile's id, so after switching on /catat it asked
+// "Sepertinya sudah tercatat" (own reading nearby) and would have saved to the wrong profile.
+test("pindah profil di halaman Catat menyimpan ke profil yang baru", async ({
+  page,
+}) => {
+  const [own] = await profilesOf(user);
+  await adminClient()
+    .from("readings")
+    .insert({
+      profile_id: own.id,
+      measured_at: new Date(Date.now() - 30_000).toISOString(),
+      systolic: 128,
+      diastolic: 82,
+      pulse: 70,
+      period: "lainnya",
+    })
+    .throwOnError();
+  const { data: annisa } = await adminClient()
+    .from("profiles")
+    .insert({ owner_id: user.id, full_name: "Annisa", nickname: "Annisa" })
+    .select("id")
+    .single()
+    .throwOnError();
+
+  await login(page, user);
+  await page.goto("/catat");
+  await switcher(page).click();
+  await page.getByRole("menuitemradio", { name: "Annisa" }).click();
+  await expect(page.getByText("Untuk Annisa.")).toBeVisible();
+
+  await page.getByLabel("SYS (mmHg)").fill("98");
+  await page.getByLabel("DIA (mmHg)").fill("80");
+  await page.getByLabel("PULSE (/menit)").fill("60");
+  await page.getByRole("button", { name: "Simpan pengukuran" }).click();
+
+  await expect(page).toHaveURL(`/?p=${annisa.id}`);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const { data } = await adminClient()
+    .from("readings")
+    .select("profile_id")
+    .eq("systolic", 98)
+    .throwOnError();
+  expect(data).toEqual([{ profile_id: annisa.id }]);
+});
