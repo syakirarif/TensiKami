@@ -107,6 +107,14 @@ describe("profiles", () => {
     expect(error?.code).toBe(CHECK_VIOLATION);
   });
 
+  // UTC tomorrow is already "today" in WIB, so a baby born there at 02:00 must be accepted.
+  test("accepts a birth_date one day ahead of UTC", async () => {
+    const { error } = await db
+      .from("profiles")
+      .insert(profile({ birth_date: isoDay(1) }));
+    expect(error).toBeNull();
+  });
+
   test("accepts the boundary values", async () => {
     const { error } = await db.from("profiles").insert([
       profile({

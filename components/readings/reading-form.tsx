@@ -426,7 +426,7 @@ export function ReadingForm({
         open={askDuplicate}
         title="Sepertinya sudah tercatat. Simpan lagi?"
         confirmLabel="Simpan lagi"
-        onConfirm={save(true)}
+        onConfirm={() => void save(true)()}
         onClose={() => setAskDuplicate(false)}
       />
     </>

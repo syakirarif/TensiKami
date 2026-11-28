@@ -7,6 +7,7 @@ import { sessionCookieOptions } from "@/lib/supabase/server";
 
 // Reachable without a session. /keluar signs out on its own and must work with an expired session.
 const PUBLIC_PATHS = ["/login", "/keluar"];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function contentSecurityPolicy(nonce: string) {
   // React needs eval only in development for its error overlay.
@@ -71,6 +72,16 @@ export async function proxy(request: NextRequest) {
     redirectTo = new URL("/login", request.url);
     redirectTo.searchParams.set("next", pathname + search);
   }
+
+  // PRD §10: every page reached with ?p= remembers it as the default for the next app start.
+  // The resolver ignores a foreign or deleted id, so a uuid shape check is enough here.
+  const p = request.nextUrl.searchParams.get("p");
+  if (signedIn && p && UUID.test(p))
+    response.cookies.set("last_profile", p, {
+      ...sessionCookieOptions,
+      path: "/",
+      maxAge: 400 * 24 * 60 * 60,
+    });
 
   if (redirectTo) {
     const redirect = NextResponse.redirect(redirectTo);

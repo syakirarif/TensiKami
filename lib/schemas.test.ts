@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { makeReadingSchema, type ReadingInput } from "@/lib/schemas";
+import {
+  makeProfileSchema,
+  makeReadingSchema,
+  type ProfileInput,
+  type ReadingInput,
+} from "@/lib/schemas";
 
 // 03:00 UTC is 10:00 in Asia/Jakarta (UTC+7) and 11:00 in Asia/Makassar (UTC+8).
 const NOW = new Date("2026-11-27T03:00:00Z");
@@ -194,5 +199,93 @@ describe("other fields", () => {
     ["profileId", "bukan-uuid", "Pilih profil."],
   ])("%s %j is rejected in Indonesian", (field, value, message) => {
     expect(fieldErrors({ [field]: value })).toEqual({ [field]: [message] });
+  });
+});
+
+describe("makeProfileSchema", () => {
+  const schema = makeProfileSchema("2026-11-28");
+  const profile: ProfileInput = {
+    fullName: " Siti Aminah ",
+    nickname: "Siti",
+    sex: null,
+    birthDate: "",
+    heightCm: "",
+    weightKg: "",
+  };
+  const errors = (input: Partial<ProfileInput>) => {
+    const result = schema.safeParse({ ...profile, ...input });
+    expect(result.success).toBe(false);
+    return z.flattenError(result.error!).fieldErrors;
+  };
+
+  it("empty optional fields become null and names are trimmed", () => {
+    expect(schema.parse(profile)).toEqual({
+      fullName: "Siti Aminah",
+      nickname: "Siti",
+      sex: null,
+      birthDate: null,
+      heightCm: null,
+      weightKg: null,
+    });
+  });
+
+  it("takes a comma or a dot with one decimal", () => {
+    const values = schema.parse({
+      ...profile,
+      sex: "P",
+      birthDate: "2026-11-28",
+      heightCm: "170,5",
+      weightKg: "65.2",
+    });
+    expect(values).toMatchObject({
+      sex: "P",
+      birthDate: "2026-11-28",
+      heightCm: 170.5,
+      weightKg: 65.2,
+    });
+  });
+
+  it("rejects out-of-range numbers with Indonesian messages", () => {
+    expect(errors({ heightCm: "49,9" }).heightCm).toEqual([
+      "Tinggi badan harus 50 sampai 250 cm.",
+    ]);
+    expect(errors({ heightCm: "250,1" }).heightCm).toHaveLength(1);
+    expect(errors({ weightKg: "1,9" }).weightKg).toEqual([
+      "Berat badan harus 2 sampai 300 kg.",
+    ]);
+    expect(errors({ weightKg: "300,1" }).weightKg).toHaveLength(1);
+    expect(errors({ weightKg: "65,25" }).weightKg).toEqual([
+      "Berat badan harus angka, paling banyak 1 angka di belakang koma.",
+    ]);
+  });
+
+  it("checks the birth date", () => {
+    expect(errors({ birthDate: "2026-11-29" }).birthDate).toEqual([
+      "Tanggal lahir tidak boleh di masa depan.",
+    ]);
+    expect(errors({ birthDate: "1899-12-31" }).birthDate).toEqual([
+      "Tanggal lahir paling awal 1 Januari 1900.",
+    ]);
+    expect(errors({ birthDate: "2026-02-30" }).birthDate).toEqual([
+      "Tanggal lahir tidak valid.",
+    ]);
+    expect(
+      schema.parse({ ...profile, birthDate: "1900-01-01" }).birthDate,
+    ).toBe("1900-01-01");
+  });
+
+  it("requires both names within their limits", () => {
+    expect(errors({ fullName: "  " }).fullName).toEqual(["Isi nama lengkap."]);
+    expect(errors({ nickname: "" }).nickname).toEqual(["Isi nama panggilan."]);
+    expect(errors({ nickname: "A".repeat(31) }).nickname).toEqual([
+      "Nama panggilan maksimal 30 karakter.",
+    ]);
+    expect(errors({ fullName: "A".repeat(101) }).fullName).toHaveLength(1);
+  });
+
+  it("rejects an unknown sex", () => {
+    expect(errors({ sex: "X" as "L" }).sex).toEqual([
+      "Pilih Laki-laki atau Perempuan.",
+    ]);
   });
 });

@@ -41,6 +41,13 @@ export async function signInWithThrottle(
     .select("id")
     .single()
     .throwOnError();
+  // Failures of a username that never logs in are never cleared by a success, so old rows go here.
+  await admin
+    .from("login_attempts")
+    .delete()
+    .eq("username", username)
+    .lt("attempted_at", new Date(Date.now() - WINDOW_MS).toISOString())
+    .throwOnError();
   const { count } = await admin
     .from("login_attempts")
     .select("*", { count: "exact", head: true })

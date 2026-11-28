@@ -132,6 +132,23 @@ describe("signInWithThrottle", () => {
     expect(result).toEqual({ ok: true });
   });
 
+  test("a failed try deletes the username's rows older than 15 minutes", async () => {
+    const target = await newUser("prune");
+    await adminClient()
+      .from("login_attempts")
+      .insert({
+        username: target.username,
+        attempted_at: new Date(Date.now() - 16 * 60_000).toISOString(),
+      })
+      .throwOnError();
+    await signIn(target.username, "salah");
+    const { count } = await adminClient()
+      .from("login_attempts")
+      .select("*", { count: "exact", head: true })
+      .eq("username", target.username);
+    expect(count).toBe(1);
+  });
+
   test("a successful login clears earlier failures", async () => {
     const target = await newUser("reset");
     for (let i = 0; i < 4; i++) await signIn(target.username, "salah");

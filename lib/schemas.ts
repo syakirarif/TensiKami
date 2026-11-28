@@ -3,6 +3,7 @@ import { isValid, parse } from "date-fns";
 import { z } from "zod";
 import { normalizeUsername, USERNAME_PATTERN } from "@/lib/auth";
 import { PERIODS } from "@/lib/bp";
+import { parseDecimal } from "@/lib/profile";
 
 // Any failed username check shows the same message as wrong credentials, so the form never
 // reveals which part was wrong (PRD §13 US1).
@@ -106,3 +107,67 @@ export function makeReadingSchema(timeZone: string) {
 
 export type ReadingInput = z.input<ReturnType<typeof makeReadingSchema>>;
 export type ReadingValues = z.output<ReturnType<typeof makeReadingSchema>>;
+
+// Empty means "not filled in" and is stored as null (PRD §8: every field but the names is optional).
+function decimalField(label: string, unit: string, min: number, max: number) {
+  const range = `${label} harus ${min} sampai ${max} ${unit}.`;
+  return z
+    .string({ error: `${label} tidak valid.` })
+    .transform((value, ctx) => {
+      if (!value.trim()) return null;
+      const number = parseDecimal(value);
+      if (number === null) {
+        ctx.issues.push({
+          code: "custom",
+          message: `${label} harus angka, paling banyak 1 angka di belakang koma.`,
+          input: value,
+        });
+        return z.NEVER;
+      }
+      return number;
+    })
+    .pipe(z.number().min(min, range).max(max, range).nullable());
+}
+
+// today is the account zone's "YYYY-MM-DD" (lib/profile todayIn), so the form and the action agree.
+export function makeProfileSchema(today: string) {
+  return z.object({
+    fullName: z
+      .string({ error: "Isi nama lengkap." })
+      .trim()
+      .min(1, "Isi nama lengkap.")
+      .max(100, "Nama lengkap maksimal 100 karakter."),
+    nickname: z
+      .string({ error: "Isi nama panggilan." })
+      .trim()
+      .min(1, "Isi nama panggilan.")
+      .max(30, "Nama panggilan maksimal 30 karakter."),
+    sex: z
+      .enum(["L", "P"], { error: "Pilih Laki-laki atau Perempuan." })
+      .nullable(),
+    birthDate: z
+      .string({ error: "Tanggal lahir tidak valid." })
+      .transform((value, ctx) => {
+        if (!value) return null;
+        const issue = (message: string) => {
+          ctx.issues.push({ code: "custom", message, input: value });
+          return z.NEVER;
+        };
+        // A real calendar date, so "2026-02-30" is not silently March 2.
+        const real =
+          /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+          new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
+        if (!real) return issue("Tanggal lahir tidak valid.");
+        if (value < "1900-01-01")
+          return issue("Tanggal lahir paling awal 1 Januari 1900.");
+        if (value > today)
+          return issue("Tanggal lahir tidak boleh di masa depan.");
+        return value;
+      }),
+    heightCm: decimalField("Tinggi badan", "cm", 50, 250),
+    weightKg: decimalField("Berat badan", "kg", 2, 300),
+  });
+}
+
+export type ProfileInput = z.input<ReturnType<typeof makeProfileSchema>>;
+export type ProfileValues = z.output<ReturnType<typeof makeProfileSchema>>;

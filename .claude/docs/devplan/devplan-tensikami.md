@@ -770,36 +770,36 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 **Covers:** US4.
 **Entry:** Exit gate fase 2 lolos.
 
-- [ ] **T3.1** `lib/profile.ts`: umur, IMT, label IMT, nama panggilan, desimal · Size S
+- [x] **T3.1** `lib/profile.ts`: umur, IMT, label IMT, nama panggilan, desimal · Size S
   - Files: `lib/profile.ts`, `lib/profile.test.ts`
   - Refs: PRD §8 Nilai turunan, §13 US4 "unit test untuk umur ... dan IMT (contoh 170 cm, 65 kg = 22,5)"
   - Skills: `superpowers:test-driven-development`
   - Verify: `npm test -- lib/profile.test.ts` lolos dengan nilai di 5.6; label IMT dihitung dari IMT yang sudah dibulatkan 1 desimal.
-- [ ] **T3.2** Skema dan aksi profil · Size M
+- [x] **T3.2** Skema dan aksi profil · Size M
   - Files: `lib/schemas.ts`, `lib/actions/profiles.ts`, `lib/data/profiles.ts`, `tests/db/profiles.test.ts`
   - Refs: PRD §9 profiles "Minimal 1 profil per akun", §13 US4 validasi, hapus
   - Skills: `owasp-security`, `react-expert`
   - Verify: `npm run test:db -- tests/db/profiles.test.ts` lolos: validasi tanggal lahir (≥ 1900, tidak di masa depan), tinggi 50 sampai 250, berat 2 sampai 300, 1 desimal koma atau titik; hapus profil terakhir ditolak; hapus butuh nama panggilan yang cocok (dicek server); pengukuran ikut terhapus; user B tidak bisa mengubah profil user A.
-- [ ] **T3.3** ProfileForm (dialog) · Size M
+- [x] **T3.3** ProfileForm (dialog) · Size M
   - Files: `components/profiles/profile-form.tsx`, `e2e/profil.spec.ts`
   - Refs: PRD §7 ProfileForm, §13 US4 form, `inputmode="decimal"`, umur dan IMT read-only
   - Skills: `modern-web-guidance:modern-web-guidance` (`dialog`, `forms`), `antislop`, `antislop-ui`, `antislop-human`, `react-expert`
   - Verify: field Nama lengkap (wajib), Nama panggilan (wajib, terisi dari kata pertama nama lengkap selama belum diubah user), Jenis kelamin radio (Laki-laki / Perempuan), Tanggal lahir `type="date" min="1900-01-01" max=<hari ini>`, Tinggi badan dan Berat badan `inputmode="decimal"` dengan satuan "cm" dan "kg" terlihat; Umur dan IMT + label tampil read-only setelah field terkait terisi; `e2e/profil.spec.ts` lolos; Delivery Gate PASS.
-- [ ] **T3.4** Halaman Profil · Size M
+- [x] **T3.4** Halaman Profil · Size M
   - Files: `app/(app)/profil/page.tsx`, `components/profiles/profile-list.tsx`, `components/shell/confirm-dialog.tsx`, `e2e/profil.spec.ts`
   - Refs: PRD §6 Profil, §13 US4 hapus, profil terakhir, ajakan lengkapi data
   - Skills: `modern-web-guidance:modern-web-guidance`, `antislop`, `antislop-ui`, `antislop-human`, `antislop-copywriting`, `react-expert`
   - Verify: daftar (nama panggilan, umur, kelengkapan); "Tambah profil", ubah, hapus dengan dialog yang meminta mengetik nama panggilan; profil terakhir: tombol hapus nonaktif dengan alasan terlihat; profil dengan jenis kelamin, tanggal lahir, tinggi, atau berat kosong menampilkan "Lengkapi data diri agar analisis AI lebih akurat." + "Lengkapi data"; `e2e/profil.spec.ts` lolos; Delivery Gate PASS.
-- [ ] **T3.5** ProfileSwitcher dan persistensi profil aktif · Size S
+- [x] **T3.5** ProfileSwitcher dan persistensi profil aktif · Size S
   - Files: `components/profiles/profile-switcher.tsx`, `components/shell/app-shell.tsx`, `app/(app)/akun/page.tsx`
   - Refs: PRD §6 Profil aktif, §7 ProfileSwitcher, §13 US4 "ProfileSwitcher menampilkan nama panggilan", "Profil aktif tetap sama setelah aplikasi ditutup"
   - Skills: `modern-web-guidance:modern-web-guidance`, `antislop-ui`, `antislop-human`, `react-expert`
   - Verify: chip nama panggilan + DropdownMenu berisi profil dan tautan "Kelola profil" ke `/profil`; Akun juga menaut ke `/profil`; memilih profil mengubah `?p=` dan cookie `last_profile`; data Beranda, Riwayat, Catat berganti; konteks browser baru tanpa `?p=` membuka profil terakhir (`e2e/profil.spec.ts`).
 
 **Exit gate** (all must pass and be logged):
-- [ ] `npm run verify`, `npm run test:db`, `npm run test:e2e` exit 0
-- [ ] Semua AC US4 dicentang dengan bukti
-- [ ] `ponytail:ponytail-review`; antislop Delivery Gate + checklist companion; cek `modern-web-guidance` (`dialog`, `forms`)
+- [x] `npm run verify`, `npm run test:db`, `npm run test:e2e` exit 0
+- [x] Semua AC US4 dicentang dengan bukti
+- [x] `ponytail:ponytail-review`; antislop Delivery Gate + checklist companion; cek `modern-web-guidance` (`dialog`, `forms`)
 - [ ] Preview deploy: buat profil "Bapak", catat untuk Bapak, pindah ke profil sendiri, data terpisah, tutup dan buka ulang tetap di profil terakhir
 
 ### Phase 4: Dasbor
@@ -1159,7 +1159,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 | US4 | Validasi tanggal lahir, tinggi, berat, 1 desimal koma/titik, pesan Indonesia | T3.1, T3.2, T0.7 | `lib/profile.test.ts`, `tests/db/profiles.test.ts` |
 | US4 | Tinggi dan berat `inputmode="decimal"` dengan satuan terlihat | T3.3 | `e2e/profil.spec.ts` |
 | US4 | Umur dan IMT read-only setelah field terisi | T3.1, T3.3 | `lib/profile.test.ts`, `e2e/profil.spec.ts` |
-| US4 | Mengubah berat memperbarui `weight_updated_at`, field lain tidak | T0.7 | `tests/db/triggers.test.ts` |
+| US4 | Mengubah berat memperbarui `weight_updated_at`, field lain tidak | T0.7, T3.2 | `tests/db/triggers.test.ts`, `tests/db/profiles.test.ts` |
 | US4 | Data diri kosong menampilkan ajakan lengkapi data | T3.4 | `e2e/profil.spec.ts` |
 | US4 | ProfileSwitcher menampilkan nama panggilan dan mengganti data di Beranda, Riwayat, Catat, Ekspor | T2.3, T3.5, T5.6 | `e2e/profil.spec.ts`, `e2e/ekspor.spec.ts` |
 | US4 | Profil aktif bertahan setelah app ditutup dan dibuka | T2.3, T3.5 | `e2e/profil.spec.ts` |
@@ -1741,3 +1741,29 @@ Entry template:
 - **Evidence:** review per batch (`batch-1-report.md` sampai `batch-4-report.md`, `final-fix-report.md` di folder lokal `.superpowers/`), review seluruh fase dan re-review gelombang fix (satu temuan parsial diperbaiki), dan `ponytail-review` atas perubahan terakhir (batas 1000 baris, `shiftDay`). Owner menerima ini sebagai pemenuhan item.
 - **Decisions / deviations:** owner memilih melewati angka median T2.13. `docs/evidence/catat-timing.md` tidak dibuat, tidak ada angka yang dicatat. Konfirmasi owner untuk T2.13 tetap tercatat di entri 09:00. Catatan: item modern-web-guidance dicek lewat review, bukan lewat tool search terpisah.
 - **Next:** Fase 3 (profil keluarga dan pemilih profil). Perubahan plan ini belum di-commit.
+
+### 2026-11-28 07:59 · T3.1 sampai T3.5 · done
+- **Changed:** `lib/profile.ts` + `lib/profile.test.ts` (`todayIn`, `ageOn`, `bmi`, `bmiLabel`, `nicknameFromFullName`, `parseDecimal`, `formatDecimal`, `isProfileComplete`, `pickActiveProfile`); `lib/schemas.ts` + `lib/schemas.test.ts` (`makeProfileSchema(today)`); `lib/data/profiles.ts` (dibuat lagi: list, create, update, delete), `lib/actions/profiles.ts`, `lib/data/active-profile.ts` (memakai `pickActiveProfile`); `tests/db/profiles.test.ts`; `proxy.ts` (cookie `last_profile`); `app/(app)/layout.tsx` (daftar profil + cookie ke AppShell), `app/(app)/profil/` (page, loading), `app/(app)/akun/page.tsx` (tautan "Kelola profil"); `components/profiles/` (profile-form, profile-list, profile-switcher), `components/shell/app-shell.tsx`, `components/shell/confirm-dialog.tsx` (varian `typeToConfirm`), `components/readings/reading-form.tsx` (handler `onConfirm` dibungkus untuk tipe baru); `e2e/profil.spec.ts`, `e2e/a11y.spec.ts` (`/profil`, dialog ProfileForm, menu ProfileSwitcher, kursor kontrol nonaktif).
+- **Evidence:** `npm run verify` exit 0 (`check-bundle: OK`, 5 pola); `npm test` 125 dari 125; `npm run test:db` 129 dari 129; `npm run test:e2e` 155 dari 156 pada run penuh. Yang gagal: `catat.spec.ts` "an error shows after blur..." di WebKit, saat login (`not.toHaveURL(/login/)`); diulang, `catat.spec.ts` WebKit 26 dari 26. Satu run sebelumnya juga punya timeout `page.goto` di `a11y.spec.ts` WebKit; diulang, 34 dari 34. Keduanya stall login/navigasi lokal yang sudah dicatat di `playwright.config.ts`, bukan dari perubahan fase ini. `e2e/profil.spec.ts` + `e2e/a11y.spec.ts` 50 dari 50 setelah perbaikan terakhir. Tidak ada em dash di file baru. Konsol tanpa pelanggaran CSP di alur profil (`collectCspViolations`).
+- **AC US4 (bagian 8, nama test persis):**
+  - Profil default dengan nama tampilan: `tests/db/triggers.test.ts` (T0.7).
+  - Form 6 field, nama panggilan dari kata pertama, `inputmode="decimal"` + satuan cm/kg terlihat, umur dan IMT read-only: `e2e/profil.spec.ts` "tambah profil Bapak, pindah profil, data terpisah, profil terakhir bertahan"; `lib/profile.test.ts`.
+  - Validasi tanggal lahir, tinggi, berat, 1 desimal koma/titik, pesan Indonesia: `lib/schemas.test.ts` "makeProfileSchema"; `tests/db/profiles.test.ts` "rejects invalid input with the schema message"; error setelah blur di `e2e/profil.spec.ts`.
+  - `weight_updated_at` hanya berubah saat berat berubah: `tests/db/profiles.test.ts` "changing the weight sets weight_updated_at, other fields do not"; `tests/db/triggers.test.ts`.
+  - Ajakan "Lengkapi data diri agar analisis AI lebih akurat." + "Lengkapi data": `e2e/profil.spec.ts` (profil default).
+  - ProfileSwitcher menampilkan nama panggilan dan mengganti data Beranda, Riwayat, Catat: `e2e/profil.spec.ts`. Ekspor menyusul di T5.6.
+  - Profil aktif bertahan setelah app ditutup: `e2e/profil.spec.ts` (konteks browser baru dari `storageState`, tanpa `?p=`).
+  - Hapus dengan mengetik nama panggilan, pengukuran ikut terhapus, profil terakhir tidak bisa dihapus: `e2e/profil.spec.ts` "hapus profil butuh nama panggilan, profil terakhir tidak bisa dihapus"; `tests/db/profiles.test.ts` "needs the matching nickname and takes the readings with it", "the last profile cannot be deleted", "user B cannot delete user A's profile", "user B cannot change user A's profile".
+  - Unit test umur (sebelum dan pada hari ulang tahun, 29 Februari) dan IMT 170/65 = 22,5: `lib/profile.test.ts`.
+- **Decisions / deviations:**
+  - Cookie `last_profile` ditulis di `proxy.ts` untuk setiap request bersesi dengan `?p=` berbentuk uuid (httpOnly, `sameSite: lax`, 400 hari, `secure` mengikuti `sessionCookieOptions`). Satu tempat, jadi tautan notifikasi `/catat?p=` juga mengingat profil. Id asing atau terhapus diabaikan resolver.
+  - Layout tidak menerima `searchParams`, jadi ProfileSwitcher (client) memakai `pickActiveProfile` yang sama dengan resolver server, dari `?p=` lalu cookie.
+  - DropdownMenu ProfileSwitcher `modal={false}`: mode modal Radix memberi `aria-hidden` ke halaman yang kontrolnya masih bisa difokus (axe `aria-hidden-focus`).
+  - Dialog hapus profil: fokus awal di field "Ketik <nama> untuk menghapus" (kontrol pertama), bukan "Batal". Tombol hapus nonaktif sampai teks cocok, dan field ada di luar `<form method="dialog">` sehingga Enter tidak menutup dialog. Server mengecek ulang nama panggilan (`trim`, peka huruf besar).
+  - Umur 29 Februari dihitung naik pada 1 Maret di tahun bukan kabisat.
+  - `shortcut:` hapus profil memakai hitung lalu hapus, tidak atomik (dua tab menghapus dua profil terakhir bersamaan bisa menyisakan 0). Dicatat di `lib/data/profiles.ts`.
+  - Teks baru di luar PRD, untuk ditinjau owner: "Tambah profil", "Ubah profil", "Simpan profil", "Pilih profil", "Kelola profil", "Data diri lengkap.", "Umur belum diisi", "Profil terakhir tidak bisa dihapus. Tambah profil lain dulu.", "Hapus profil <nama>?", "Semua pengukuran <nama> ikut terhapus dan tidak bisa dikembalikan.", "Ketik <nama> untuk menghapus", "Nama panggilan tidak cocok.", "Profil tidak ditemukan. Mungkin sudah dihapus.", pesan validasi profil ("Isi nama lengkap.", "Tinggi badan harus 50 sampai 250 cm.", "Berat badan harus angka, paling banyak 1 angka di belakang koma.", "Tanggal lahir paling awal 1 Januari 1900.", "Tanggal lahir tidak boleh di masa depan.", dan lainnya).
+  - Lingkungan: `npm test` dari Git Bash (`cd /d/...`) gagal di semua suite (`Cannot read properties of undefined (reading 'config')`) karena huruf drive `D:` vs `d:`; dari PowerShell lolos. Semua run di atas memakai PowerShell.
+  - modern-web-guidance: guide `dialog` dan `platform-controls-dismiss-dialog` dipakai (native `<dialog>` + `showModal()`, tanpa `role="dialog"`, Escape bawaan); guide `forms` tidak diambil terpisah, pola form mengikuti ReadingForm fase 2.
+- **Review:** `ponytail:ponytail-review` atas fase 3: tanpa must-fix, verdict Ship. Temuan: (1) tanggal lahir "hari ini" ditolak check DB `current_date` (UTC) antara 00.00 dan 07.00 WIB, user hanya melihat "Gagal menyimpan. Coba lagi."; hanya untuk bayi lahir hari ini, ditunda; (2) daftar profil dibaca dua kali per halaman (layout + `resolveActiveProfile`), nice to have. `ponytail:ponytail-audit` repo: tanpa must-fix; selain (1) dan (2), baris gagal di `login_attempts` tidak pernah dihapus untuk username yang tidak pernah berhasil masuk (tumbuh pelan). Antislop Delivery Gate PASS (dilaporkan di chat). modern-web-guidance: `dialog` diambil; `forms` mengikuti pola ReadingForm yang sudah dicek di fase 2.
+- **Next:** owner commit. Exit gate tersisa: uji deploy (buat profil "Bapak", catat untuk Bapak, pindah ke profil sendiri, data terpisah, tutup dan buka ulang tetap di profil terakhir).

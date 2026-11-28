@@ -13,6 +13,7 @@ const PAGES = [
   { path: "/akun", signedIn: true, title: "Akun · TensiKami" },
   { path: "/catat", signedIn: true, title: "Catat · TensiKami" },
   { path: "/riwayat", signedIn: true, title: "Riwayat · TensiKami" },
+  { path: "/profil", signedIn: true, title: "Profil · TensiKami" },
 ];
 
 async function open(
@@ -77,13 +78,17 @@ async function expectTargetsAndReflow(page: Page) {
         height: Math.round(el.getBoundingClientRect().height),
         cursor: getComputedStyle(el).cursor,
         tag: el.tagName,
+        disabled: el.matches(":disabled"),
       })),
   );
   expect(controls.length).toBeGreaterThan(0);
   for (const control of controls) {
     expect(control.height, control.name).toBeGreaterThanOrEqual(48);
+    // R-39: disabled controls show not-allowed.
     if (control.tag !== "INPUT")
-      expect(control.cursor, control.name).toBe("pointer");
+      expect(control.cursor, control.name).toBe(
+        control.disabled ? "not-allowed" : "pointer",
+      );
   }
 
   for (const width of [360, 320]) {
@@ -160,3 +165,46 @@ test("nav marks the current page and the skip link targets main", async ({
   await expect(page.locator("main#main")).toHaveCount(1);
   await expect(page.locator("h1")).toHaveCount(1);
 });
+
+// Open overlays are outside the page scan above. Nothing is saved, so the seed user budi is fine.
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`/profil ${colorScheme}: ProfileForm dialog and ProfileSwitcher menu`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await open(page, "/profil", true, "Profil · TensiKami");
+
+    await page.getByRole("button", { name: "Tambah profil" }).click();
+    const dialog = page.getByRole("dialog", { name: "Tambah profil" });
+    await dialog.getByLabel("Tinggi badan").fill("170");
+    await dialog.getByLabel("Berat badan").fill("65");
+    await dialog.getByLabel("Tanggal lahir").fill("1990-01-01");
+    await expectNoBlockingAxe(page);
+    for (const box of await dialog
+      .locator("button, input:not([type=radio]), label:has(input)")
+      .evaluateAll((els) =>
+        els.map((el) => Math.round(el.getBoundingClientRect().height)),
+      ))
+      expect(box).toBeGreaterThanOrEqual(48);
+    await dialog.getByRole("button", { name: "Batal" }).click();
+    await expect(dialog).toHaveCount(0);
+
+    await page.getByRole("button", { name: /^Profil aktif:/ }).click();
+    const menu = page.getByRole("menu");
+    await expect(menu).toBeVisible();
+    await expectNoBlockingAxe(page);
+    const items = await menu.locator("[role^=menuitem]").evaluateAll((els) =>
+      els.map((el) => ({
+        height: el.getBoundingClientRect().height,
+        cursor: getComputedStyle(el).cursor,
+      })),
+    );
+    expect(items.length).toBeGreaterThan(1);
+    for (const { height, cursor } of items) {
+      expect(height).toBeGreaterThanOrEqual(48);
+      expect(cursor).toBe("pointer");
+    }
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+  });
+}
