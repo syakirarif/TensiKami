@@ -113,14 +113,14 @@ isOneToOne: false
                   ]
                 },"readings": {
                   Row: {
-                    "arm": string | null,"created_at": string,"cuff_ok": boolean | null,"diastolic": number,"id": string,"irregular_heartbeat": boolean,"measured_at": string,"medication_taken": boolean | null,"note": string | null,"period": string,"profile_id": string,"pulse": number,"systolic": number,"updated_at": string
+                    "arm": string | null,"created_at": string,"cuff_ok": boolean | null,"diastolic": number,"id": string,"irregular_heartbeat": boolean,"measured_at": string,"medication_timing": string | null,"note": string | null,"period": string,"profile_id": string,"pulse": number,"systolic": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "arm"?: string | null,"created_at"?: string,"cuff_ok"?: boolean | null,"diastolic": number,"id"?: string,"irregular_heartbeat"?: boolean,"measured_at": string,"medication_taken"?: boolean | null,"note"?: string | null,"period": string,"profile_id": string,"pulse": number,"systolic": number,"updated_at"?: string
+                    "arm"?: string | null,"created_at"?: string,"cuff_ok"?: boolean | null,"diastolic": number,"id"?: string,"irregular_heartbeat"?: boolean,"measured_at": string,"medication_timing"?: string | null,"note"?: string | null,"period": string,"profile_id": string,"pulse": number,"systolic": number,"updated_at"?: string
                   }
                   Update: {
-                    "arm"?: string | null,"created_at"?: string,"cuff_ok"?: boolean | null,"diastolic"?: number,"id"?: string,"irregular_heartbeat"?: boolean,"measured_at"?: string,"medication_taken"?: boolean | null,"note"?: string | null,"period"?: string,"profile_id"?: string,"pulse"?: number,"systolic"?: number,"updated_at"?: string
+                    "arm"?: string | null,"created_at"?: string,"cuff_ok"?: boolean | null,"diastolic"?: number,"id"?: string,"irregular_heartbeat"?: boolean,"measured_at"?: string,"medication_timing"?: string | null,"note"?: string | null,"period"?: string,"profile_id"?: string,"pulse"?: number,"systolic"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -165,6 +165,9 @@ isOneToOne: false
           Functions: {
             "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_valid_timezone":
+{ Args: { "tz": string }; Returns: boolean
                            }
           }
           Enums: {

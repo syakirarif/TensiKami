@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { cache } from "react";
 import { z } from "zod";
 import { getAccountTimezone } from "@/lib/data/account";
 import type { Database } from "@/lib/database.types";
@@ -35,8 +36,9 @@ function toRow(values: ProfileValues) {
   };
 }
 
-// Oldest first, the same order resolveActiveProfile falls back on.
-export async function listProfiles(client: Client) {
+// Oldest first, the same order resolveActiveProfile falls back on. Cached per request and client,
+// so the layout and the page read the table once.
+export const listProfiles = cache(async function listProfiles(client: Client) {
   const { data } = await client
     .from("profiles")
     .select("id, full_name, nickname, sex, birth_date, height_cm, weight_kg")
@@ -44,7 +46,7 @@ export async function listProfiles(client: Client) {
     .order("id")
     .throwOnError();
   return data;
-}
+});
 
 export async function createProfile(
   client: Client,

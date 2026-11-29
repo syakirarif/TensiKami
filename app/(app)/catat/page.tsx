@@ -50,7 +50,7 @@ export default async function CatatPage({ searchParams }: PageProps<"/catat">) {
     pulse: "",
     period: period ?? defaultPeriod(Number(measuredAt.slice(11, 13))),
     arm: arm === "kiri" || arm === "kanan" ? arm : null,
-    medicationTaken: null,
+    medicationTiming: null,
     cuffOk: null,
     irregularHeartbeat: false,
     note: null,

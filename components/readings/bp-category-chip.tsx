@@ -12,7 +12,7 @@ import { BP_CATEGORY_LABELS, type BpCategory, bpCategory } from "@/lib/bp";
 // DESIGN.md bagian 5 fills; text on every fill is `on-cat` (4.5:1 in both themes).
 const FILLS: Record<BpCategory, string> = {
   normal: "bg-cat-normal",
-  "normal-tinggi": "bg-cat-normal-tinggi",
+  meningkat: "bg-cat-meningkat",
   "derajat-1": "bg-cat-derajat-1",
   "derajat-2": "bg-cat-derajat-2",
 };
@@ -42,8 +42,15 @@ export function BpCategoryChip({
         collisionPadding={16}
         aria-labelledby={triggerId}
       >
+        {category === "meningkat" && (
+          <p className="mb-2">
+            Tekanan darah di atas normal, belum termasuk hipertensi. Terus
+            pantau dan jaga pola hidup.
+          </p>
+        )}
         <p>
-          Acuan klasifikasi klinik PERHI 2021. Satu kali ukur bukan diagnosis.
+          Acuan klasifikasi klinik PNPK Hipertensi 2026. Satu kali ukur bukan
+          diagnosis.
         </p>
       </PopoverContent>
     </Popover>

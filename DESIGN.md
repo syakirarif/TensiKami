@@ -80,22 +80,22 @@ Kontras setiap pasangan ada di bagian 12.
 
 ## 5. Kategori tensi
 
-Empat kategori Tabel 1 Konsensus PERHI 2021, dipakai di chip, titik grafik, dan tabel PDF. Warna ini semantik (seperti skala status), bukan dekorasi.
+Empat kategori PNPK Hipertensi Dewasa 2026 (D31: Tabel 2 ESC 2024 untuk Normal dan Meningkat, hal. 28 sampai 29 untuk derajat), dipakai di chip, titik grafik, dan tabel PDF. Warna ini semantik (seperti skala status), bukan dekorasi.
 
-| Token               | Label                | Terang (fill) | Gelap (fill) | Teks di atas fill                 |
-| ------------------- | -------------------- | ------------- | ------------ | --------------------------------- |
-| `cat-normal`        | Normal               | `#2D7A47`     | `#5DBB7C`    | Terang `#FFFFFF`, gelap `#161310` |
-| `cat-normal-tinggi` | Normal-tinggi        | `#8A6400`     | `#E0B53E`    | Terang `#FFFFFF`, gelap `#161310` |
-| `cat-derajat-1`     | Hipertensi derajat 1 | `#C2410C`     | `#F08C52`    | Terang `#FFFFFF`, gelap `#161310` |
-| `cat-derajat-2`     | Hipertensi derajat 2 | `#9F1239`     | `#F27CA0`    | Terang `#FFFFFF`, gelap `#161310` |
+| Token           | Label                | Terang (fill) | Gelap (fill) | Teks di atas fill                 |
+| --------------- | -------------------- | ------------- | ------------ | --------------------------------- |
+| `cat-normal`    | Normal               | `#2D7A47`     | `#5DBB7C`    | Terang `#FFFFFF`, gelap `#161310` |
+| `cat-meningkat` | Meningkat            | `#8A6400`     | `#E0B53E`    | Terang `#FFFFFF`, gelap `#161310` |
+| `cat-derajat-1` | Hipertensi derajat 1 | `#C2410C`     | `#F08C52`    | Terang `#FFFFFF`, gelap `#161310` |
+| `cat-derajat-2` | Hipertensi derajat 2 | `#9F1239`     | `#F27CA0`    | Terang `#FFFFFF`, gelap `#161310` |
 
 Aturan:
 
 - Kategori **tidak pernah** ditunjukkan hanya dengan warna. Chip selalu berisi label teks lengkap; tabel PDF menulis kategori sebagai teks supaya terbaca saat dicetak hitam-putih.
 - Urutan hijau, kuning tua, oranye, merah tua mengikuti kebiasaan bagan tensi di klinik, jadi pengguna mengenali arah "makin berat".
 - Fill lolos 3:1 terhadap `bg` dan `surface` di kedua tema (chip interaktif dan titik grafik), teks di atas fill lolos 4.5:1.
-- Batas yang diketahui: validator dataviz (`validate_palette.js`) mengukur Normal-tinggi dan Derajat 1 hampir sama untuk deuteranopia (ΔE 3,3 terang; 5,9 gelap) dan jarak normal-vision terdekat 12,3 (terang) dan 10,9 (gelap), di bawah target 15. Empat hue di rentang terang yang sama dengan syarat kontras tidak bisa dipisah lebih jauh. Karena itu label teks wajib di chip, dan di grafik (T4.3) titik kategori wajib punya penanda kedua (tooltip berlabel + tabel Riwayat; bentuk penanda per kategori diputuskan di T4.3 dengan `dataviz`).
-- Chip berbentuk pil (`radius-full`) dengan ikon Phosphor `Info` kecil di kanan; tap atau Enter membuka Popover berisi "Acuan klasifikasi klinik PERHI 2021. Satu kali ukur bukan diagnosis." (D14).
+- Batas yang diketahui: validator dataviz (`validate_palette.js`) mengukur Meningkat dan Derajat 1 hampir sama untuk deuteranopia (ΔE 3,3 terang; 5,9 gelap) dan jarak normal-vision terdekat 12,3 (terang) dan 10,9 (gelap), di bawah target 15. Empat hue di rentang terang yang sama dengan syarat kontras tidak bisa dipisah lebih jauh. Karena itu label teks wajib di chip, dan di grafik (T4.3) titik kategori wajib punya penanda kedua (tooltip berlabel + tabel Riwayat; bentuk penanda per kategori diputuskan di T4.3 dengan `dataviz`).
+- Chip berbentuk pil (`radius-full`) dengan ikon Phosphor `Info` kecil di kanan; tap atau Enter membuka Popover berisi "Acuan klasifikasi klinik PNPK Hipertensi 2026. Satu kali ukur bukan diagnosis." (D14). Untuk Meningkat, popover juga memuat "Tekanan darah di atas normal, belum termasuk hipertensi. Terus pantau dan jaga pola hidup." (PRD §6).
 
 ## 6. Spasi dan layout
 
@@ -170,7 +170,10 @@ Skala 4px: `4, 8, 12, 16, 20, 24, 32, 48` (px).
 - Logo: wordmark teks "TensiKami", Plus Jakarta Sans 700, warna `primary`. Placeholder sampai owner memberi konsep logo.
 - Ikon PWA 192, 512, maskable: monogram placeholder, ditandai di `public/icons/README.md` (fase 6).
 - Tanpa foto, avatar, ilustrasi, testimoni, atau statistik.
-- Warna garis grafik SYS, DIA, PULSE dan garis acuan 135/85 belum ditetapkan di sini; ditetapkan di T4.3 dengan validator `dataviz`, lalu file ini diperbarui dan diajukan ulang ke owner.
+- Grafik (T4.3), **menunggu persetujuan owner**. Tanpa warna baru, hanya token yang sudah ada:
+  - SYS: garis 2px `text`. DIA: garis 2px `primary`. PULSE (toggle): garis 2px `text-muted` putus-putus `6 4`. Garis acuan 135 dan 85: `border-strong` titik-titik `2 4`, dinamai di legenda "Batas tensi rumah (135/85)" dan diberi tick sendiri di sumbu Y.
+  - Titik sesi: fill kategori (bagian 5), r 5px, cincin 2px `surface`. Kategori juga tertulis di tooltip, jadi warna bukan satu-satunya penanda (jawaban butir 2 bagian 13).
+  - Alasan: validator `dataviz` menolak pasangan token ini sebagai palet kategorikal (`text` dan `primary` terlalu dekat untuk deuteranopia, `text-muted` di bawah batas chroma). Identitas garis tetap aman karena SYS selalu di atas DIA (SYS > DIA dijaga skema), garis PULSE dan acuan punya pola garis berbeda, dan legenda selalu ada. Palet seri baru (contoh biru, ungu tua, teal yang lolos validator) ditolak karena menambah 3 warna di luar R-29 dan biru/ungu mudah tertukar dengan warna kategori di tema gelap.
 
 ## 12. Bukti kontras
 
@@ -205,7 +208,7 @@ $ python contrast-check.py "#FFFFFF" "#084744"   # on-primary / primary-hover
   ratio: 10.53:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
 $ python contrast-check.py "#FFFFFF" "#2D7A47"   # on-cat / cat-normal
   ratio: 5.27:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
-$ python contrast-check.py "#FFFFFF" "#8A6400"   # on-cat / cat-normal-tinggi
+$ python contrast-check.py "#FFFFFF" "#8A6400"   # on-cat / cat-meningkat
   ratio: 5.38:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
 $ python contrast-check.py "#FFFFFF" "#C2410C"   # on-cat / cat-derajat-1
   ratio: 5.18:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
@@ -230,7 +233,7 @@ $ python contrast-check.py "#084744" "#FFFFFF"   # primary-hover / surface
   ratio: 10.53:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
 $ python contrast-check.py "#2D7A47" "#FFFFFF"   # cat-normal / surface
   ratio: 5.27:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
-$ python contrast-check.py "#8A6400" "#FFFFFF"   # cat-normal-tinggi / surface
+$ python contrast-check.py "#8A6400" "#FFFFFF"   # cat-meningkat / surface
   ratio: 5.38:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
 $ python contrast-check.py "#C2410C" "#FFFFFF"   # cat-derajat-1 / surface
   ratio: 5.18:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
@@ -238,7 +241,7 @@ $ python contrast-check.py "#9F1239" "#FFFFFF"   # cat-derajat-2 / surface
   ratio: 8.02:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
 $ python contrast-check.py "#2D7A47" "#F6F3EE"   # cat-normal / bg
   ratio: 4.76:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
-$ python contrast-check.py "#8A6400" "#F6F3EE"   # cat-normal-tinggi / bg
+$ python contrast-check.py "#8A6400" "#F6F3EE"   # cat-meningkat / bg
   ratio: 4.86:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
 $ python contrast-check.py "#C2410C" "#F6F3EE"   # cat-derajat-1 / bg
   ratio: 4.68:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
@@ -271,7 +274,7 @@ $ python contrast-check.py "#0A2220" "#7FD3CA"   # on-primary / primary-hover
   ratio: 9.56:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
 $ python contrast-check.py "#161310" "#5DBB7C"   # on-cat / cat-normal
   ratio: 7.81:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
-$ python contrast-check.py "#161310" "#E0B53E"   # on-cat / cat-normal-tinggi
+$ python contrast-check.py "#161310" "#E0B53E"   # on-cat / cat-meningkat
   ratio: 9.56:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
 $ python contrast-check.py "#161310" "#F08C52"   # on-cat / cat-derajat-1
   ratio: 7.56:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
@@ -296,7 +299,7 @@ $ python contrast-check.py "#7FD3CA" "#221F1B"   # primary-hover / surface
   ratio: 9.43:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
 $ python contrast-check.py "#5DBB7C" "#221F1B"   # cat-normal / surface
   ratio: 6.93:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
-$ python contrast-check.py "#E0B53E" "#221F1B"   # cat-normal-tinggi / surface
+$ python contrast-check.py "#E0B53E" "#221F1B"   # cat-meningkat / surface
   ratio: 8.48:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
 $ python contrast-check.py "#F08C52" "#221F1B"   # cat-derajat-1 / surface
   ratio: 6.70:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
@@ -304,7 +307,7 @@ $ python contrast-check.py "#F27CA0" "#221F1B"   # cat-derajat-2 / surface
   ratio: 6.38:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
 $ python contrast-check.py "#5DBB7C" "#171513"   # cat-normal / bg
   ratio: 7.69:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
-$ python contrast-check.py "#E0B53E" "#171513"   # cat-normal-tinggi / bg
+$ python contrast-check.py "#E0B53E" "#171513"   # cat-meningkat / bg
   ratio: 9.41:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
 $ python contrast-check.py "#F08C52" "#171513"   # cat-derajat-1 / bg
   ratio: 7.44:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
@@ -319,6 +322,7 @@ Tidak diukur: `divider` (dekoratif, lihat bagian 4) dan state nonaktif (WCAG 1.4
 1. Palet kategori: setuju hijau, kuning tua, oranye, merah tua (terang) dan versi lebih terang di tema gelap, dengan Derajat 2 berwarna merah muda tua di tema gelap (`#F27CA0`) supaya terpisah dari oranye?
 2. Batas buta warna di bagian 5 diterima, dengan syarat label teks selalu ada dan grafik memakai penanda kedua (diputuskan di T4.3)?
 3. Pemetaan ikon di bagian 10 diterima?
+4. Warna grafik di bagian 11 (SYS `text`, DIA `primary`, PULSE `text-muted` putus-putus, garis acuan titik-titik, titik berwarna kategori + kategori di tooltip) diterima?
 
 ## Persetujuan
 

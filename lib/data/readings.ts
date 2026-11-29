@@ -32,7 +32,7 @@ function toRow(values: ReadingValues) {
     pulse: values.pulse,
     period: values.period,
     arm: values.arm,
-    medication_taken: values.medicationTaken,
+    medication_timing: values.medicationTiming,
     cuff_ok: values.cuffOk,
     irregular_heartbeat: values.irregularHeartbeat,
     note: values.note,
@@ -164,7 +164,9 @@ export async function listReadings(
 ) {
   let query = client
     .from("readings")
-    .select("id, measured_at, systolic, diastolic, pulse, irregular_heartbeat")
+    .select(
+      "id, measured_at, systolic, diastolic, pulse, period, irregular_heartbeat",
+    )
     .eq("profile_id", profileId);
   if (gte) query = query.gte("measured_at", gte);
   if (lt) query = query.lt("measured_at", lt);

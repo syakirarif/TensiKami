@@ -73,7 +73,10 @@ const measuredAt = (page: Page) => page.getByLabel("Waktu ukur");
 const save = (page: Page) =>
   page.getByRole("button", { name: "Simpan pengukuran" });
 const advanced = (page: Page) =>
-  page.locator("details").filter({ hasText: "Opsi lanjutan" });
+  // By its summary: the Panduan ukur text also mentions "Opsi lanjutan".
+  page.locator("details").filter({
+    has: page.locator("summary", { hasText: "Opsi lanjutan" }),
+  });
 
 async function fillBp(page: Page, s: string, d: string, p: string) {
   await sys(page).fill(s);
@@ -459,14 +462,63 @@ test("advanced options are closed by default and hold every field", async ({
   await expect(page.getByRole("group", { name: "Lengan" })).toBeVisible();
   await expect(page.getByRole("radio", { name: "Kiri" })).toBeVisible();
   await expect(page.getByRole("radio", { name: "Kanan" })).toBeVisible();
+  await expect(page.getByLabel("Saya minum obat tensi")).not.toBeChecked();
   await expect(
-    page.getByRole("group", { name: "Sudah minum obat tensi" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("radio", { name: "Ya", exact: true }),
-  ).toBeVisible();
-  await expect(page.getByRole("radio", { name: "Tidak" })).toBeVisible();
+    page.getByRole("group", { name: "Waktu ukur terhadap obat" }),
+  ).toBeHidden();
   await expect(page.getByLabel("Catatan")).toBeVisible();
+});
+
+// D32: the box opens a required Sebelum / Sesudah choice; unticking clears it.
+test("the medication box needs a choice, unticking clears it, the choice is saved", async ({
+  page,
+}) => {
+  await openCatat(page);
+  await fillBp(page, "120", "80", "70");
+  await advanced(page).locator("summary").click();
+  const box = page.getByLabel("Saya minum obat tensi");
+  const before = page.getByRole("radio", { name: "Sebelum minum obat" });
+  const after = page.getByRole("radio", { name: "Sesudah minum obat" });
+
+  await box.check();
+  await expect(before).not.toBeChecked();
+  await expect(after).not.toBeChecked();
+  await save(page).click();
+  await expect(
+    page.getByText("Pilih sebelum atau sesudah minum obat."),
+  ).toBeVisible();
+  await expect(before).toHaveAccessibleDescription(
+    "Pilih sebelum atau sesudah minum obat.",
+  );
+  expect(await readingsOf(profileId)).toHaveLength(0);
+
+  await after.check();
+  await expect(
+    page.getByText("Pilih sebelum atau sesudah minum obat."),
+  ).toBeHidden();
+  await box.uncheck();
+  await expect(after).toBeHidden();
+  await box.check();
+  await expect(after).not.toBeChecked();
+
+  await before.check();
+  await save(page).click();
+  await expect(page).toHaveURL(new RegExp(`/\\?p=${profileId}$`));
+  const { data } = await adminClient()
+    .from("readings")
+    .select("id, medication_timing")
+    .eq("profile_id", profileId)
+    .single()
+    .throwOnError();
+  expect(data.medication_timing).toBe("sebelum");
+
+  // The edit form in Riwayat shows the saved box and choice.
+  await page.goto(`/riwayat/${data.id}/edit`);
+  await advanced(page).locator("summary").click();
+  await expect(page.getByLabel("Saya minum obat tensi")).toBeChecked();
+  await expect(
+    page.getByRole("radio", { name: "Sebelum minum obat" }),
+  ).toBeChecked();
 });
 
 test("the note counter counts characters up to 500", async ({ page }) => {
@@ -504,13 +556,18 @@ test("the category chip shows for a valid pair and the popover opens by tap and 
 }) => {
   await openCatat(page);
   await fillBp(page, "120", "80", "70");
-  const chip = page.getByRole("button", { name: "Kategori: Normal" });
+  const chip = page.getByRole("button", { name: "Kategori: Meningkat" });
   await expect(chip).toBeVisible();
 
   const text =
-    "Acuan klasifikasi klinik PERHI 2021. Satu kali ukur bukan diagnosis.";
+    "Acuan klasifikasi klinik PNPK Hipertensi 2026. Satu kali ukur bukan diagnosis.";
   await chip.click();
   await expect(page.getByText(text)).toBeVisible();
+  await expect(
+    page.getByText(
+      "Tekanan darah di atas normal, belum termasuk hipertensi. Terus pantau dan jaga pola hidup.",
+    ),
+  ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByText(text)).toBeHidden();
 
@@ -529,8 +586,12 @@ test("the chip reads the worse of SYS and DIA", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Kategori: Hipertensi derajat 1" }),
   ).toBeVisible();
-  await sys(page).fill("120");
+  await sys(page).fill("119");
   await dia(page).fill("80");
+  await expect(
+    page.getByRole("button", { name: "Kategori: Meningkat" }),
+  ).toBeVisible();
+  await dia(page).fill("69");
   await expect(
     page.getByRole("button", { name: "Kategori: Normal" }),
   ).toBeVisible();

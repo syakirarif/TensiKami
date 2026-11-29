@@ -814,45 +814,45 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 **Covers:** US2 (chip kategori, waktu ukur terhadap obat), US5; D8, D9, D31, D32.
 **Entry:** Exit gate fase 3 lolos.
 
-- [ ] **T4.0** Klasifikasi kategori PNPK 2026 (D31) · Size S
+- [x] **T4.0** Klasifikasi kategori PNPK 2026 (D31) · Size S
   - Files: `lib/bp.ts`, `lib/bp.test.ts`, `components/readings/bp-category-chip.tsx`, `app/globals.css`, `DESIGN.md`, `e2e/catat.spec.ts`
   - Refs: PRD §6 Kategori per pengukuran (v1.2), §13 US2 chip, US5 unit test batas kategori; rencana D31; [referensi-pnpk-hipertensi-2026.md](../referensi-pnpk-hipertensi-2026.md) A1
   - Skills: `superpowers:test-driven-development`, `antislop-copywriting`, `antislop-human`
   - Verify: test diubah dulu dan gagal, lalu lolos: `npm test -- lib/bp.test.ts` dengan nilai D31 di 5.6; `BpCategory` = `normal | meningkat | derajat-1 | derajat-2`, label "Meningkat"; `isVeryHigh` tidak berubah; tooltip chip "Acuan klasifikasi klinik PNPK Hipertensi 2026. Satu kali ukur bukan diagnosis."; token `cat-meningkat` di `globals.css` dan DESIGN.md (hex sama, kontras tidak berubah); `grep -rn "normal-tinggi" app components lib e2e DESIGN.md` kosong; `npx playwright test e2e/catat.spec.ts` lolos; `npm run verify` exit 0.
-- [ ] **T4.0b** Waktu ukur terhadap obat (D32) · Size M
+- [x] **T4.0b** Waktu ukur terhadap obat (D32) · Size M
   - Files: `supabase/migrations/<timestamp>_0003_medication_timing.sql`, `lib/database.types.ts`, `lib/schemas.ts`, `lib/schemas.test.ts`, `lib/data/readings.ts`, `lib/actions/readings.test.ts`, `components/readings/reading-form.tsx`, `components/readings/measurement-guide.tsx`, `app/(app)/catat/page.tsx`, `app/(app)/riwayat/[id]/edit/page.tsx`, `tests/db/readings.test.ts`, `e2e/catat.spec.ts`
   - Refs: PRD §6 Catat, Panduan ukur; §8 `Reading.medicationTiming`; §13 US2 "kotak centang Saya minum obat tensi"; rencana D32, R41; [referensi-pnpk-hipertensi-2026.md](../referensi-pnpk-hipertensi-2026.md) A3 dan C2
   - Skills: `superpowers:test-driven-development`, `postgres-pro`, `modern-web-guidance:modern-web-guidance`, `antislop-ui`, `antislop-human`, `antislop-copywriting`
   - Verify: migrasi forward-only (tanpa mengubah `0001`); `tests/db/readings.test.ts` gagal dulu lalu lolos: `'sebelum'` dan `'sesudah'` diterima, `'lain'` ditolak oleh check, baris lama `medication_taken = true` menjadi `'sesudah'` dan `false` menjadi `null` (uji backfill di database kosong dengan baris contoh sebelum migrasi); `npm run test:db` exit 0; `lib/schemas.ts`: centang aktif tanpa pilihan ditolak dengan pesan "Pilih sebelum atau sesudah minum obat.", centang nonaktif menghasilkan `null`; `npm test -- lib/schemas.test.ts lib/actions/readings.test.ts` lolos; di form, mengganti centang menjadi nonaktif mengosongkan pilihan; form ubah (Riwayat) menampilkan centang dan pilihan dari data; `MEASUREMENT_STEPS` memuat "Pagi: 1 jam setelah bangun, sebelum sarapan. Malam: sebelum tidur." dan kalimat tentang kotak centang obat, tanpa urutan wajib; `grep -rn "medicationTaken\|medication_taken" app components lib tests e2e` kosong (kecuali migrasi lama); `npx playwright test e2e/catat.spec.ts` lolos; `npm run verify` exit 0; Delivery Gate PASS.
-- [ ] **T4.1** `lib/bp.ts` bagian 2: sesi, HBPM, statistik · Size M
+- [x] **T4.1** `lib/bp.ts` bagian 2: sesi, HBPM, statistik · Size M
   - Files: `lib/bp.ts`, `lib/bp.test.ts`
   - Refs: PRD §6 Rerata tensi rumah, Sesi pengukuran; §13 US5 unit test sesi, hari pertama, batas 3 hari; rencana D8, D9
   - Skills: `superpowers:test-driven-development`
   - Verify: `npm test -- lib/bp.test.ts` lolos dengan nilai di 5.6.
-- [ ] **T4.2** RangeTabs · Size S
+- [x] **T4.2** RangeTabs · Size S
   - Files: `components/dashboard/range-tabs.tsx`
   - Refs: PRD §7 RangeTabs "7 / 30 / 90 hari, tersimpan di URL"
   - Skills: `modern-web-guidance:modern-web-guidance`, `antislop-ui`, `antislop-human`
   - Verify: tautan `?range=7|30|90` dengan `aria-current`; `?p=` dipertahankan; tap target ≥ 48px.
-- [ ] **T4.3** BpChart · Size M
+- [x] **T4.3** BpChart · Size M
   - Files: `components/dashboard/bp-chart.tsx`, `e2e/beranda.spec.ts`
   - Refs: PRD §6 Grafik garis, §13 US5 grafik, garis acuan, tooltip, nilai sesi, 360px; §6 Accessibility Notes grafik
   - Skills: `dataviz`, `modern-web-guidance:modern-web-guidance`, `antislop`, `antislop-ui`, `antislop-human`, `antislop-layoutmobile`, `react-expert`
   - Verify: dimuat dengan `next/dynamic` (`ssr: false`) di balik skeleton bertinggi sama; garis SYS dan DIA per sesi; Switch "Tampilkan nadi" menambah PULSE; garis acuan 135 dan 85 berlabel "Batas tensi rumah"; tooltip: tanggal, jam, SYS/DIA, PULSE, "<n> pengukuran"; `accessibilityLayer` aktif; `aria-label` berisi rerata dan arah tren; warna dari token DESIGN.md di kedua tema; di 360px tanpa scroll horizontal (`e2e/beranda.spec.ts`); Delivery Gate PASS.
-- [ ] **T4.4** HomeBpCard dan StatsSummary · Size S
+- [x] **T4.4** HomeBpCard dan StatsSummary · Size S
   - Files: `components/dashboard/home-bp-card.tsx`, `components/dashboard/stats-summary.tsx`
   - Refs: PRD §6 Kartu "Rerata tensi rumah", Ringkasan; §13 US5
   - Skills: `dataviz`, `modern-web-guidance:modern-web-guidance`, `antislop`, `antislop-ui`, `antislop-copywriting`
   - Verify: rerata pagi, malam, gabungan; data kurang menampilkan persis "Butuh pengukuran minimal 3 hari (dianjurkan 7 hari) untuk rerata tensi rumah."; status persis salah satu dari tiga teks PRD §6 (D31): "Di bawah batas tensi rumah (135/85). Dalam rentang normal.", "Di bawah batas tensi rumah (135/85), tetapi di atas normal. Terus pantau.", atau "Di atas batas tensi rumah (135/85). Bawa data ini ke dokter."; ringkasan min, maks, jumlah, rerata nadi, rerata tekanan nadi.
-- [ ] **T4.5** Rakit Beranda dengan state lengkap · Size M
+- [x] **T4.5** Rakit Beranda dengan state lengkap · Size M
   - Files: `app/(app)/page.tsx`, `app/(app)/loading.tsx`, `app/(app)/error.tsx`, `e2e/beranda.spec.ts`
   - Refs: PRD §6 Beranda, Loading state; §13 US5 "Empty state dan skeleton loading sesuai Section 6"
   - Skills: `react-expert`, `modern-web-guidance:modern-web-guidance`, `antislop`, `antislop-ui`, `antislop-layoutmobile`
   - Verify: satu query readings per request, nilai turunan dihitung di server dan diteruskan ke komponen; urutan kartu: pengukuran terakhir, RangeTabs, grafik, rerata tensi rumah, ringkasan; empty state profil; skeleton; error dengan "Coba lagi"; `e2e/beranda.spec.ts` lolos; Delivery Gate PASS.
 
 **Exit gate** (all must pass and be logged):
-- [ ] `npm run verify`, `npm run test:db`, `npm run test:e2e` exit 0
-- [ ] Semua AC US5 dicentang dengan bukti
+- [x] `npm run verify`, `npm run test:db`, `npm run test:e2e` exit 0
+- [x] Semua AC US5 dicentang dengan bukti
 - [ ] `ponytail:ponytail-review`; antislop Delivery Gate + checklist companion; cek `modern-web-guidance` (`performance`, `accessibility`); `dataviz` checklist
 - [ ] Preview deploy: profil dengan data 7 hari menampilkan rerata; profil dengan 2 hari menampilkan pesan data belum cukup; grafik terbaca di HP 360px
 
@@ -1865,3 +1865,29 @@ Entry template:
 - **Evidence:** diff dua file dokumen saja; tanpa perubahan kode. Tidak ada task `[x]` atau `[~]` yang dihapus atau diubah statusnya. `T2.6` tetap `[x]`; perubahan kode field obat dikerjakan di T4.0b.
 - **Decisions / deviations:** (1) Keputusan owner 2026-11-29: tidak semua pengguna minum obat, jadi aplikasi tidak memilih antara PNPK (sebelum) dan PERHI (sesudah); form Catat mencatat lewat kotak centang. (2) Tafsiran: satu kotak centang "Saya minum obat tensi" yang membuka radio Sebelum / Sesudah, karena dua kotak centang "sebelum" dan "sesudah" bisa dicentang bersamaan. Murah diubah. (3) Perubahan skema lewat migrasi `0003`, `0001` tidak diubah. (4) Batas DIA 70 disetujui owner (R42). (5) Teks Panduan ukur pagi tidak lagi menyebut urutan obat.
 - **Next:** T4.0, lalu T4.0b, lalu T4.1.
+
+### 2026-11-29 15:20 · T4.0 sampai T4.5 · done
+- **Changed:** T4.0: `lib/bp.ts` (`meningkat`, batas 120/70), `lib/bp.test.ts`, `components/readings/bp-category-chip.tsx` (teks PNPK 2026 + penjelasan Meningkat), `app/globals.css` dan `DESIGN.md` (`cat-meningkat`, hex sama), `e2e/catat.spec.ts`. T4.0b: `supabase/migrations/20261129090000_0003_medication_timing.sql`, `lib/database.types.ts` (dibuat ulang), `lib/schemas.ts`, `lib/data/readings.ts`, `components/readings/reading-form.tsx` (kotak centang + radio), `components/readings/measurement-guide.tsx` (`MEASUREMENT_STEPS`), `app/(app)/catat/page.tsx`, `app/(app)/riwayat/[id]/edit/page.tsx`, tes unit, db, e2e. T4.1: `lib/bp.ts` (`toSessions`, `homeBp`, `homeBpStatus`, `readingStats`, `bigSystolicGap`, `systolicTrend`). T4.2 sampai T4.5: `components/dashboard/` (range-tabs, bp-chart, bp-chart-plot, home-bp-card, stats-summary), `app/(app)/(beranda)/page.tsx` dan `loading.tsx`, `app/(app)/riwayat/(list)/page.tsx` (memakai RangeTabs), `lib/data/readings.ts` (`listReadings` ikut memilih `period`), `components/ui/switch.tsx`, `e2e/beranda.spec.ts`, `package.json` (recharts 3.11.1, react-is 19.3.1, sesuai bagian 3).
+- **Evidence:** `npm run verify` exit 0 (`npm test` 153 dari 153, `check-bundle: OK`); `npm run test:db` 134 dari 134; `npm run test:e2e` 170 dari 170 (Chromium 360 dan WebKit). Test-first: `lib/bp.test.ts` kategori gagal 3 lalu lolos; sesi/HBPM/statistik gagal 21 lalu lolos; `lib/schemas.test.ts` dan `tests/db/readings.test.ts` gagal lalu lolos. `systolicTrend` ditulis bersama tesnya (tidak dibuktikan merah dulu). Backfill 0003 diuji di Supabase lokal sebelum migrasi: 3 baris contoh `true`, `false`, `null` menjadi `'sesudah'`, `null`, `null`; `updated_at` tidak berubah (trigger dimatikan selama backfill); baris contoh lalu dihapus. Lokal tidak punya baris `false` lain (R44: jumlah baris produksi dicek saat `db push`). `grep "normal-tinggi"` dan `grep "medicationTaken\|medication_taken"` di app, components, lib, tests, e2e, DESIGN.md kosong (kecuali migrasi 0001 dan 0003). Screenshot grafik 360px tema terang dan gelap dicek manual.
+- **AC US5 (nama test persis):**
+  - Grafik SYS dan DIA, rentang 7/30/90, PULSE lewat toggle; 360px tanpa scroll horizontal; `aria-label` berisi rerata dan arah tren; tooltip tanggal, jam, SYS/DIA, PULSE, jumlah pengukuran: `e2e/beranda.spec.ts` "the chart plots sessions, names its summary, toggles PULSE and fits 360px".
+  - Garis acuan 135/85 "Batas tensi rumah": test yang sama (dua `ReferenceLine`, legenda "Batas tensi rumah (135/85)").
+  - Nilai sesi (D8): `lib/bp.test.ts` "toSessions"; tooltip "2 pengukuran" di e2e.
+  - Rerata pagi, malam, gabungan tanpa hari pertama; status; data kurang: `e2e/beranda.spec.ts` "7 days of data show the home averages, the status and the summary", "2 days of data show the not-enough text instead of numbers"; `lib/bp.test.ts` "homeBp", "homeBpStatus".
+  - Ringkasan min, maks, jumlah, rerata nadi, rerata tekanan nadi: `lib/bp.test.ts` "readingStats"; e2e "7 days of data...".
+  - Unit test batas kategori, sesi, hari pertama, batas 3 hari: `lib/bp.test.ts`.
+  - Empty state dan skeleton: e2e "a range without readings says so, and a profile without readings shows the first-reading button"; `app/(app)/(beranda)/loading.tsx` (statis, urutan kartu sama).
+- **Decisions / deviations:**
+  - Path Beranda tetap `app/(app)/(beranda)/page.tsx` (route group dari fase 2), bukan `app/(app)/page.tsx`. Error "Coba lagi" memakai `app/(app)/error.tsx` yang sudah ada.
+  - Satu query readings per request, kecuali rentang kosong: baru saat itu `getLatestReading` dipanggil untuk kartu pengukuran terakhir.
+  - Rerata gabungan = rerata semua sesi pagi dan malam (bukan rerata dari rerata pagi dan rerata malam). Hari dihitung dari sesi pagi/malam, hari pertama = tanggal lokal pertama yang punya pengukuran apa pun (termasuk `lainnya`). Murah diubah; ikut dicek dokter bersama R26/R27.
+  - Ringkasan min/maks dihitung per pengukuran (bukan sesi), SYS dan DIA terpisah, ditampilkan sebagai tabel Terendah/Tertinggi.
+  - Field obat: satu field `medicationTiming`; kotak centang aktif tanpa pilihan disimpan sebagai `""` di form dan ditolak schema dengan "Pilih sebelum atau sesudah minum obat.". Error dihubungkan ke radio lewat `aria-describedby` (`aria-invalid` tidak didukung role radio, lint `jsx-a11y`).
+  - Garis acuan tidak diberi label di dalam plot (menimpa titik di 360px); dinamai lewat legenda dan tick 85/135 di sumbu Y. Garis acuan titik-titik `2 4`, PULSE putus-putus `6 4`.
+  - Warna grafik memakai token yang ada (lihat DESIGN.md bagian 11); validator `dataviz` menolaknya sebagai palet kategorikal, identitas dijaga posisi (SYS > DIA), pola garis, dan legenda. Ditambahkan ke DESIGN.md bagian 13 butir 4, **menunggu persetujuan owner**.
+  - `components/ui/switch.tsx`: varian `data-checked:` shadcn tidak cocok dengan Radix 1.8 (`data-state`), track tidak tampil; diganti `data-[state=checked]:`. Ukuran default 48x28 (thumb 24) untuk lansia, gerak hanya `motion-safe`.
+  - Sumbu X: domain hari lokal penuh sampai akhir hari ini, 4 tick tanggal di tengah hari; `Date.now()` di render ditolak lint `react-hooks/purity`.
+  - `e2e/catat.spec.ts`: locator "Opsi lanjutan" dipersempit ke `summary`, karena Panduan ukur kini menyebut "Opsi lanjutan".
+  - Teks baru di luar PRD, untuk ditinjau owner: "Grafik tensi", "Tiap titik adalah satu sesi (pengukuran berjarak paling lama 10 menit). Warna titik mengikuti kategori; ketuk titik untuk melihat angkanya.", "Batas tensi rumah (135/85)", "Gabungan pagi dan malam", "Pagi", "Malam", "Belum ada", "Dari <n> hari, tanpa hari pertama di rentang ini.", "Ringkasan", "Terendah", "Tertinggi", "Jumlah pengukuran", "Rerata nadi", "Rerata tekanan nadi (SYS − DIA)", "Lihat riwayat", "Waktu ukur terhadap obat", ringkasan grafik "Grafik tensi <n> hari terakhir, <n> sesi. Rerata <s>/<d>. SYS cenderung naik/turun/stabil." dan "Belum cukup sesi untuk melihat arah.".
+- **Review:** belum. Exit gate tersisa: `ponytail:ponytail-review`, checklist companion antislop, `modern-web-guidance` (`performance`, `accessibility`), checklist `dataviz`, persetujuan warna grafik, dan uji deploy.
+- **Next:** owner menjalankan `supabase db push` (migrasi 0003) **sebelum** deploy kode ini, lalu commit. Kode baru membaca `medication_timing`; tanpa migrasi, simpan dan ubah pengukuran gagal di produksi.

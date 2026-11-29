@@ -79,7 +79,13 @@ export function makeReadingSchema(timeZone: string) {
       arm: z
         .enum(["kiri", "kanan"], { error: "Pilih lengan Kiri atau Kanan." })
         .nullable(),
-      medicationTaken: z.boolean({ error: "Pilih Ya atau Tidak." }).nullable(),
+      // D32: null = box "Saya minum obat tensi" unticked. The form keeps "" while the box is ticked
+      // and no choice is made yet, and "" fails here like any other value.
+      medicationTiming: z
+        .enum(["sebelum", "sesudah"], {
+          error: "Pilih sebelum atau sesudah minum obat.",
+        })
+        .nullable(),
       cuffOk: z.boolean({ error: "Isian manset tidak valid." }).nullable(),
       irregularHeartbeat: z
         .boolean({ error: "Isian detak tidak teratur tidak valid." })

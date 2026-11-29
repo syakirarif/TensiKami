@@ -2,13 +2,14 @@
 
 import { useEffect, useRef } from "react";
 
-// PRD §6 Panduan ukur, verbatim (Konsensus PERHI 2021 Bab 3 dan Bab 5).
-const STEPS = [
+// PRD §6 Panduan ukur, verbatim (PNPK 2026 Bab III C.3 sampai C.4, PERHI 2021 Bab 3 dan Bab 5).
+const MEASUREMENT_STEPS = [
   "Duduk bersandar, kaki menapak, lengan di meja setinggi jantung.",
   "Istirahat 2 menit. Tidak kafein, rokok, atau olahraga 30 menit sebelumnya.",
   "Tidak menahan buang air. Manset langsung di kulit, tidak di atas baju.",
   "Tidak bicara dan tidak menyilangkan kaki.",
-  "Pagi: 1 jam setelah bangun, sebelum sarapan, sesudah minum obat. Malam: sebelum tidur.",
+  "Pagi: 1 jam setelah bangun, sebelum sarapan. Malam: sebelum tidur.",
+  'Jika minum obat tensi: centang "Saya minum obat tensi" di Opsi lanjutan, lalu pilih ukur sebelum atau sesudah minum obat.',
 ];
 
 // Only a number, no account or profile data (plan T2.7).
@@ -36,7 +37,7 @@ export function MeasurementGuide() {
         Panduan ukur
       </summary>
       <ul className="flex list-disc flex-col gap-2 pr-4 pb-4 pl-9 sm:pr-5 sm:pb-5 sm:pl-10">
-        {STEPS.map((step) => (
+        {MEASUREMENT_STEPS.map((step) => (
           <li key={step}>{step}</li>
         ))}
       </ul>

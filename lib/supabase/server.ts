@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import type { Database } from "@/lib/database.types";
 import { requireEnv } from "@/lib/env";
 
@@ -11,8 +12,9 @@ export const sessionCookieOptions = {
   sameSite: "lax",
 } as const;
 
-// One client per request: Server Components, Server Actions and Route Handlers. RLS applies (D4).
-export async function createClient() {
+// One client per request (cached, so layout and page share it): Server Components, Server Actions and
+// Route Handlers. RLS applies (D4).
+export const createClient = cache(async function createClient() {
   const cookieStore = await cookies();
 
   return createServerClient<Database>(
@@ -35,4 +37,4 @@ export async function createClient() {
       },
     },
   );
-}
+});

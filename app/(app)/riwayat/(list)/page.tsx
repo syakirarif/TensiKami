@@ -4,6 +4,7 @@ import { id as localeId } from "date-fns/locale";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { RangeTabs } from "@/components/dashboard/range-tabs";
 import {
   type ReadingGroup,
   ReadingList,
@@ -11,13 +12,11 @@ import {
 import { getAccountTimezone } from "@/lib/data/account";
 import { resolveActiveProfile } from "@/lib/data/active-profile";
 import { LIST_LIMIT, listReadings } from "@/lib/data/readings";
-import { parseRange, RANGE_DAYS, rangeBounds } from "@/lib/range";
+import { parseRange, rangeBounds } from "@/lib/range";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Riwayat · TensiKami" };
 
-const CHOICE =
-  "inline-flex min-h-12 w-full items-center justify-center rounded-md border-[1.5px] border-border-strong px-2 hover:bg-bg";
 const CHOSEN = "border-2 border-primary font-semibold text-primary";
 
 export default async function RiwayatPage({
@@ -73,22 +72,11 @@ export default async function RiwayatPage({
         <h2 id="rentang" className="text-title font-bold">
           Rentang
         </h2>
-        <ul className="grid grid-cols-3 gap-2">
-          {RANGE_DAYS.map((days) => {
-            const chosen = range.kind === "days" && range.days === days;
-            return (
-              <li key={days}>
-                <Link
-                  href={href({ range: String(days) })}
-                  aria-current={chosen ? "page" : undefined}
-                  className={`${CHOICE} ${chosen ? CHOSEN : ""}`}
-                >
-                  {days} hari
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <RangeTabs
+          path="/riwayat"
+          profileId={profile.id}
+          days={range.kind === "days" ? range.days : null}
+        />
         {/* A GET form, so the custom range lands in the URL without client code. */}
         <form action="/riwayat" className="flex flex-col gap-3">
           <input type="hidden" name="p" value={profile.id} />

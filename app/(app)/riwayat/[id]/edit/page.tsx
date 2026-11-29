@@ -38,7 +38,8 @@ export default async function EditReadingPage({
             // The table's CHECK constraints hold these to the schema's values.
             period: reading.period as ReadingInput["period"],
             arm: reading.arm as ReadingInput["arm"],
-            medicationTaken: reading.medication_taken,
+            medicationTiming:
+              reading.medication_timing as ReadingInput["medicationTiming"],
             cuffOk: reading.cuff_ok,
             irregularHeartbeat: reading.irregular_heartbeat,
             note: reading.note ?? "",

@@ -16,7 +16,12 @@ import { BpCategoryChip } from "@/components/readings/bp-category-chip";
 import { ConfirmDialog } from "@/components/shell/confirm-dialog";
 import { OfflineBanner, useOnline } from "@/components/shell/offline-banner";
 import { FieldError } from "@/components/ui/field-error";
-import { BP_CATEGORY_LABELS, bpCategory, defaultPeriod } from "@/lib/bp";
+import {
+  BP_CATEGORY_LABELS,
+  bigSystolicGap,
+  bpCategory,
+  defaultPeriod,
+} from "@/lib/bp";
 import { makeReadingSchema, type ReadingInput } from "@/lib/schemas";
 
 type SaveResult = { ok: true } | { needsConfirm: true } | { error: string };
@@ -117,7 +122,7 @@ export function ReadingForm({
   const bigGap =
     sys.success &&
     previousSystolic != null &&
-    Math.abs(sys.data - previousSystolic) > 10;
+    bigSystolicGap(previousSystolic, sys.data);
   const categoryLabel =
     bp && BP_CATEGORY_LABELS[bpCategory(bp.systolic, bp.diastolic)];
   // Only a new category is spoken; values passing through the same category stay quiet.
@@ -340,34 +345,65 @@ export function ReadingForm({
               </div>
             </fieldset>
 
+            {/* D32: ticked with no choice is "", which the schema refuses; unticking clears the choice. */}
             <Controller
               control={control}
-              name="medicationTaken"
-              render={({ field }) => (
-                <fieldset>
-                  <legend className="mb-2 font-semibold">
-                    Sudah minum obat tensi
-                  </legend>
-                  <div className="grid grid-cols-2 gap-3">
-                    {[
-                      { value: true, label: "Ya" },
-                      { value: false, label: "Tidak" },
-                    ].map(({ value, label }) => (
-                      <label key={label} className={CHOICE}>
-                        <input
-                          type="radio"
-                          ref={value ? field.ref : undefined}
-                          name={field.name}
-                          checked={field.value === value}
-                          onChange={() => field.onChange(value)}
-                          onBlur={field.onBlur}
-                          className={TICK}
+              name="medicationTiming"
+              render={({ field, fieldState }) => (
+                <div className="flex flex-col gap-3">
+                  <label className="flex min-h-12 items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={field.value != null}
+                      onChange={(event) => {
+                        if (fieldState.error) clearErrors(field.name);
+                        field.onChange(event.target.checked ? "" : null);
+                      }}
+                      className={TICK}
+                    />
+                    Saya minum obat tensi
+                  </label>
+                  {field.value != null && (
+                    <fieldset>
+                      <legend className="mb-2 font-semibold">
+                        Waktu ukur terhadap obat
+                      </legend>
+                      <div className="flex flex-col gap-3">
+                        {[
+                          { value: "sebelum", label: "Sebelum minum obat" },
+                          { value: "sesudah", label: "Sesudah minum obat" },
+                        ].map(({ value, label }, index) => (
+                          <label key={value} className={CHOICE}>
+                            <input
+                              type="radio"
+                              ref={index === 0 ? field.ref : undefined}
+                              name={field.name}
+                              checked={field.value === value}
+                              onChange={() => {
+                                clearErrors(field.name);
+                                field.onChange(value);
+                              }}
+                              onBlur={field.onBlur}
+                              aria-describedby={
+                                fieldState.error
+                                  ? "medicationTiming-error"
+                                  : undefined
+                              }
+                              className={TICK}
+                            />
+                            {label}
+                          </label>
+                        ))}
+                      </div>
+                      {fieldState.error?.message && (
+                        <FieldError
+                          id="medicationTiming-error"
+                          text={fieldState.error.message}
                         />
-                        {label}
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
+                      )}
+                    </fieldset>
+                  )}
+                </div>
               )}
             />
 

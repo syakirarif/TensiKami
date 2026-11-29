@@ -21,7 +21,7 @@ const input = {
   pulse: "70",
   period: "pagi",
   arm: null,
-  medicationTaken: null,
+  medicationTiming: null,
   cuffOk: null,
   note: "rahasia",
 } as const;

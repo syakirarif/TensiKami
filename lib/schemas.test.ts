@@ -18,7 +18,7 @@ const valid: ReadingInput = {
   pulse: "64",
   period: "pagi",
   arm: null,
-  medicationTaken: null,
+  medicationTiming: null,
   cuffOk: null,
   note: "",
 };
@@ -53,7 +53,7 @@ describe("makeReadingSchema output", () => {
       pulse: 64,
       period: "pagi",
       arm: null,
-      medicationTaken: null,
+      medicationTiming: null,
       cuffOk: null,
       irregularHeartbeat: false,
       note: null,
@@ -64,14 +64,14 @@ describe("makeReadingSchema output", () => {
     const parsed = jakarta.parse({
       ...valid,
       arm: "kiri",
-      medicationTaken: true,
+      medicationTiming: "sebelum",
       cuffOk: false,
       irregularHeartbeat: true,
       note: "  sesudah jalan pagi  ",
     });
     expect(parsed).toMatchObject({
       arm: "kiri",
-      medicationTaken: true,
+      medicationTiming: "sebelum",
       cuffOk: false,
       irregularHeartbeat: true,
       note: "sesudah jalan pagi",
@@ -193,7 +193,9 @@ describe("other fields", () => {
   it.each([
     ["period", "siang", "Pilih periode."],
     ["arm", "tengah", "Pilih lengan Kiri atau Kanan."],
-    ["medicationTaken", "ya", "Pilih Ya atau Tidak."],
+    ["medicationTiming", "lain", "Pilih sebelum atau sesudah minum obat."],
+    // "" is the form's state for a ticked "Saya minum obat tensi" with no choice yet.
+    ["medicationTiming", "", "Pilih sebelum atau sesudah minum obat."],
     ["cuffOk", "ok", "Isian manset tidak valid."],
     ["irregularHeartbeat", null, "Isian detak tidak teratur tidak valid."],
     ["profileId", "bukan-uuid", "Pilih profil."],

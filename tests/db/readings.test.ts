@@ -49,7 +49,7 @@ const input = (
   pulse: "64",
   period: "pagi",
   arm: null,
-  medicationTaken: null,
+  medicationTiming: null,
   cuffOk: null,
   note: "",
   ...overrides,
@@ -126,6 +126,31 @@ describe("createReading", () => {
       irregular_heartbeat: true,
       note: null,
     });
+  });
+
+  test.each(["sebelum", "sesudah"] as const)(
+    "saves medicationTiming %s",
+    async (medicationTiming) => {
+      const minute = medicationTiming === "sebelum" ? 400 : 410;
+      const reading = await created(
+        asA,
+        input(profileA, at(minute), { medicationTiming }),
+      );
+      expect(reading.medication_timing).toBe(medicationTiming);
+    },
+  );
+
+  test("the table check refuses another medication_timing", async () => {
+    const { error } = await asA.from("readings").insert({
+      profile_id: profileA,
+      measured_at: minuteIso(at(420)),
+      systolic: 120,
+      diastolic: 80,
+      pulse: 64,
+      period: "pagi",
+      medication_timing: "lain",
+    });
+    expect(error?.code).toBe("23514");
   });
 
   test.each([

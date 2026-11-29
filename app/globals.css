@@ -17,7 +17,7 @@
   --focus: #0b5d59;
   --error: #a52a1f;
   --cat-normal: #2d7a47;
-  --cat-normal-tinggi: #8a6400;
+  --cat-meningkat: #8a6400;
   --cat-derajat-1: #c2410c;
   --cat-derajat-2: #9f1239;
   --on-cat: #ffffff;
@@ -37,7 +37,7 @@
   --focus: #7fd3ca;
   --error: #ff8a80;
   --cat-normal: #5dbb7c;
-  --cat-normal-tinggi: #e0b53e;
+  --cat-meningkat: #e0b53e;
   --cat-derajat-1: #f08c52;
   --cat-derajat-2: #f27ca0;
   --on-cat: #161310;
@@ -58,7 +58,7 @@
   --color-focus: var(--focus);
   --color-error: var(--error);
   --color-cat-normal: var(--cat-normal);
-  --color-cat-normal-tinggi: var(--cat-normal-tinggi);
+  --color-cat-meningkat: var(--cat-meningkat);
   --color-cat-derajat-1: var(--cat-derajat-1);
   --color-cat-derajat-2: var(--cat-derajat-2);
   --color-on-cat: var(--on-cat);
