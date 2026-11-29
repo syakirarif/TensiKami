@@ -146,6 +146,7 @@ describe("homeBp (D9: first day dropped, pagi and malam only, 3 days)", () => {
     ).toEqual({
       enough: true,
       days: 3,
+      sessions: 6,
       morning: { systolic: 130, diastolic: 80 },
       evening: { systolic: 120, diastolic: 70 },
       combined: { systolic: 125, diastolic: 75 },

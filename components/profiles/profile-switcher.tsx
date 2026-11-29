@@ -34,7 +34,7 @@ export function ProfileSwitcher({
   if (!active) return null;
 
   // An edit page belongs to one reading of the old profile, so switching goes back to the list.
-  const base = pathname.startsWith("/riwayat/") ? "/riwayat" : pathname;
+  const base = pathname.endsWith("/edit") ? "/riwayat" : pathname;
 
   return (
     // Not modal: a modal menu sets aria-hidden on the page while its controls stay focusable (axe aria-hidden-focus).

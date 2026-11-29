@@ -13,6 +13,7 @@ const PAGES = [
   { path: "/akun", signedIn: true, title: "Akun · TensiKami" },
   { path: "/catat", signedIn: true, title: "Catat · TensiKami" },
   { path: "/riwayat", signedIn: true, title: "Riwayat · TensiKami" },
+  { path: "/riwayat/ekspor", signedIn: true, title: "Ekspor PDF · TensiKami" },
   { path: "/profil", signedIn: true, title: "Profil · TensiKami" },
 ];
 

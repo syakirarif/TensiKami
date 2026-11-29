@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { RANGE_DAYS } from "@/lib/range";
 
-const CHOICE =
+export const CHOICE =
   "inline-flex min-h-12 w-full items-center justify-center rounded-md border-[1.5px] border-border-strong px-2 hover:bg-bg";
 export const CHOSEN = "border-2 border-primary font-semibold text-primary";
 
@@ -11,7 +11,7 @@ export function RangeTabs({
   profileId,
   days,
 }: {
-  path: "/" | "/riwayat";
+  path: "/" | "/riwayat" | "/riwayat/ekspor";
   profileId: string;
   // null: no day range chosen (custom dates or "Lihat semua" in Riwayat).
   days: number | null;

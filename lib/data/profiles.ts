@@ -41,7 +41,9 @@ function toRow(values: ProfileValues) {
 export const listProfiles = cache(async function listProfiles(client: Client) {
   const { data } = await client
     .from("profiles")
-    .select("id, full_name, nickname, sex, birth_date, height_cm, weight_kg")
+    .select(
+      "id, full_name, nickname, sex, birth_date, height_cm, weight_kg, weight_updated_at",
+    )
     .order("created_at")
     .order("id")
     .throwOnError();

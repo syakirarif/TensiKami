@@ -10,13 +10,12 @@ import { RangeTabs } from "@/components/dashboard/range-tabs";
 import { StatsSummary } from "@/components/dashboard/stats-summary";
 import { LatestReadingCard } from "@/components/readings/latest-reading-card";
 import {
-  type BpReading,
   bpCategory,
   homeBp,
-  type Period,
   readingStats,
   roundedMean,
   systolicTrend,
+  toBpReading,
   toSessions,
 } from "@/lib/bp";
 import { getAccountTimezone } from "@/lib/data/account";
@@ -63,14 +62,7 @@ export default async function BerandaPage({ searchParams }: PageProps<"/">) {
       </>
     );
 
-  const readings: BpReading[] = rows.map((row) => ({
-    measuredAt: row.measured_at,
-    systolic: row.systolic,
-    diastolic: row.diastolic,
-    pulse: row.pulse,
-    // The table's CHECK constraint holds period to these values.
-    period: row.period as Period,
-  }));
+  const readings = rows.map(toBpReading);
   const sessions = toSessions(readings);
   const stats = readingStats(readings);
 

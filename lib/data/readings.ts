@@ -165,7 +165,7 @@ export async function listReadings(
   let query = client
     .from("readings")
     .select(
-      "id, measured_at, systolic, diastolic, pulse, period, irregular_heartbeat",
+      "id, measured_at, systolic, diastolic, pulse, period, irregular_heartbeat, arm, medication_timing, note",
     )
     .eq("profile_id", profileId);
   if (gte) query = query.gte("measured_at", gte);

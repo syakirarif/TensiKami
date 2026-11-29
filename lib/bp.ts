@@ -47,6 +47,21 @@ export type BpReading = {
   period: Period;
 };
 
+// The readings table's CHECK constraint holds period to the Period values.
+export const toBpReading = (row: {
+  measured_at: string;
+  systolic: number;
+  diastolic: number;
+  pulse: number;
+  period: string;
+}): BpReading => ({
+  measuredAt: row.measured_at,
+  systolic: row.systolic,
+  diastolic: row.diastolic,
+  pulse: row.pulse,
+  period: row.period as Period,
+});
+
 // Values are unrounded means: rounding happens once, where a number is shown.
 export type Session = BpReading & { count: number };
 
@@ -85,6 +100,17 @@ export function toSessions(readings: BpReading[]): Session[] {
 
 export type HomeBpStatus = "normal" | "meningkat" | "di-atas-batas";
 
+// PRD §6 Rerata tensi rumah, verbatim (D31). Shared by the Beranda card and the PDF.
+export const HOME_BP_STATUS_TEXT: Record<HomeBpStatus, string> = {
+  normal: "Di bawah batas tensi rumah (135/85). Dalam rentang normal.",
+  meningkat:
+    "Di bawah batas tensi rumah (135/85), tetapi di atas normal. Terus pantau.",
+  "di-atas-batas":
+    "Di atas batas tensi rumah (135/85). Bawa data ini ke dokter.",
+};
+export const HOME_BP_NOT_ENOUGH_TEXT =
+  "Butuh pengukuran minimal 3 hari (dianjurkan 7 hari) untuk rerata tensi rumah.";
+
 // D31: the home line is 135/85; below it, ESC 2024 (PNPK Tabel 2) splits normal at 120/70.
 export function homeBpStatus(
   systolic: number,
@@ -101,6 +127,7 @@ export type HomeBp =
   | {
       enough: true;
       days: number;
+      sessions: number;
       morning: Mean | null;
       evening: Mean | null;
       combined: Mean;
@@ -133,6 +160,7 @@ export function homeBp(sessions: Session[], timeZone: string): HomeBp {
   return {
     enough: true,
     days,
+    sessions: counted.length,
     morning: roundedMean(counted.filter((s) => s.period === "pagi")),
     evening: roundedMean(counted.filter((s) => s.period === "malam")),
     combined,

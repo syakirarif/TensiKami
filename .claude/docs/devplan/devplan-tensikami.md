@@ -112,7 +112,7 @@ Batas kepercayaan:
 | D14 | Info chip kategori memakai Popover (tap atau Enter), bukan Tooltip | Radix Tooltip tidak terbuka saat disentuh; pengguna utama di HP | §6, §7 BpCategoryChip | Tooltip hover |
 | D15 | Gemini lewat `ai.models.generateContent` dengan `config.responseMimeType: 'application/json'` dan `config.responseJsonSchema: z.toJSONSchema(AiInsightContentSchema)`. Output divalidasi zod sebelum disimpan. Model dari `GEMINI_MODEL` (ID stabil, bukan alias `-latest`) | Satu skema zod untuk prompt dan validasi; Gemini mengabaikan `minLength`/`maxLength` sehingga validasi wajib | §9 Gemini | `responseSchema` OpenAPI terpisah; Interactions API |
 | D16 | Free tier Gemini tetap dipakai. Owner menerima risiko syarat "Do not submit sensitive, confidential, or personal information to the Unpaid Services" (keputusan owner 2026-11-27). Mitigasi: data minimum, persetujuan sekali (`app_users.ai_consent_at`), fitur bisa dimatikan per akun | Keputusan owner; mitigasi dari PRD §14 | §14 Risk | Ringkasan berbasis aturan; tunda US6 |
-| D17 | PDF dibuat di browser dengan `@react-pdf/renderer`, di-import dinamis hanya di halaman Ekspor, dirender di Web Worker. Jika Worker gagal dibuat: render di main thread dengan indikator progres | AC US7 mengizinkan keduanya; library berat tidak masuk bundle halaman lain | §11, §13 US7 | Render di server Vercel |
+| D17 | PDF dibuat di browser dengan `@react-pdf/renderer`, hanya dimuat dari halaman Ekspor, dirender di Web Worker. Tanpa fallback main thread: yoga-layout memakai WebAssembly, dan render di halaman butuh `'wasm-unsafe-eval'` di CSP (deviasi 2026-11-29) | AC US7 mengizinkan keduanya; library berat tidak masuk bundle halaman lain | §11, §13 US7 | Render di server Vercel |
 | D18 | Grafik PDF dari `lib/chart-geometry.ts` (fungsi murni) karena recharts tidak bisa dirender oleh @react-pdf | Satu sumber skala dan titik untuk PDF | §7 ReportDocument | Screenshot grafik web |
 | D19 | Ikon Phosphor (`@phosphor-icons/react`), bobot `fill` untuk item nav aktif, `bold` untuk lainnya. Tanpa lucide-react | Pilihan owner; antislop R-04; keterbacaan lansia | §6 | Lucide, Tabler, Hugeicons |
 | D20 | Login dibatasi: 5 kegagalan per username dalam 15 menit ditolak 15 menit (tabel `login_attempts`, hanya diakses secret key) | ASVS 5.0 6.3.1; rate limit per-IP Supabase melihat IP Vercel; dipilih owner | §13 US1 | Hanya rate limit Supabase |
@@ -862,32 +862,32 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 **Covers:** US7; D17, D18.
 **Entry:** Exit gate fase 4 lolos.
 
-- [ ] **T5.1** Font PDF · Size S
+- [x] **T5.1** Font PDF · Size S
   - Files: `public/fonts/PlusJakartaSans-Regular.ttf`, `public/fonts/PlusJakartaSans-SemiBold.ttf`, `public/fonts/PlusJakartaSans-Bold.ttf`, `public/fonts/OFL.txt`
   - Refs: PRD §6 Tipografi, §7 ReportDocument
   - Skills: `ponytail:ponytail`
   - Verify: file diambil dari repo resmi Tokotype (URL dan commit dicatat di log); `OFL.txt` ada; `Font.register` di T5.4 memuatnya tanpa error.
-- [ ] **T5.2** `lib/chart-geometry.ts` · Size S
+- [x] **T5.2** `lib/chart-geometry.ts` · Size S
   - Files: `lib/chart-geometry.ts`, `lib/chart-geometry.test.ts`
   - Refs: PRD §7 ReportDocument "grafik SVG"; rencana D18
   - Skills: `superpowers:test-driven-development`, `dataviz`
   - Verify: `npm test -- lib/chart-geometry.test.ts` lolos: skala y mencakup 135 dan 85, titik di batas area, data kosong dan 1 titik.
-- [ ] **T5.3** `lib/report.ts`: data laporan · Size M
+- [x] **T5.3** `lib/report.ts`: data laporan · Size M
   - Files: `lib/report.ts`, `lib/report.test.ts`
   - Refs: PRD §13 US7 blok Data Pasien, "Tidak diisi", blok HBPM + catatan metode, isi tabel, nama file
   - Skills: `superpowers:test-driven-development`
   - Verify: `npm test -- lib/report.test.ts` lolos: field kosong menjadi "Tidak diisi"; tanggal lahir + umur; berat + tanggal `weight_updated_at`; IMT; HBPM dengan jumlah hari dan sesi; catatan metode persis PRD; nama file `tensi-<nama-lengkap-slug>-<YYYYMMDD>-<YYYYMMDD>.pdf`; data AI tidak ada di struktur.
-- [ ] **T5.4** ReportDocument · Size M
+- [x] **T5.4** ReportDocument · Size M
   - Files: `components/export/report-document.tsx`
   - Refs: PRD §13 US7 isi PDF, keterangan kategori, footer, hitam-putih
   - Skills: `dataviz`, `antislop-copywriting`
-  - Verify: halaman 1 berisi Data Pasien, Rerata Tensi Rumah (HBPM), rentang tanggal, tanggal cetak, ringkasan, grafik SYS/DIA (`Svg` dari T5.2); tabel (tanggal, jam, periode, lengan, SYS, DIA, PULSE, kategori, waktu ukur terhadap obat ("Sebelum obat", "Sesudah obat", "-"), catatan) dengan header berulang; teks "Kategori: klasifikasi TD klinik, Tabel 1 Konsensus PERHI 2021." di bawah tabel; footer setiap halaman berisi nomor halaman dan "Dicatat mandiri oleh pasien menggunakan TensiKami. Bukan hasil pemeriksaan klinik."; kategori berupa teks; angka kolom rata kanan (react-pdf tidak mendukung `tnum`, lihat R17); PDF contoh dari data seed dibuka tanpa error.
-- [ ] **T5.5** Render di Web Worker, unduh, dan share · Size M
+  - Verify: halaman 1 berisi Data Pasien, Rerata Tensi Rumah (HBPM), rentang tanggal, tanggal cetak, ringkasan, grafik SYS/DIA (`Svg` dari T5.2); tabel (tanggal, jam, periode, lengan, SYS, DIA, PULSE, kategori, waktu ukur terhadap obat ("Sebelum obat", "Sesudah obat", "-"), catatan) dengan header berulang; teks "Kategori: klasifikasi TD klinik, PNPK Hipertensi Dewasa 2026 (Tabel 2, ESC 2024)." di bawah tabel (PRD v1.3); footer setiap halaman berisi nomor halaman dan "Dicatat mandiri oleh pasien menggunakan TensiKami. Bukan hasil pemeriksaan klinik."; kategori berupa teks; angka kolom rata kanan (react-pdf tidak mendukung `tnum`, lihat R17); PDF contoh dari data seed dibuka tanpa error.
+- [x] **T5.5** Render di Web Worker, unduh, dan share · Size M
   - Files: `components/export/pdf.worker.ts`, `components/export/export-form.tsx`
   - Refs: PRD §6 Flow ekspor "diunduh atau dibuka lewat share sheet", §13 US7 "tanpa freeze UI lebih dari 1 detik"; rencana D17
   - Skills: `modern-web-guidance:modern-web-guidance` (`performance`), `react-expert`
-  - Verify: `new Worker(new URL('./pdf.worker.ts', import.meta.url), { type: 'module' })` menghasilkan Blob; jika pembuatan Worker gagal, fallback main thread dengan teks progres; tombol "Menyiapkan PDF…" nonaktif selama proses; `navigator.canShare({ files })` true membuka share sheet, selain itu unduh lewat `<a download>`; `e2e/ekspor.spec.ts` menerima event download dengan nama file sesuai T5.3.
-- [ ] **T5.6** Halaman Ekspor dan tombol di Riwayat · Size M
+  - Verify: `new Worker(new URL('./pdf.worker.ts', import.meta.url), { type: 'module' })` menghasilkan Blob; jika Worker gagal, pesan "PDF gagal dibuat. Coba lagi." (fallback main thread dihapus, lihat log 2026-11-29 17:45); tombol "Menyiapkan PDF…" nonaktif selama proses; `navigator.canShare({ files })` true membuka share sheet, selain itu unduh lewat `<a download>`; `e2e/ekspor.spec.ts` menerima event download dengan nama file sesuai T5.3.
+- [x] **T5.6** Halaman Ekspor dan tombol di Riwayat · Size M
   - Files: `app/(app)/riwayat/ekspor/page.tsx`, `components/export/export-form.tsx`, `app/(app)/riwayat/page.tsx`, `e2e/ekspor.spec.ts`
   - Refs: PRD §6 Ekspor PDF, §13 US7 pilih profil dan rentang, jumlah, 0 data
   - Skills: `modern-web-guidance:modern-web-guidance` (`forms`), `antislop`, `antislop-ui`, `antislop-human`, `antislop-copywriting`, `react-expert`
@@ -1313,7 +1313,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 | R13 | Risk | Kuota Gemini free tier bisa berubah tanpa pemberitahuan; RPD reset tengah malam Pasifik (PRD §14) | Fase 7 | Model dari env, cache, 5/hari/profil, error state | Cek AI Studio saat T7.7 dan setiap ganti model |
 | R14 | Risk | `next-themes` 0.4.6 terakhir rilis 2025-03-11 | semua fase UI | Kecil dan stabil; dipakai shadcn | Jika muncul error React terkait skrip, ganti dengan skrip inline kecil ber-nonce (catat deviasi) |
 | R15 | Risk | `web-push` 4.0.0 baru (2026-11-10), ESM-only, tanpa tipe bawaan | Fase 6 | Impor named; `@types/web-push` 3.6.4 | Jika ada bug di 4.0.0, pin 3.6.7 (CJS, stabil) dan catat |
-| R16 | Risk | `@react-pdf/renderer` di Web Worker bisa gagal dibundel Turbopack | Fase 5 | Fallback main thread + indikator progres (AC mengizinkan) | Coba Worker dulu di T5.5; jika gagal dalam 1 jam kerja, pakai fallback dan ukur freeze |
+| R16 | Resolved | `@react-pdf/renderer` di Web Worker bisa gagal dibundel Turbopack | Fase 5 | Worker terbukti jalan di build Turbopack (Chromium dan WebKit, `e2e/ekspor.spec.ts`) | Ditutup 2026-11-29 |
 | R17 | Risk | react-pdf tidak mendukung `font-feature-settings`, jadi angka PDF tidak tabular | Fase 5 | Kolom angka rata kanan | Terima; identitas motif tetap di web |
 | R18 | Risk | Rate limit Auth Supabase per IP melihat IP fungsi Vercel, bisa memblokir login semua user saat banyak percobaan | Fase 1 | D20 throttle per username sebelum memanggil Supabase | Pantau `login_throttled`; tidak perlu tindakan untuk skala keluarga |
 | R19 | Risk | ESLint 9 sudah lewat jendela maintenance utamanya (v10.0.0 rilis 2026-02-06); dipakai karena peer eslint-config-next | semua | Tool dev saja, tidak masuk runtime | Naik ke ESLint 10 saat plugin di eslint-config-next mendeklarasikan peer ESLint 10 (cek di T0.1 dan T9.1) |
@@ -1898,3 +1898,34 @@ Entry template:
 - **Evidence:** `ponytail:ponytail-review` 6 temuan, semua ditangani kecuali temuan 3 (lihat bawah). Delivery Gate antislop dan checklist companion: PASS setelah temuan 1 dan 2. `modern-web-guidance` (`performance`, `accessibility`, `switch`): PASS. `dataviz`: validator menolak palet kategorikal (sudah dicatat sebagai deviasi T4.3); kunci warna kategori kini ada. `npm run build`, `npm run verify` exit 0; `npx playwright test e2e/catat.spec.ts e2e/beranda.spec.ts` 66 dari 66, `e2e/riwayat.spec.ts` lolos.
 - **Decisions / deviations:** (1) Migrasi 0004 (hapus `medication_taken`) sudah di-push ke remote bersama 0003, sebelum kode baru live. Kode produksi lama gagal menyimpan dan mengubah pengukuran sampai kode ini di-deploy. Migrasi tidak diubah. Pelajaran: pisahkan `db push` 0003 dan 0004 dengan deploy di antaranya. (2) Label SYS dan DIA di titik terakhir belum dicek mata di 360px. (3) Tema gelap belum dirender dan dilihat.
 - **Next:** deploy kode ke Vercel segera; lalu uji preview exit gate (profil 7 hari menampilkan rerata, 2 hari menampilkan pesan, grafik terbaca di HP 360px).
+
+### 2026-11-29 17:45 · T5.1 sampai T5.6 · done
+- **Changed:** T5.1: `public/fonts/PlusJakartaSans-{Regular,SemiBold,Bold}.ttf`, `public/fonts/OFL.txt`. T5.2: `lib/chart-geometry.ts` + test. T5.3: `lib/report.ts` + test; `lib/bp.ts` (`HomeBp.sessions`, `HOME_BP_STATUS_TEXT`, `HOME_BP_NOT_ENOUGH_TEXT`, dipakai bersama `components/dashboard/home-bp-card.tsx`), `lib/range.ts` (`rangeDates`). T5.4: `components/export/report-document.tsx`, `lib/report-pdf.test.ts`. T5.5: `components/export/pdf.worker.ts`, `components/export/export-form.tsx`. T5.6: `app/(app)/riwayat/ekspor/page.tsx` dan `loading.tsx`, tombol "Ekspor PDF" di `app/(app)/riwayat/(list)/page.tsx`, `components/dashboard/range-tabs.tsx` (path ekspor, `CHOICE` diekspor), `lib/data/readings.ts` (`listReadings` ikut memilih `arm`, `medication_timing`, `note`), `lib/data/profiles.ts` (`weight_updated_at`), `components/profiles/profile-switcher.tsx` (hanya halaman `/edit` yang kembali ke `/riwayat`; sebelumnya `/riwayat/ekspor` juga terlempar), `e2e/ekspor.spec.ts`, `e2e/a11y.spec.ts` (`/riwayat/ekspor`), `package.json` (`@react-pdf/renderer` 4.9.2, sesuai bagian 3).
+- **Evidence:** font dari `github.com/tokotype/PlusJakartaSans` commit `18d1cd2f7ea10481919d2f05c1f7064b7307fc26` (`fonts/ttf/` dan `OFL.txt`), sha256 Regular `bd6276d4…78d2`, SemiBold `65dbcedb…cb57d`, Bold `5f5342ef…870f`, OFL `995c7199…8a99`; glyph `≥ − – … · ²` ada (fontkit). Test-first: `lib/chart-geometry.test.ts` dan `lib/report.test.ts` gagal (modul belum ada) lalu lolos. `lib/report-pdf.test.ts` merender PDF 180 pengukuran dengan font asli (7 halaman, judul dan header tabel serta footer berulang, dicek mata dari salinan PDF). `npm run verify` exit 0 (174 unit, `check-bundle: OK`); `npm run test:db` 134 dari 134; `npm run test:e2e` 184 dari 184 (Chromium 360 dan WebKit). Chunk `@react-pdf` hanya dirujuk bootstrap Worker milik `/riwayat/ekspor` (`page_client-reference-manifest`), tidak oleh `/` atau `/catat` (grep `.next`).
+- **AC US7 (nama test persis):**
+  - Pilih profil dan rentang 7/30/90/dari-sampai; jumlah tampil sebelum unduh: `e2e/ekspor.spec.ts` "the count follows the chosen profile and range before any download".
+  - 0 data menonaktifkan tombol + "Tidak ada data di rentang ini.": "0 readings disable the button and say so".
+  - Data Pasien, "Tidak diisi", tanggal lahir + umur, berat + tanggal, IMT: `lib/report.test.ts` blok "buildReport: Data Pasien".
+  - HBPM pagi/malam/gabungan, jumlah hari dan sesi, status, catatan metode persis: blok "buildReport: Rerata Tensi Rumah (HBPM)".
+  - Rentang, tanggal cetak, ringkasan, grafik, tabel dengan kolom obat: blok "buildReport: header, summary, chart and table"; render `lib/report-pdf.test.ts`.
+  - Keterangan kategori dan footer tiap halaman: `components/export/report-document.tsx`, dicek mata di PDF contoh.
+  - AI tidak masuk PDF: "the report carries no AI analysis".
+  - Nama file: `reportFileName` test + e2e "Unduh PDF builds the file in a Worker and downloads it by its PRD name" (Chromium dan WebKit, tanpa pelanggaran CSP).
+  - Share sheet: "a phone that can share files gets the share sheet". Error: "a PDF that cannot be built says so and the button works again".
+  - 180 pengukuran ≤ 5 s di Android dan cetak hitam-putih: **belum**, T5.7.
+- **Decisions / deviations:**
+  - PRD v1.3 menang atas teks lama T5.4: keterangan kategori "Kategori: klasifikasi TD klinik, PNPK Hipertensi Dewasa 2026 (Tabel 2, ESC 2024)." (sync rencana versi 4 melewatkan baris ini; T5.4 sudah diperbarui).
+  - D17: fallback main thread dibuat lalu dihapus. Bukti: dengan `Worker` dimatikan, Chromium menolak `WebAssembly.instantiate()` (yoga-layout) karena CSP tanpa `'wasm-unsafe-eval'`. Menambah sumber itu melemahkan CSP (aturan 9), sedangkan module Worker jalan di semua browser target. Worker gagal kini menampilkan "PDF gagal dibuat. Coba lagi.". R16 resolved. CSP tidak diubah; `worker-src` tidak perlu (tanpa pelanggaran di kedua browser).
+  - PDF hitam-putih: SYS garis penuh titik penuh, DIA putus-putus titik kosong, batas 135/85 titik-titik; legenda berisi kata. Tabel pengukuran mulai di halaman 2, urut terlama dulu (dokter membacanya sebagai log). Tanggal tabel `dd/MM/yyyy` supaya satu baris. Detak tidak teratur tidak ada di daftar kolom PRD, jadi tidak dicetak. Murah diubah; ikut dicek dokter.
+  - Rentang dengan 1000 pengukuran atau lebih menonaktifkan unduh, karena query memotong baris diam-diam dan PDF yang kurang data menyesatkan dokter. `range=all` di Ekspor jatuh ke 30 hari (nama file butuh tanggal).
+  - Pilih profil di halaman memakai tautan seperti RangeTabs (tanpa JS, tanpa auto-submit); ProfileSwitcher header tetap jalan.
+  - Teks baru di luar PRD, untuk ditinjau owner: "Pilih profil dan rentang, lalu unduh PDF untuk dibawa ke dokter.", "Isi PDF", "Atas nama", "PDF dibuat: <nama file>", "PDF gagal dibuat. Coba lagi.", "Rentang ini berisi 1000 pengukuran atau lebih. Persempit rentang untuk membuat PDF."; di PDF: "Riwayat Tensi", "Rentang:", "Dicetak:", "Dihitung dari <n> hari, <n> sesi.", "Grafik SYS dan DIA", "Tiap titik adalah satu sesi (pengukuran berjarak paling lama 10 menit).", "Daftar pengukuran", "Halaman <n> dari <n>", "SYS terendah / tertinggi", "DIA terendah / tertinggi".
+- **Delivery Gate antislop (T5.6):** Block 1 PASS: tanpa em dash (grep file baru); 360px dan 320px tanpa overflow, tap target ≥ 48px, cursor, zoom (`e2e/a11y.spec.ts` `/riwayat/ekspor`); axe terang dan gelap tanpa serious/critical; empty (0 data), loading (`loading.tsx`), error (`role="alert"`) ada; click-through lewat e2e: tautan profil -> `?p=` dengan `aria-current`, 7/30/90 -> `?range=`, form tanggal -> `?from=&to=`, "Unduh PDF" -> event download, "Ekspor PDF" di Riwayat -> `/riwayat/ekspor` dengan profil dan rentang; tanpa angka atau klaim karangan. Block 2 PASS: tanpa gradient, glow, badge, ikon baru. Block 3 PASS: dial ENERGY 1 / RHYTHM 1 / MOTION 1 dari DESIGN.md; fokus tombol "Unduh PDF" (satu-satunya tombol primer); motif angka tabular di jumlah pengukuran. Block 4 PASS: komponen dan token yang sudah ada; screenshot 360px terang dan gelap dicek mata.
+- **Review:** `ponytail:ponytail-review` 2 temuan, keduanya diperbaiki: tick tanggal grafik PDF berulang untuk rentang di bawah 4 hari (dibuang lewat `Set`, test baru di `lib/chart-geometry.test.ts`); fix ProfileSwitcher diberi e2e "switching profile in the header stays on Ekspor". Setelahnya: lint, typecheck, build exit 0; `e2e/ekspor.spec.ts` 14 dari 14. Exit gate tersisa: T5.7, checklist companion antislop, uji preview deploy. Exit gate fase 4 (uji preview deploy) juga masih terbuka.
+- **Next:** owner commit; T5.7 butuh akun uji staging dengan 180 pengukuran dan HP Android kelas menengah.
+
+### 2026-11-29 18:10 · Phase 5 · audit fixes
+- **Changed:** `components/dashboard/custom-range-form.tsx` (baru, form tanggal kustom bersama), `app/(app)/riwayat/(list)/page.tsx` dan `app/(app)/riwayat/ekspor/page.tsx` (memakai komponen itu), `lib/bp.ts` (`toBpReading`), `app/(app)/(beranda)/page.tsx` dan `lib/report.ts` (memakai `toBpReading`).
+- **Evidence:** `ponytail:ponytail-audit` 2 temuan, keduanya ditangani: (1) form "Dari tanggal / Sampai tanggal" ada dua salinan di Riwayat dan Ekspor; (2) pemetaan baris `readings` ke `BpReading` ada dua salinan di Beranda dan `lib/report.ts`. `npm run verify` exit 0 (175 unit, `check-bundle: OK`); `npx playwright test e2e/ekspor.spec.ts e2e/riwayat.spec.ts e2e/beranda.spec.ts e2e/a11y.spec.ts` 92 dari 92. `test:db` tidak dijalankan ulang (tanpa perubahan database).
+- **Decisions / deviations:** refactor murni, tanpa perubahan perilaku atau teks. Tanpa test baru: e2e yang ada (form tanggal kustom di Riwayat dan Ekspor, Beranda, `lib/report.test.ts`) mengujinya dan lolos.
+- **Next:** owner commit; T5.7, checklist companion antislop, dan uji preview deploy masih terbuka.

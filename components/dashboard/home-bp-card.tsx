@@ -1,13 +1,8 @@
-import type { HomeBp, HomeBpStatus } from "@/lib/bp";
-
-// PRD §6 Rerata tensi rumah, verbatim (D31).
-const STATUS: Record<HomeBpStatus, string> = {
-  normal: "Di bawah batas tensi rumah (135/85). Dalam rentang normal.",
-  meningkat:
-    "Di bawah batas tensi rumah (135/85), tetapi di atas normal. Terus pantau.",
-  "di-atas-batas":
-    "Di atas batas tensi rumah (135/85). Bawa data ini ke dokter.",
-};
+import {
+  HOME_BP_NOT_ENOUGH_TEXT,
+  HOME_BP_STATUS_TEXT,
+  type HomeBp,
+} from "@/lib/bp";
 
 function Value({
   mean,
@@ -44,7 +39,7 @@ export function HomeBpCard({ homeBp }: { homeBp: HomeBp }) {
               {homeBp.combined.diastolic}
             </span>
           </p>
-          <p className="font-semibold">{STATUS[homeBp.status]}</p>
+          <p className="font-semibold">{HOME_BP_STATUS_TEXT[homeBp.status]}</p>
           <dl className="grid grid-cols-2 gap-3">
             <div>
               <dt className="text-text-muted">Pagi</dt>
@@ -64,10 +59,7 @@ export function HomeBpCard({ homeBp }: { homeBp: HomeBp }) {
           </p>
         </>
       ) : (
-        <p>
-          Butuh pengukuran minimal 3 hari (dianjurkan 7 hari) untuk rerata tensi
-          rumah.
-        </p>
+        <p>{HOME_BP_NOT_ENOUGH_TEXT}</p>
       )}
     </section>
   );

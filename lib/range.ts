@@ -45,13 +45,21 @@ const dayStart = (date: string, timeZone: string) => {
   return new Date(new TZDate(y, m - 1, d, timeZone).getTime());
 };
 
-// Inclusive local dates become a UTC [gte, lt) window; "days" ends today in the account zone.
+// Inclusive local dates; "days" ends today in the account zone.
+export function rangeDates(
+  range: Exclude<Range, { kind: "all" }>,
+  timeZone: string,
+  now = new Date(),
+) {
+  if (range.kind === "custom") return { from: range.from, to: range.to };
+  const today = format(now, "yyyy-MM-dd", { in: tz(timeZone) });
+  return { from: shiftDay(today, 1 - range.days), to: today };
+}
+
+// Inclusive local dates become a UTC [gte, lt) window.
 export function rangeBounds(range: Range, timeZone: string, now = new Date()) {
   if (range.kind === "all") return {};
-  const today = format(now, "yyyy-MM-dd", { in: tz(timeZone) });
-  const from =
-    range.kind === "custom" ? range.from : shiftDay(today, 1 - range.days);
-  const to = range.kind === "custom" ? range.to : today;
+  const { from, to } = rangeDates(range, timeZone, now);
   const end = shiftDay(to, 1);
   return {
     gte: dayStart(from, timeZone).toISOString(),
