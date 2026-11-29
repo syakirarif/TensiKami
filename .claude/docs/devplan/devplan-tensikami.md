@@ -910,57 +910,57 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 **Covers:** US8, US9; D10, D11, D12, D22 (push), D23.
 **Entry:** Exit gate fase 5 lolos. PRD AC US9 sudah disesuaikan owner (R4) atau keputusan D23 dicatat sebagai deviasi.
 
-- [ ] **T6.1** `lib/reminders.ts`: logika jatuh tempo · Size S
+- [x] **T6.1** `lib/reminders.ts`: logika jatuh tempo · Size S
   - Files: `lib/reminders.ts`, `lib/reminders.test.ts`
   - Refs: PRD §9 Logika `/api/cron/reminders` langkah 2, §13 US8 "unit test untuk jendela 10 menit, pergantian hari, dan filter hari"
   - Skills: `superpowers:test-driven-development`
   - Verify: `npm test -- lib/reminders.test.ts` lolos; jadwal dihitung untuk hari ini dan kemarin di zona akun, jatuh tempo jika jadwal di `(now - 10 menit, now]`, hari jadwal ada di `days_of_week`, dan tanggal lokal jadwal ≠ `last_sent_date`.
-- [ ] **T6.2** Skema dan aksi pengingat · Size S
+- [x] **T6.2** Skema dan aksi pengingat · Size S
   - Files: `lib/schemas.ts`, `lib/actions/reminders.ts`, `lib/data/reminders.ts`, `tests/db/reminders.test.ts`
   - Refs: PRD §8 Reminder, §9 reminders, §13 US8
   - Skills: `owasp-security`, `react-expert`
   - Verify: `npm run test:db -- tests/db/reminders.test.ts` lolos: label ≤ 40, `HH:mm`, hari tidak kosong, `profile_id` milik user; user B tidak bisa membaca pengingat user A.
-- [ ] **T6.3** Halaman Pengingat · Size M
+- [x] **T6.3** Halaman Pengingat · Size M
   - Files: `app/(app)/pengingat/page.tsx`, `components/reminders/reminder-list.tsx`, `components/reminders/reminder-form.tsx`, `components/shell/bottom-nav.tsx`, `e2e/pengingat.spec.ts`
   - Refs: PRD §6 Pengingat, Empty state pengingat; §7 ReminderList, ReminderForm; §13 US8
   - Skills: `modern-web-guidance:modern-web-guidance` (`dialog`, `forms`), `antislop`, `antislop-ui`, `antislop-human`, `antislop-copywriting`, `react-expert`
   - Verify: daftar (label, jam, hari, Switch aktif tersimpan langsung, rollback + pesan saat gagal); "Tambah pengingat" membuka `<dialog>` (label, `type="time"`, checkbox hari dalam `fieldset`, profil opsional); empty state teks PRD + "Tambah pengingat pagi dan malam" membuat 06.00 "Pagi 1 jam setelah bangun" dan 21.00 "Malam sebelum tidur" yang bisa diubah; item Pengingat muncul di BottomNav; `e2e/pengingat.spec.ts` lolos; Delivery Gate PASS.
-- [ ] **T6.4** Manifest, ikon placeholder, halaman offline · Size S
+- [x] **T6.4** Manifest, ikon placeholder, halaman offline · Size S
   - Files: `app/manifest.ts`, `public/icons/icon-192.png`, `public/icons/icon-512.png`, `public/icons/icon-maskable-512.png`, `public/icons/README.md`, `app/offline/page.tsx`
   - Refs: PRD §13 US9 manifest; §6 Logo; antislop R-23
   - Skills: `modern-web-guidance:modern-web-guidance`, `antislop-ui`
   - Verify: manifest berisi `name`, `short_name`, `description`, `start_url: "/"`, `display: "standalone"`, `lang: "id"`, `theme_color`/`background_color` dari DESIGN.md, ikon 192, 512, dan 512 `purpose: "maskable"`; `public/icons/README.md` menyatakan ikon adalah placeholder sampai logo disetujui; `/offline` statis tanpa data user.
-- [ ] **T6.5** Service worker manual dan registrasi · Size M
+- [x] **T6.5** Service worker manual dan registrasi · Size M
   - Files: `public/sw.js`, `components/shell/sw-register.tsx`, `app/(app)/layout.tsx`, `e2e/pwa.spec.ts`
   - Refs: PRD §9 Service worker, §13 US9 offline, US8 tap notifikasi; rencana D12
   - Skills: `modern-web-guidance:modern-web-guidance` (`performance` service workers), `owasp-security`
   - Verify: `install` precache `/offline` dan ikon; `activate` menghapus cache versi lama; navigasi network-first dengan fallback `/offline`; GET `/_next/static/*` cache-first; permintaan lain tidak di-cache; `push` menampilkan notifikasi dari payload; `notificationclick` memfokuskan tab app yang ada atau membuka `url` (hanya same-origin); registrasi `register('/sw.js', { scope: '/', updateViaCache: 'none' })`; `e2e/pwa.spec.ts` dengan `context.setOffline(true)` membuka halaman `/offline`; Cache Storage tidak berisi respons halaman ber-sesi.
-- [ ] **T6.6** Subscribe push: route dan PushPermissionBanner · Size M
+- [x] **T6.6** Subscribe push: route dan PushPermissionBanner · Size M
   - Files: `app/api/push/subscribe/route.ts`, `lib/data/push-subscriptions.ts`, `components/reminders/push-permission-banner.tsx`, `tests/db/push.test.ts`, `e2e/pengingat.spec.ts`
   - Refs: PRD §9 `/api/push/subscribe`, §13 US8 "meminta izin hanya setelah user menekan tombol", "Izin ditolak: tampilkan panduan"
   - Skills: `owasp-security`, `modern-web-guidance:modern-web-guidance`, `antislop`, `antislop-human`, `antislop-copywriting`, `react-expert`
   - Verify: POST tanpa sesi 401; body divalidasi zod; upsert by `endpoint` dengan `owner_id` dari sesi; endpoint milik akun lain di device yang sama dipindahkan ke user sekarang (hapus baris lama dengan admin client, hanya untuk endpoint itu); DELETE menghapus milik sendiri; banner menampilkan status (belum diatur, aktif, ditolak, tidak didukung); `Notification.requestPermission()` hanya dipanggil dari klik "Aktifkan notifikasi" (`e2e/pengingat.spec.ts` memastikan tidak ada prompt saat halaman dibuka); status ditolak menampilkan panduan Android Chrome dan iOS; `npm run test:db -- tests/db/push.test.ts` lolos.
-- [ ] **T6.7** InstallGuide · Size S
+- [x] **T6.7** InstallGuide · Size S
   - Files: `components/reminders/install-guide.tsx`
   - Refs: PRD §7 InstallGuide, §13 US9 "iOS Safari non-standalone menampilkan InstallGuide di halaman Pengingat"
   - Skills: `modern-web-guidance:modern-web-guidance` (`install-web-app`), `antislop`, `antislop-ui`, `antislop-copywriting`
   - Verify: tampil di iOS Safari saat bukan `display-mode: standalone` (deteksi `navigator.standalone` dan media query), berisi langkah Bagikan lalu "Tambahkan ke Layar Utama"; panduan Android berisi menu "Instal aplikasi"; tersembunyi saat standalone (`e2e/pwa.spec.ts` WebKit).
-- [ ] **T6.8** `lib/push.ts`: payload dan pengirim · Size S
+- [x] **T6.8** `lib/push.ts`: payload dan pengirim · Size S
   - Files: `lib/push.ts`, `lib/push.test.ts`
   - Refs: PRD §9 langkah 3 payload, langkah 5 404/410
   - Skills: `superpowers:test-driven-development`, `owasp-security`
   - Verify: `import 'server-only'`; payload `{ title: "Waktunya cek tensi", body: "<label> · <nama panggilan>", url: "/catat?p=<profileId>" }`, tanpa profil `body: "<label>"`, `url: "/catat"`; `sendNotification` dengan `vapidDetails` per panggilan, `TTL: 600`, `urgency: 'high'`; `WebPushError` 404/410 dikembalikan sebagai `'gone'`; `npm test -- lib/push.test.ts` lolos.
-- [ ] **T6.9** Route cron dengan klaim · Size M
+- [x] **T6.9** Route cron dengan klaim · Size M
   - Files: `app/api/cron/reminders/route.ts`, `lib/data/reminder-cron.ts`, `tests/db/cron.test.ts`
   - Refs: PRD §9 `/api/cron/reminders`, §13 US8 "tidak terkirim lebih dari sekali", "401", "404/410 dihapus"; rencana D10
   - Skills: `owasp-security`, `postgres-pro`
   - Verify: `npm run test:db -- tests/db/cron.test.ts` lolos dengan pengirim palsu: tanpa atau salah Bearer 401 (dibandingkan `timingSafeEqual`, env kosong juga 401); pengingat jatuh tempo dikirim ke semua subscription owner; 2 panggilan paralel hanya mengirim 1 kali; subscription `'gone'` terhapus; respons `{ sent, removed }`; route `export const maxDuration = 10`.
-- [ ] **T6.10** Migrasi `0002_cron.sql` dan Vault · Size M
-  - Files: `supabase/migrations/<timestamp>_0002_cron.sql`, `supabase/seed.sql`, `README.md`
+- [~] **T6.10** Migrasi `0002_cron.sql` dan Vault · Size M
+  - Files: `supabase/migrations/20261129144408_0005_cron.sql` (nama 0002 sudah dipakai, lihat log 2026-11-29 21:50), `supabase/seed.sql`, `README.md`
   - Refs: PRD §9 pg_cron + pg_net, §12 `0002_cron.sql`; rencana D11
   - Skills: `postgres-pro`, `owasp-security`
   - Verify: migrasi `create extension if not exists pg_cron`, `create extension if not exists pg_net with schema extensions`, `cron.schedule('tensikami-reminders', '* * * * *', ...)` dengan URL dan Bearer dari `vault.decrypted_secrets` (`reminders_url`, `cron_secret`) dan `timeout_milliseconds := 10000`; seed lokal membuat secret dev; README menulis langkah membuat secret Vault per environment; lokal: `select status_code from net._http_response order by created desc limit 5` menampilkan 200 saat `npm run dev` jalan; produksi: owner membuat secret, hasil 200 dicatat.
-- [ ] **T6.11** Keluar menghapus push subscription device · Size S
+- [x] **T6.11** Keluar menghapus push subscription device · Size S
   - Files: `components/shell/sign-out-button.tsx`, `app/(app)/akun/page.tsx`
   - Refs: rencana D22
   - Skills: `owasp-security`, `react-expert`
@@ -1929,3 +1929,41 @@ Entry template:
 - **Evidence:** `ponytail:ponytail-audit` 2 temuan, keduanya ditangani: (1) form "Dari tanggal / Sampai tanggal" ada dua salinan di Riwayat dan Ekspor; (2) pemetaan baris `readings` ke `BpReading` ada dua salinan di Beranda dan `lib/report.ts`. `npm run verify` exit 0 (175 unit, `check-bundle: OK`); `npx playwright test e2e/ekspor.spec.ts e2e/riwayat.spec.ts e2e/beranda.spec.ts e2e/a11y.spec.ts` 92 dari 92. `test:db` tidak dijalankan ulang (tanpa perubahan database).
 - **Decisions / deviations:** refactor murni, tanpa perubahan perilaku atau teks. Tanpa test baru: e2e yang ada (form tanggal kustom di Riwayat dan Ekspor, Beranda, `lib/report.test.ts`) mengujinya dan lolos.
 - **Next:** owner commit; T5.7, checklist companion antislop, dan uji preview deploy masih terbuka.
+
+### 2026-11-29 21:50 · T6.1 sampai T6.11 · done (T6.10 lokal; produksi menunggu owner)
+- **Changed:** T6.1: `lib/reminders.ts` (`dueDate`) + test. T6.2: `lib/schemas.ts` (`reminderSchema`), `lib/data/reminders.ts`, `lib/actions/reminders.ts`, `tests/db/reminders.test.ts`. T6.3: `app/(app)/pengingat/page.tsx` dan `loading.tsx`, `components/reminders/reminder-list.tsx`, `components/reminders/reminder-form.tsx`, `components/shell/bottom-nav.tsx` (item Pengingat, ikon `Bell`), `e2e/pengingat.spec.ts`, `e2e/a11y.spec.ts` dan `e2e/riwayat.spec.ts` (nav 5 item, `/pengingat`). T6.4: `app/manifest.ts`, `public/icons/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `public/icons/README.md`, `app/offline/page.tsx`, `app/layout.tsx` (`appleWebApp`, ikon apple). T6.5: `public/sw.js`, `components/shell/sw-register.tsx`, `app/(app)/layout.tsx`, `e2e/pwa.spec.ts`. T6.6: `app/api/push/subscribe/route.ts`, `lib/data/push-subscriptions.ts`, `lib/schemas.ts` (`pushSubscriptionSchema`, `pushUnsubscribeSchema`), `components/reminders/push-permission-banner.tsx`, `tests/db/push.test.ts`. T6.7: `components/reminders/install-guide.tsx`. T6.8: `lib/push.ts` + test, `package.json` (`web-push` 4.0.0, `@types/web-push` 3.6.4, sesuai bagian 3). T6.9: `app/api/cron/reminders/route.ts`, `lib/data/reminder-cron.ts`, `tests/db/cron.test.ts`, `proxy.ts` (path `/api/*` tidak diarahkan ke login; route menjawab 401 sendiri). T6.10: `supabase/migrations/20261129144408_0005_cron.sql`, `supabase/seed.sql` (secret Vault lokal), `README.md` (bagian "Pengingat: push, pg_cron, dan Vault"). T6.11: `components/shell/sign-out-button.tsx`, `app/(app)/akun/page.tsx`, `e2e/akun.spec.ts`. Lain: `vitest.config.ts` (alias `server-only` ke build kosongnya), `e2e/helpers.ts` (`withoutServiceWorker`), `e2e/catat.spec.ts` (dua tes yang memalsukan jawaban server memakai helper itu).
+- **Evidence:** Test-first: `lib/reminders.test.ts` dan `lib/push.test.ts` gagal (modul belum ada) lalu lolos. `npm run verify` exit 0 (191 unit, `check-bundle: OK`, 5 nilai secret dicek); `npm run test:db` 161 dari 161; `npm run test:e2e` 218 lolos, 3 skip (tes PushManager tidak jalan di WebKit Playwright), 1 gagal karena locator tes (dua elemen paragraf di status "ditolak" Chromium); locator diperbaiki, `e2e/pengingat.spec.ts` lalu 12 dari 12. Migrasi 0005 diterapkan ke stack lokal dengan `npx supabase migration up` (bukan `db reset`); `net._http_response` lokal: 200 `{"sent":0,"removed":0}` saat `npm run start` jalan. Screenshot 360px terang dan gelap: `docs/evidence/t6-pengingat-*.png`, `t6-reminder-form-dark-360.png`.
+- **AC US8 (nama test persis):**
+  - Lebih dari 1 pengingat, label, jam, hari, profil opsional: `e2e/pengingat.spec.ts` "Tambah pengingat: validates, saves label, time, days and profile; Escape closes", "empty state: the pagi dan malam button makes 06.00 and 21.00"; `tests/db/reminders.test.ts`.
+  - Toggle tersimpan langsung, rollback + pesan: "the switch saves at once, and rolls back with a message when saving fails".
+  - Izin hanya setelah tombol: "opening Pengingat asks for no permission; Aktifkan notifikasi asks once and saves this device" (Chromium; Notification dan PushManager dipalsukan).
+  - Izin ditolak menampilkan panduan: "denied permission shows how to allow it on Android and iPhone".
+  - Tidak terkirim lebih dari sekali per hari lokal: `tests/db/cron.test.ts` "sends a due reminder to every subscription of the owner, once per local day", "two parallel runs send only once".
+  - Cron tanpa secret yang benar 401: "401 without, or with a wrong, Bearer, and when CRON_SECRET is empty".
+  - 404/410 dihapus: "a gone subscription is deleted, the others stay; disabled and not-due reminders are skipped"; `lib/push.test.ts` "HTTP %i means the subscription is gone".
+  - Unit test jendela 10 menit, pergantian hari, filter hari: `lib/reminders.test.ts` (juga `Asia/Makassar`).
+  - Notifikasi tiba ≤ 2 menit dengan app tertutup, tap membuka Catat profil yang benar: **belum**, T6.13 di HP nyata.
+- **AC US9:** manifest (`e2e/pwa.spec.ts` "the manifest has the fields US9 asks for"); InstallGuide iOS dan Android, tersembunyi saat standalone ("InstallGuide: iPhone steps in Safari, Android steps in Chrome, hidden when installed", WebKit dan Chromium); offline menampilkan `/offline` dan Cache Storage tanpa halaman ber-sesi ("offline, a page opens /offline and Cache Storage holds no session page", kedua browser). Installability DevTools dan install nyata: **belum**, T6.12.
+- **Decisions / deviations:**
+  - Entry fase 6 belum lolos penuh: exit gate fase 5 (T5.7, uji preview) dan fase 4 (uji preview) masih terbuka, keduanya butuh HP dan deploy. Owner meminta lanjut ke fase 6 (2026-11-29). R4: AC US9 PRD masih menulis "Lighthouse PWA installability"; keputusan D23 (DevTools + install nyata) dipakai sebagai deviasi yang dicatat di sini, sesuai syarat Entry. PRD belum diubah; owner menjalankan `prd-maker` untuk AC US9.
+  - Migrasi bernama `0005_cron.sql`, bukan `0002_cron.sql`: nomor 0002 sampai 0004 sudah dipakai fase 2 dan 4. Isi sama dengan rencana. Job tidak mengirim apa pun selama secret Vault `reminders_url` dan `cron_secret` belum ada.
+  - Klaim D10 lewat `update ... where id = $1 and (last_sent_date is null or last_sent_date <> <tanggal jadwal>)`. Tanggal klaim adalah tanggal lokal jadwal (pengingat 23.55 yang dicek 00.03 diklaim untuk kemarin), mengikuti T6.1, bukan "tanggal lokal hari ini" di PRD §9 langkah 2. Akun nonaktif tidak dikirimi.
+  - Mengubah pengingat tidak mengosongkan `last_sent_date`: ubah label tepat sesudah notifikasi tidak boleh mengirim ulang. Akibatnya jam yang dimajukan ke nanti di hari yang sama baru berbunyi besok. Murah diubah.
+  - Cron mengirim ke semua pengingat jatuh tempo sekaligus (`Promise.all`); error selain 404/410 dicatat dengan kode status saja dan subscription lain tetap dikirimi.
+  - `/api/push/subscribe`: cek Origin (CSRF, sama dengan `/keluar`) sebelum cek sesi, jadi permintaan tanpa Origin 403, tanpa sesi 401. Endpoint wajib https, panjang dibatasi. Banner mengirim ulang subscription yang sudah ada setiap halaman dibuka (upsert), supaya HP yang berganti akun mengikuti akun yang masuk.
+  - Keluar: `unsubscribe()` lokal tetap dijalankan walau DELETE ke server gagal; endpoint yang mati dibalas 410 dan cron menghapus barisnya.
+  - Service worker juga menyimpan file `/_next/static/*` yang dirujuk HTML `/offline` saat install, supaya halaman offline punya CSS dan font. Navigasi tidak pernah di-cache. Batas: `Clear-Site-Data: "cache"` saat Keluar bisa menghapus Cache Storage di sebagian browser; setelah itu `/offline` baru tersedia lagi saat worker diperbarui. Belum diuji di HP.
+  - WebKit dengan service worker: Back setelah Keluar menampilkan halaman login tetapi address bar tetap `/akun` (Chromium: `/login`). Data akun tidak tampil. Tes `e2e/akun.spec.ts` kini memeriksa isi halaman; perilaku di Safari nyata dicek di T6.12. Selain itu `page.route()` tidak melihat request halaman yang dikendalikan worker di WebKit, jadi tes yang memalsukan jawaban server memakai `withoutServiceWorker`.
+  - Ikon PWA: monogram "TK" putih di atas `primary`, dibuat dengan Playwright dari font proyek; placeholder sampai logo disetujui (R-23). `theme_color` `#0B5D59` (`primary`), `background_color` `#F6F3EE` (`bg`).
+  - `postgres-pro` dan `owasp-security` tidak dimuat sebagai skill; review dilakukan langsung (klaim atomik, RLS, CSRF, secret di Vault, bearer `timingSafeEqual` atas hash). Review skill penuh ada di exit gate.
+  - `.env.local` lokal kini berisi kunci VAPID baru, `VAPID_SUBJECT=mailto:dev@tensikami.invalid`, dan `CRON_SECRET=dev-cron-secret-local-only` (nilai publik di `seed.sql`, hanya stack lokal).
+  - Teks baru di luar PRD, untuk ditinjau owner: "Label", "Jam", "Hari", "Profil (opsional)", "Tanpa profil", "Jika dipilih, notifikasi menyebut nama profil dan membuka Catat untuk profil itu.", "Simpan pengingat", "Ubah pengingat", "Hapus pengingat <label>?", "Aktif", "Setiap hari", "Isi label.", "Label maksimal 40 karakter.", "Isi jam, contoh 06.00.", "Pilih minimal satu hari.", "Pengingat tidak ditemukan. Mungkin sudah dihapus.", "Notifikasi di HP ini", "Notifikasi belum aktif di HP ini. Pengingat hanya tiba jika notifikasi diizinkan.", "Notifikasi aktif di HP ini.", "Browser ini belum bisa menerima notifikasi pengingat.", "Izin notifikasi ditolak. Izinkan lagi dari pengaturan, lalu buka ulang halaman ini." + langkah Android dan iPhone, "Notifikasi gagal diaktifkan. Coba lagi.", "Pasang di Layar Utama" + langkah iOS dan Android, halaman offline "Kamu sedang offline", "TensiKami butuh internet untuk membuka data tensi. Sambungkan internet, lalu coba lagi.", "Coba lagi".
+- **Delivery Gate antislop (T6.3, T6.6, T6.7, `/offline`):** Block 1 PASS: tanpa em dash di file baru; `/pengingat` 360 dan 320 tanpa overflow, tap target ≥ 48 dan cursor (`e2e/a11y.spec.ts` `/pengingat`), label switch `min-h-12`; axe terang dan gelap tanpa serious/critical; empty (teks PRD + tombol pagi dan malam), loading (`loading.tsx`), error (`role="alert"` + `app/(app)/error.tsx`); click-through lewat e2e: "Tambah pengingat" -> dialog, Escape menutup, simpan kosong -> pesan + fokus ke Label, simpan -> kartu baru; "Tambah pengingat pagi dan malam" -> 2 kartu; switch -> tersimpan, gagal -> kembali + pesan; Ubah -> dialog terisi -> jam baru; Hapus -> ConfirmDialog -> kartu hilang; "Aktifkan notifikasi" -> izin -> "Notifikasi aktif"; nav Pengingat -> `/pengingat` dengan `aria-current`; `/offline` "Coba lagi" -> `/`. Tanpa angka atau klaim karangan; ikon placeholder ditandai. Block 2 PASS: tanpa gradient, glow, badge; ikon `Bell` (DESIGN.md bagian 10), `Plus`, `PencilSimple`, `Trash` sama dengan Profil. Block 3 PASS: dial ENERGY 1 / RHYTHM 1 / MOTION 1; fokus tiap layar tombol primer ("Tambah pengingat" atau "Aktifkan notifikasi"); motif angka tabular di jam (`06.00` besar). Block 4 PASS: kartu dan form sama dengan Profil (RHYTHM 1 disengaja); screenshot 360 terang dan gelap dicek mata. Catatan: status "ditolak" berisi panduan panjang dan mendorong daftar ke bawah; dipilih supaya panduan langsung terbaca, murah diubah ke `<details>`.
+- **Review:** `ponytail:ponytail-review`, `owasp-security` + `sentry-security-review` (route cron, route push, service worker), checklist companion antislop, `modern-web-guidance` (`dialog`, `forms`, `performance`): **belum**, bagian exit gate.
+- **Next:** owner: (1) commit; (2) isi env VAPID dan `CRON_SECRET` di Vercel Production, deploy; (3) `npx supabase db push --remote` (migrasi 0005); (4) buat 2 secret Vault produksi (README), cek 200 di `net._http_response`; (5) T6.12 install di 1 Android dan 1 iPhone + mode pesawat; (6) T6.13 uji push 3 hari di 2 HP; (7) perbarui AC US9 PRD (R4). Agent: review exit gate fase 6.
+
+### 2026-11-29 22:30 · Phase 6 · review dan audit fixes
+- **Changed:** `lib/push.ts` (`timeout: 5000` per kiriman web-push) + test; `components/reminders/push-permission-banner.tsx` (status "unsupported" jika `serviceWorker.ready` tidak selesai dalam 10 s); `lib/log.ts` baru (`unexpected`, `logUnexpected`) dipakai `lib/actions/{auth,profiles,readings,reminders}.ts` dan `app/api/push/subscribe/route.ts`; `lib/auth.ts` (`isSameOrigin`) + test, dipakai `app/keluar/route.ts` dan `app/api/push/subscribe/route.ts`; `proxy.ts` (`/offline` kini lewat proxy sebagai path publik, jadi mendapat CSP nonce; salinan di Cache Storage menyimpan header dan nonce yang cocok); `e2e/pwa.spec.ts` (tes CSP `/offline`).
+- **Evidence:** `ponytail:ponytail-review` 3 temuan dan `ponytail:ponytail-audit` 3 temuan (1 sama dengan review), semua ditangani. `npm run verify` exit 0 (196 unit, `check-bundle: OK`); `npm run test:db` 161 dari 161; `npm run test:e2e` 221 lolos, 3 skip (PushManager di WebKit Playwright), 0 gagal.
+- **Decisions / deviations:** refactor log dan CSRF tanpa perubahan perilaku atau teks. Cron yang push service-nya lambat kini mencatat `push_failed` setelah 5 s, kiriman lain tetap selesai di bawah `maxDuration` 10 s.
+- **Next:** sama dengan entri 21:50 (owner: commit, env Vercel, `db push`, secret Vault, T6.12, T6.13, AC US9 PRD). Agent: review keamanan exit gate fase 6.

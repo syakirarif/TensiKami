@@ -6,7 +6,11 @@ const root = fileURLToPath(new URL("./", import.meta.url));
 
 export default defineConfig({
   resolve: {
-    alias: { "@": root },
+    // Tests run server code outside Next; server-only's empty build is what the server gets too.
+    alias: {
+      "@": root,
+      "server-only": `${root}node_modules/server-only/empty.js`,
+    },
   },
   test: {
     projects: [

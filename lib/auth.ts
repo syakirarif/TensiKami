@@ -23,3 +23,9 @@ export function safeNext(next: string | null | undefined): string {
   if (url.origin !== base) return "/";
   return url.pathname + url.search + url.hash;
 }
+
+// CSRF for route handlers: only our own pages may post. No Origin header counts as foreign.
+export function isSameOrigin(headers: Headers): boolean {
+  const origin = URL.parse(headers.get("origin") ?? "");
+  return !!origin && origin.host === headers.get("host");
+}

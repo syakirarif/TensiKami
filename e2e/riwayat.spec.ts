@@ -291,13 +291,19 @@ test("Hapus asks first with focus on Batal, Escape keeps the row, confirm remove
   expect(data.map((r) => r.id)).toEqual([keep.id]);
 });
 
-test("nav: Beranda, Riwayat, Catat in the middle, Akun; keeps ?p=; every target is 200 and 48px", async ({
+test("nav: Beranda, Riwayat, Catat in the middle, Pengingat, Akun; keeps ?p=; every target is 200 and 48px", async ({
   page,
 }) => {
   await openRiwayat(page, `?p=${profileId}`);
   const nav = page.getByRole("navigation", { name: "Menu utama" });
   const links = nav.getByRole("link");
-  await expect(links).toHaveText(["Beranda", "Riwayat", "Catat", "Akun"]);
+  await expect(links).toHaveText([
+    "Beranda",
+    "Riwayat",
+    "Catat",
+    "Pengingat",
+    "Akun",
+  ]);
   await expect(nav.getByRole("link", { name: "Riwayat" })).toHaveAttribute(
     "aria-current",
     "page",

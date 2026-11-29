@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SignOutButton } from "@/components/shell/sign-out-button";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
 
 export const metadata: Metadata = { title: "Akun · TensiKami" };
@@ -23,12 +24,8 @@ export default async function AkunPage({ searchParams }: PageProps<"/akun">) {
       <section className="card">
         <ThemeToggle />
       </section>
-      {/* D22: a plain POST, so it works before hydration and can send Clear-Site-Data. */}
-      <form method="post" action="/keluar">
-        <button type="submit" className="btn btn-secondary w-full">
-          Keluar
-        </button>
-      </form>
+      {/* D22: a plain POST underneath, so it works before hydration and can send Clear-Site-Data. */}
+      <SignOutButton />
     </>
   );
 }

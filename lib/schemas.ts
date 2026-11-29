@@ -175,5 +175,49 @@ export function makeProfileSchema(today: string) {
   });
 }
 
+// PRD §8 Reminder. Days come from checkboxes as numbers; sorted and deduplicated for display.
+export const reminderSchema = z.object({
+  label: z
+    .string({ error: "Isi label." })
+    .trim()
+    .min(1, "Isi label.")
+    .max(40, "Label maksimal 40 karakter."),
+  timeLocal: z
+    .string({ error: "Isi jam." })
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Isi jam, contoh 06.00."),
+  daysOfWeek: z
+    .array(z.int({ error: "Hari tidak valid." }).min(0).max(6), {
+      error: "Hari tidak valid.",
+    })
+    .min(1, "Pilih minimal satu hari.")
+    .transform((days) => [...new Set(days)].sort()),
+  // "" is the "Semua profil" option of the select.
+  profileId: z
+    .union([z.uuid(), z.literal("")], { error: "Profil tidak ditemukan." })
+    .nullish()
+    .transform((id) => id || null),
+});
+
+export type ReminderInput = z.input<typeof reminderSchema>;
+
+// PRD §9 /api/push/subscribe: the browser's PushSubscriptionJSON. Push services are https only;
+// the lengths bound what one request can store.
+const pushEndpoint = z
+  .url({ protocol: /^https$/, error: "Subscription tidak valid." })
+  .max(2048, "Subscription tidak valid.");
+
+export const pushSubscriptionSchema = z.object({
+  endpoint: pushEndpoint,
+  keys: z.object(
+    {
+      p256dh: z.string().min(1).max(256),
+      auth: z.string().min(1).max(64),
+    },
+    { error: "Subscription tidak valid." },
+  ),
+});
+
+export const pushUnsubscribeSchema = z.object({ endpoint: pushEndpoint });
+
 export type ProfileInput = z.input<ReturnType<typeof makeProfileSchema>>;
 export type ProfileValues = z.output<ReturnType<typeof makeProfileSchema>>;

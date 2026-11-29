@@ -3,17 +3,8 @@
 import { revalidatePath } from "next/cache";
 import * as readings from "@/lib/data/readings";
 import type { ReadingInput } from "@/lib/schemas";
+import { unexpected } from "@/lib/log";
 import { createClient } from "@/lib/supabase/server";
-
-// Logs only the error message: never the input, which holds BP values and notes (plan 5.8).
-function unexpected(where: string, error: unknown, message: string) {
-  console.error({
-    event: "unexpected_error",
-    where,
-    message: error instanceof Error ? error.message : String(error),
-  });
-  return { error: message };
-}
 
 function revalidateReadings() {
   revalidatePath("/");

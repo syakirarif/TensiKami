@@ -2,6 +2,7 @@
 
 import { type SignInResult, signInWithThrottle } from "@/lib/data/auth";
 import { loginSchema, type LoginInput } from "@/lib/schemas";
+import { unexpected } from "@/lib/log";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -18,11 +19,6 @@ export async function signIn(input: LoginInput): Promise<SignInResult> {
       parsed.data,
     );
   } catch (error) {
-    console.error({
-      event: "unexpected_error",
-      where: "signIn",
-      message: error instanceof Error ? error.message : String(error),
-    });
-    return { error: "Gagal masuk. Coba lagi." };
+    return unexpected("signIn", error, "Gagal masuk. Coba lagi.");
   }
 }

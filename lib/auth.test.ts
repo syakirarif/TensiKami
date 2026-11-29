@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { normalizeUsername, safeNext, toSyntheticEmail } from "@/lib/auth";
+import {
+  isSameOrigin,
+  normalizeUsername,
+  safeNext,
+  toSyntheticEmail,
+} from "@/lib/auth";
 import { loginSchema } from "@/lib/schemas";
 
 describe("normalizeUsername", () => {
@@ -69,5 +74,22 @@ describe("safeNext", () => {
     "javascript:alert(1)",
   ])("falls back to / for %j", (next) => {
     expect(safeNext(next)).toBe("/");
+  });
+});
+
+describe("isSameOrigin", () => {
+  const headers = (origin?: string) =>
+    new Headers({
+      host: "tensikami.vercel.app",
+      ...(origin ? { origin } : {}),
+    });
+  it.each([
+    ["https://tensikami.vercel.app", true],
+    ["https://evil.example", false],
+    ["https://tensikami.vercel.app.evil.example", false],
+    ["null", false],
+    [undefined, false],
+  ])("origin %s gives %s", (origin, expected) => {
+    expect(isSameOrigin(headers(origin))).toBe(expected);
   });
 });

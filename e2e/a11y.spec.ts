@@ -15,6 +15,7 @@ const PAGES = [
   { path: "/riwayat", signedIn: true, title: "Riwayat · TensiKami" },
   { path: "/riwayat/ekspor", signedIn: true, title: "Ekspor PDF · TensiKami" },
   { path: "/profil", signedIn: true, title: "Profil · TensiKami" },
+  { path: "/pengingat", signedIn: true, title: "Pengingat · TensiKami" },
 ];
 
 async function open(
@@ -151,6 +152,7 @@ test("nav marks the current page and the skip link targets main", async ({
     "Beranda",
     "Riwayat",
     "Catat",
+    "Pengingat",
     "Akun",
   ]);
   await expect(nav.getByRole("link", { name: "Beranda" })).toHaveAttribute(

@@ -14,6 +14,9 @@ const plusJakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "TensiKami",
   other: { "text-scale": "scale" },
+  // iOS reads these, not the manifest, for Add to Home Screen (PRD §13 US9).
+  appleWebApp: { capable: true, title: "TensiKami" },
+  icons: { apple: "/icons/icon-192.png" },
 };
 
 // cover: lets the bottom nav pad itself with env(safe-area-inset-bottom) on notched phones.

@@ -6,7 +6,8 @@ import { requireEnv } from "@/lib/env";
 import { sessionCookieOptions } from "@/lib/supabase/server";
 
 // Reachable without a session. /keluar signs out on its own and must work with an expired session.
-const PUBLIC_PATHS = ["/login", "/keluar"];
+// /offline passes here only for its CSP; the service worker stores it with that header.
+const PUBLIC_PATHS = ["/login", "/keluar", "/offline"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function contentSecurityPolicy(nonce: string) {
@@ -68,7 +69,12 @@ export async function proxy(request: NextRequest) {
       safeNext(request.nextUrl.searchParams.get("next")),
       request.url,
     );
-  if (!signedIn && !PUBLIC_PATHS.includes(pathname)) {
+  // Route handlers under /api answer 401 themselves; a login redirect means nothing to pg_cron or fetch().
+  if (
+    !signedIn &&
+    !PUBLIC_PATHS.includes(pathname) &&
+    !pathname.startsWith("/api/")
+  ) {
     redirectTo = new URL("/login", request.url);
     redirectTo.searchParams.set("next", pathname + search);
   }
@@ -95,6 +101,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|icons|fonts|manifest.webmanifest|sw.js|offline|favicon.ico).*)",
+    "/((?!_next/static|_next/image|icons|fonts|manifest.webmanifest|sw.js|favicon.ico).*)",
   ],
 };

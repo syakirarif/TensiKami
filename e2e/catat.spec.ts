@@ -5,7 +5,7 @@ import {
   deleteTestUser,
   type TestUser,
 } from "../tests/db/helpers";
-import { login } from "./helpers";
+import { login, withoutServiceWorker } from "./helpers";
 
 // Fresh users per test: readings at "now" would otherwise trip the duplicate check (±2 min).
 let user: TestUser;
@@ -330,6 +330,7 @@ const isSave = (request: Request) =>
 test("a network failure keeps the inputs and Coba lagi saves", async ({
   page,
 }) => {
+  await withoutServiceWorker(page);
   await openCatat(page);
   await page.route("**/catat*", (route) =>
     isSave(route.request()) ? route.abort() : route.fallback(),
@@ -357,6 +358,7 @@ test("a network failure keeps the inputs and Coba lagi saves", async ({
 test("an { error } result from the action shows the same message and retry", async ({
   page,
 }) => {
+  await withoutServiceWorker(page);
   await openCatat(page);
   // The action answers { error } when the database throws; rewrite a real answer into that.
   await page.route("**/catat*", async (route) => {

@@ -39,3 +39,8 @@ begin
     values (user_id, seed.username, seed.display_name, seed.role, false);
   end loop;
 end $$;
+
+-- Pengingat (D11), local only: pg_cron in Docker calls npm run dev / next start on the host.
+-- The cron secret is public here like the passwords above; put the same value in .env.local CRON_SECRET.
+select vault.create_secret('http://host.docker.internal:3000/api/cron/reminders', 'reminders_url');
+select vault.create_secret('dev-cron-secret-local-only', 'cron_secret');

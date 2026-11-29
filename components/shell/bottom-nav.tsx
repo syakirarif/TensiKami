@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Bell,
   ClockCounterClockwise,
   House,
   type Icon,
@@ -10,11 +11,12 @@ import {
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
-// R-24: only pages that exist. Pengingat joins when its phase ships.
+// R-24: only pages that exist.
 const ITEMS: { href: string; label: string; icon: Icon }[] = [
   { href: "/", label: "Beranda", icon: House },
   { href: "/riwayat", label: "Riwayat", icon: ClockCounterClockwise },
   { href: "/catat", label: "Catat", icon: Plus },
+  { href: "/pengingat", label: "Pengingat", icon: Bell },
   { href: "/akun", label: "Akun", icon: UserCircle },
 ];
 

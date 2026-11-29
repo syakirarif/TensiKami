@@ -3,17 +3,8 @@
 import { revalidatePath } from "next/cache";
 import * as profiles from "@/lib/data/profiles";
 import type { ProfileInput } from "@/lib/schemas";
+import { unexpected } from "@/lib/log";
 import { createClient } from "@/lib/supabase/server";
-
-// Logs only the error message: never the input, which holds names and the birth date (plan 5.8).
-function unexpected(where: string, error: unknown, message: string) {
-  console.error({
-    event: "unexpected_error",
-    where,
-    message: error instanceof Error ? error.message : String(error),
-  });
-  return { error: message };
-}
 
 // The layout holds the ProfileSwitcher, so every page under it shows the new names.
 const revalidateProfiles = () => revalidatePath("/", "layout");

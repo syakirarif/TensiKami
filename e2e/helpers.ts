@@ -27,3 +27,13 @@ export function collectCspViolations(page: Page) {
   });
   return violations;
 }
+
+// WebKit sends every request of a page its service worker controls through that worker, where
+// page.route() cannot see it. Tests that fake server answers keep the worker from registering.
+export async function withoutServiceWorker(page: Page) {
+  await page.addInitScript(() => {
+    if (navigator.serviceWorker)
+      navigator.serviceWorker.register = () =>
+        Promise.reject(new Error("service worker off in this test"));
+  });
+}

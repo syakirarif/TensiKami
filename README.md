@@ -81,3 +81,31 @@ where email = '<username>@<USERNAME_EMAIL_DOMAIN>';
 Jika akun terkunci karena 5 percobaan gagal, tunggu 15 menit atau hapus catatannya: `delete from public.login_attempts where username = '<username>';`
 
 Vercel Production wajib berisi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (dipakai pembatas percobaan login), dan `USERNAME_EMAIL_DOMAIN`. Jika `SUPABASE_SECRET_KEY` atau `USERNAME_EMAIL_DOMAIN` kosong, halaman tetap tampil tetapi login gagal dengan "Gagal masuk. Coba lagi.". Jika kunci Supabase lainnya kosong, halaman membalas error.
+
+## Pengingat: push, pg_cron, dan Vault
+
+Pengingat dikirim oleh job pg_cron `tensikami-reminders` (migrasi `0005_cron.sql`) yang memanggil `POST /api/cron/reminders` tiap menit dengan `Authorization: Bearer <CRON_SECRET>`. URL dan secret disimpan di Supabase Vault, tidak pernah di migrasi atau repo. Selama kedua secret belum ada, job tidak mengirim apa pun.
+
+Kunci VAPID dibuat sekali per environment: `npx web-push generate-vapid-keys`. Mengganti kunci VAPID membuat semua subscription lama tidak berlaku; setiap HP harus menekan "Aktifkan notifikasi" lagi.
+
+Lokal (`npm run db:reset` membuat secret dari `seed.sql`):
+
+1. `.env.local`: isi `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:` atau URL https), dan `CRON_SECRET=dev-cron-secret-local-only` (nilai yang sama dengan `seed.sql`).
+2. Jalankan `npm run dev` atau `npm run start` di port 3000. pg_cron di Docker memanggil `http://host.docker.internal:3000/api/cron/reminders`.
+3. Cek: `docker exec supabase_db_tensikami psql -U postgres -c "select status_code, content, created from net._http_response order by created desc limit 5;"` harus berisi 200.
+
+Produksi (owner, sekali):
+
+1. Buat `CRON_SECRET` acak (minimal 32 byte), contoh `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
+2. Vercel > Settings > Environment Variables (Production): `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `CRON_SECRET`. Deploy ulang.
+3. `npx supabase db push --remote` (migrasi `0005_cron.sql`).
+4. Supabase SQL Editor, isi nilai dalam `<>`:
+
+   ```sql
+   select vault.create_secret('https://tensikami.vercel.app/api/cron/reminders', 'reminders_url');
+   select vault.create_secret('<CRON_SECRET yang sama dengan Vercel>', 'cron_secret');
+   ```
+
+5. Tunggu 1 sampai 2 menit, lalu cek `select status_code, error_msg, created from net._http_response order by created desc limit 20;` berisi 200. 401 berarti secret Vault dan Vercel berbeda.
+
+Rotasi `CRON_SECRET`: ganti di Vercel dan deploy, lalu `select vault.update_secret((select id from vault.secrets where name = 'cron_secret'), '<secret baru>');`. Di antara kedua langkah, cron membalas 401 dan pengingat tertunda.
