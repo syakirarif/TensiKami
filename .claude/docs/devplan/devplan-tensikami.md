@@ -1,6 +1,6 @@
 # Development Plan: TensiKami
 
-PRD: [prd-tensikami.md](../prd/prd-tensikami.md) (Draft v1, 2026-11-26) · Plan version: 1 · Created: 2026-11-27 · Language: Bahasa Indonesia
+PRD: [prd-tensikami.md](../prd/prd-tensikami.md) (Draft v1.3, 2026-11-26, diperbarui 2026-11-29) · Plan version: 4 · Created: 2026-11-27 · Language: Bahasa Indonesia
 
 ---
 
@@ -27,11 +27,12 @@ PRD: [prd-tensikami.md](../prd/prd-tensikami.md) (Draft v1, 2026-11-26) · Plan 
 ## 1. Summary
 
 - TensiKami adalah PWA berbahasa Indonesia untuk mencatat tensi (SYS, DIA, PULSE, waktu) beberapa anggota keluarga dalam satu akun.
-- Dasbor menampilkan grafik, rerata tensi rumah (HBPM) sesuai Konsensus PERHI 2021, dan analisis Gemini on-demand berlabel "Dibuat oleh AI".
+- Dasbor menampilkan grafik, rerata tensi rumah (HBPM) sesuai PNPK Hipertensi Dewasa 2026 (dilengkapi Konsensus PERHI 2021), dan analisis Gemini on-demand berlabel "Dibuat oleh AI".
 - Riwayat bisa diekspor ke PDF untuk dokter. Pengingat ukur dikirim sebagai Web Push lewat pg_cron Supabase.
+- Halaman Panduan statis (`/panduan`, US12) menjelaskan cara memakai aplikasi dan meringkas rujukan klinis (PNPK 2026, PERHI 2021) dengan sumber tabel atau bab dan halaman.
 - Stack: Next.js 16.4 + Supabase Free + Vercel Hobby, Node.js 26 LTS. Akun dibuat admin, tanpa pendaftaran publik. RLS di semua tabel.
 
-**Kenapa urutan fase ini:** mengikuti PRD §15 Next steps langkah 4 (US1 sampai US5, lalu US7, lalu US8 dan US9, lalu US6, lalu US10 dan US11). Fase 0 membangun fondasi yang dipakai semua fase: skema dengan RLS, tooling, CI, arah desain, dan deploy. Admin pertama dibuat lewat seed lokal dan bootstrap SQL di produksi (PRD §12 `seed.sql`), jadi halaman admin aman dibangun terakhir.
+**Kenapa urutan fase ini:** mengikuti PRD §15 Next steps langkah 4 (US1 sampai US5, lalu US7, lalu US8 dan US9, lalu US6, lalu US10 dan US11; US12 Panduan ditambahkan di plan versi 2 sebagai fase 8B, sesudah semua fitur yang dijelaskannya ada dan sebelum Hardening). Fase 0 membangun fondasi yang dipakai semua fase: skema dengan RLS, tooling, CI, arah desain, dan deploy. Admin pertama dibuat lewat seed lokal dan bootstrap SQL di produksi (PRD §12 `seed.sql`), jadi halaman admin aman dibangun terakhir.
 
 | Phase | Goal | User stories | Size (tasks S/M) | Exit gate |
 |---|---|---|---|---|
@@ -39,11 +40,12 @@ PRD: [prd-tensikami.md](../prd/prd-tensikami.md) (Draft v1, 2026-11-26) · Plan 
 | 1 | Login, sesi, keluar, tema | US1 | 3 S / 5 M | AC US1 + CSP nonce + axe 0 serius |
 | 2 | Catat dan riwayat pengukuran | US2, US3 | 7 S / 6 M | AC US2, US3 + alur catat ≤ 20 s di HP |
 | 3 | Profil keluarga dan pemilih profil | US4 | 2 S / 3 M | AC US4 |
-| 4 | Dasbor: grafik, HBPM, ringkasan | US5 | 2 S / 3 M | AC US5 + grafik 360px tanpa scroll horizontal |
+| 4 | Klasifikasi PNPK 2026, lalu dasbor: grafik, HBPM, ringkasan | US2, US5 | 2 S / 4 M | AC US5 + grafik 360px tanpa scroll horizontal |
 | 5 | Ekspor PDF | US7 | 3 S / 4 M | AC US7 + 180 pengukuran ≤ 5 s di Android |
 | 6 | Pengingat push dan PWA | US8, US9 | 7 S / 6 M | AC US8, US9 + uji push 3 hari di 2 HP |
 | 7 | Analisis AI Gemini | US6 | 4 S / 3 M | AC US6 + payload test + key tidak di bundle |
 | 8 | Ganti password dan admin | US10, US11 | 2 S / 5 M | AC US10, US11 |
+| 8B | Panduan: cara pakai dan rujukan klinis | US12 | 2 S / 2 M | AC US12 + isi tanpa kata terlarang (unit test) + 360px tanpa scroll horizontal |
 | 9 | Hardening & Release | semua | 5 S / 4 M | review keamanan, audit a11y, ukur performa, backup/restore, rilis |
 
 ---
@@ -100,11 +102,13 @@ Batas kepercayaan:
 | D6 | Logika DB di `lib/data/*.ts` (fungsi menerima Supabase client sebagai parameter). Server Actions dan Route Handlers hanya parse input, ambil client, panggil `lib/data`, `revalidatePath` | Logika bisa diuji di `tests/db` tanpa runtime Next.js | §12 | Logika langsung di Server Action |
 | D7 | `app_users`: `revoke update` dari `authenticated`, lalu `grant update (display_name, timezone, ai_consent_at)` | RLS tidak membatasi kolom; `role`, `is_active`, `must_change_password` hanya lewat secret key | §8 RLS | Trigger pengecek kolom |
 | D8 | Sesi pengukuran = pengukuran pada profil yang sama ≤ 10 menit dari pengukuran pertama sesi. Periode sesi = periode pengukuran pertama | Batas sesi tegas dan deterministik; uji 10 vs 11 menit di PRD | §6 Sesi | Rantai jarak antar pengukuran berurutan |
-| D9 | Rerata HBPM hanya dari sesi `pagi` dan `malam`; sesi `lainnya` tidak dihitung. Rerata dibulatkan ke mmHg bulat (setengah ke atas); status dihitung dari nilai yang ditampilkan | Konsensus Bab 5: pagi dan malam; angka dan status tidak boleh bertentangan | §6 HBPM | Memakai semua periode; membandingkan nilai belum dibulatkan |
+| D9 | Rerata HBPM hanya dari sesi `pagi` dan `malam`; sesi `lainnya` tidak dihitung. Rerata dibulatkan ke mmHg bulat (setengah ke atas); status dihitung dari nilai yang ditampilkan | PNPK hal. 21 dan PERHI Bab 5: pagi dan malam; angka dan status tidak boleh bertentangan | §6 HBPM | Memakai semua periode; membandingkan nilai belum dibulatkan |
 | D10 | Pengingat diklaim sebelum dikirim: `update reminders set last_sent_date = <tanggal lokal> where id = $1 and (last_sent_date is null or last_sent_date <> <tanggal lokal>) returning id`. Hanya baris yang terklaim dikirim | Panggilan cron yang tumpang tindih tidak bisa mengirim ganda | §9 cron | Set `last_sent_date` setelah kirim |
 | D11 | pg_cron `* * * * *` + `net.http_post` dengan header dari `vault.decrypted_secrets`, `timeout_milliseconds := 10000` | Vercel Hobby cron hanya 1x/hari dengan presisi ±59 menit; default timeout pg_net 2000 ms terlalu pendek | §9, §14 | Vercel Cron |
 | D12 | Service worker manual `public/sw.js`: precache `/offline` dan ikon; navigasi network-first dengan fallback `/offline`; `/_next/static/*` cache-first; respons lain tidak pernah di-cache | Halaman ber-sesi berisi data kesehatan tidak boleh tertinggal di Cache Storage HP keluarga | §11, §13 US9 | Serwist, next-pwa; cache app shell berisi data |
 | D13 | Modal (ConfirmDialog, ProfileForm, ReminderForm, dialog admin, peringatan IGD, konfirmasi duplikat) memakai `<dialog>` native dibuka dengan `ref.showModal()` | modern-web-guidance `dialog`: fokus, inert, Escape, back gesture dari browser; Safari 15.4+ | §7 | Radix Dialog; atribut `command`/`commandfor` (baru Safari 26.2) |
+| D32 | Kolom `readings.medication_taken boolean` diganti `readings.medication_timing text` dengan check `in ('sebelum','sesudah')`, nullable. Migrasi `0003`: backfill `true` menjadi `'sesudah'`, `false` dan `null` menjadi `null`, lalu hapus `medication_taken`. UI: kotak centang "Saya minum obat tensi" yang memunculkan radio wajib Sebelum / Sesudah. Aplikasi tidak menentukan urutan yang benar | Keputusan owner 2026-11-29: tidak semua pengguna minum obat; PNPK 2026 (sebelum) dan PERHI 2021 (sesudah) berbeda, jadi aplikasi hanya mencatat. `false` lama berarti "belum minum" atau "tidak minum obat" dan tidak bisa dibedakan, maka jadi `null` | §6 Catat, §8 Reading, §13 US2, US7, §14 | Radio Ya / Tidak lama; memilih satu urutan sebagai aturan |
+| D31 | Kategori per pengukuran: Normal < 120/70, Meningkat 120/70 sampai 139/89, Hipertensi derajat 1 (140 sampai 159 / 90 sampai 99), Hipertensi derajat 2 (≥ 160 / ≥ 100); nilai yang lebih berat antara SYS dan DIA. Status rerata HBPM tiga tingkat: < 120/70, 120/70 sampai < 135/85, ≥ 135/85. Kode kategori `meningkat` menggantikan `normal-tinggi`; token warna `cat-normal-tinggi` diganti nama menjadi `cat-meningkat` dengan hex yang sama | Keputusan owner 2026-11-29 (opsi C1-c): PNPK 2026 acuan utama; batas bawah dari PNPK Tabel 2 (ESC 2024), derajat dari PNPK hal. 28 sampai 29 | §6 Kategori, §6 HBPM, §14 | (a) tetap ISH 2020 dari PERHI 2021; (b) ESC 2024 penuh tanpa derajat; label "Normal-tinggi" untuk 120 sampai 139 |
 | D14 | Info chip kategori memakai Popover (tap atau Enter), bukan Tooltip | Radix Tooltip tidak terbuka saat disentuh; pengguna utama di HP | §6, §7 BpCategoryChip | Tooltip hover |
 | D15 | Gemini lewat `ai.models.generateContent` dengan `config.responseMimeType: 'application/json'` dan `config.responseJsonSchema: z.toJSONSchema(AiInsightContentSchema)`. Output divalidasi zod sebelum disimpan. Model dari `GEMINI_MODEL` (ID stabil, bukan alias `-latest`) | Satu skema zod untuk prompt dan validasi; Gemini mengabaikan `minLength`/`maxLength` sehingga validasi wajib | §9 Gemini | `responseSchema` OpenAPI terpisah; Interactions API |
 | D16 | Free tier Gemini tetap dipakai. Owner menerima risiko syarat "Do not submit sensitive, confidential, or personal information to the Unpaid Services" (keputusan owner 2026-11-27). Mitigasi: data minimum, persetujuan sekali (`app_users.ai_consent_at`), fitur bisa dimatikan per akun | Keputusan owner; mitigasi dari PRD §14 | §14 Risk | Ringkasan berbasis aturan; tunda US6 |
@@ -121,6 +125,7 @@ Batas kepercayaan:
 | D27 | Test: Vitest (unit + integrasi DB ke Supabase lokal via Docker), Playwright + axe (E2E dan a11y). Tanpa jsdom/Testing Library | E2E menutup perilaku komponen; dependency lebih sedikit | §11 Testing | Test komponen RTL + jsdom |
 | D28 | Nama file kebab-case (`reading-form.tsx`), export PascalCase (`ReadingForm`) | Konvensi shadcn | §12 | File PascalCase |
 | D29 | Tanpa CI GitHub Actions. Gerbang kualitas: `npm run verify` dan `npm audit --audit-level=high` dijalankan lokal; Vercel membangun setiap push sebagai pemeriksa kedua | Billing akun GitHub bermasalah (keputusan owner 2026-11-27); Stage 1 hanya layanan gratis tanpa pembayaran | §11 | GitHub Actions (`.github/workflows/ci.yml`, sudah dihapus) |
+| D30 | Panduan = satu halaman statis `/panduan` di grup `(app)`, isi di `lib/panduan-content.ts`, tanpa tabel DB, tanpa library baru. Topik memakai `<details>` native. Checklist cara ukur satu sumber untuk `MeasurementGuide` dan Panduan. Pintu masuk lewat Akun dan tautan "Pelajari", bukan item bottom nav. Tidak di-cache offline (D12) | Isi tidak berubah per pengguna; satu sumber teks mencegah dua versi klaim klinis; bottom nav tetap 5 item untuk lansia | PRD §6 Panduan, §13 US12 | Item nav keenam; Panduan di tabel DB atau MDX/CMS; halaman publik tanpa login; cache offline |
 
 ---
 
@@ -226,17 +231,17 @@ Aturan menambah library: cek fitur platform dan dependency yang sudah ada dulu (
 
 | Skill | Load when | Tasks |
 |---|---|---|
-| `modern-web-guidance:modern-web-guidance` | Setiap task HTML, CSS, atau JS client | T0.11, T0.13, T0.14, T1.3, T1.5, T1.7, T2.5 sampai T2.12, T3.3 sampai T3.5, T4.2 sampai T4.5, T5.5, T5.6, T6.3 sampai T6.7, T7.5, T7.6, T8.3, T8.7, T9.2 sampai T9.4 |
+| `modern-web-guidance:modern-web-guidance` | Setiap task HTML, CSS, atau JS client | T0.11, T0.13, T0.14, T1.3, T1.5, T1.7, T2.5 sampai T2.12, T3.3 sampai T3.5, T4.2 sampai T4.5, T5.5, T5.6, T6.3 sampai T6.7, T7.5, T7.6, T8.3, T8.7, T8B.2 sampai T8B.4, T9.2 sampai T9.4 |
 | `antislop` + `antislop-ui` + `antislop-human` + `antislop-layoutmobile` | Setiap task yang membangun atau mengubah UI | Semua task UI di atas, T0.12 |
-| `antislop-copywriting` | Teks UI baru yang tidak tertulis di PRD | T1.2, T1.3, T2.8, T3.4, T5.6, T6.3, T6.6, T6.7, T7.5, T8.3, T8.7 |
+| `antislop-copywriting` | Teks UI baru yang tidak tertulis di PRD | T1.2, T1.3, T2.8, T3.4, T5.6, T6.3, T6.6, T6.7, T7.5, T8.3, T8.7, T8B.1, T8B.3 |
 | `antislop-code` | Review komentar kode sebelum exit gate | Exit gate setiap fase |
-| `react-expert` | Server Components, Server Actions, `useActionState`, Suspense, client components | T1.3 sampai T1.7, T2.5 sampai T2.12, T3.3 sampai T3.5, T4.3, T4.5, T5.5, T5.6, T6.3, T6.6, T7.5, T8.3, T8.7 |
+| `react-expert` | Server Components, Server Actions, `useActionState`, Suspense, client components | T1.3 sampai T1.7, T2.5 sampai T2.12, T3.3 sampai T3.5, T4.3, T4.5, T5.5, T5.6, T6.3, T6.6, T7.5, T8.3, T8.7, T8B.2, T8B.3 |
 | `postgres-pro` | Migrasi, constraint, index, trigger, RLS, pg_cron | T0.7, T0.9, T6.10, T7.1 |
 | `owasp-security` | Auth, sesi, akses, input tak tepercaya, header, LLM, dependency, gerbang lokal | T0.4, T0.5, T0.9, T0.11, T1.1, T1.2, T1.4, T1.7, T6.6, T6.9, T7.2 sampai T7.4, T8.1, T8.2, T8.4 sampai T8.6, T9.1, T9.2 |
 | `sentry-security-review` | Review keamanan kedua dengan pelaporan berbasis keyakinan | Exit gate fase 1, 6, 7, 8; T9.1 |
 | `dataviz` | Grafik, stat tile, warna seri | T4.3, T4.4, T5.2, T5.4 |
 | `ui-ux-pro-max` | Opsional saat menyusun DESIGN.md (palet, pasangan font) | T0.12 |
-| `superpowers:test-driven-development` | Logika baru dengan nilai contoh PRD (test dulu, lalu kode) | T1.1, T2.1, T2.2, T3.1, T4.1, T5.2, T5.3, T6.1, T6.8, T7.2, T7.3, T8.1 |
+| `superpowers:test-driven-development` | Logika baru dengan nilai contoh PRD (test dulu, lalu kode) | T1.1, T2.1, T2.2, T3.1, T4.1, T5.2, T5.3, T6.1, T6.8, T7.2, T7.3, T8.1, T8B.1 |
 | `superpowers:systematic-debugging` | Bug atau test gagal yang penyebabnya belum jelas | Kapan saja |
 | `superpowers:verification-before-completion` | Sebelum menandai task `[x]` atau exit gate lolos | Semua task |
 | `ponytail:ponytail` | Selalu aktif (hook sesi) | Semua task |
@@ -247,7 +252,7 @@ Aturan menambah library: cek fitur platform dan dependency yang sudah ada dulu (
 Phase gate reviews:
 - Semua fase: `ponytail:ponytail-review` atas perubahan fase, `antislop-code` atas komentar.
 - Fase 1, 6, 7, 8 (auth, endpoint publik, LLM, admin): `owasp-security` workflow review + `sentry-security-review`.
-- Fase UI (1 sampai 8): antislop Delivery Gate (4 blok) + Human, UI, Layoutmobile, Copywriting Skill Checklist + cek `modern-web-guidance` atas guide yang dipakai fase itu.
+- Fase UI (1 sampai 8B): antislop Delivery Gate (4 blok) + Human, UI, Layoutmobile, Copywriting Skill Checklist + cek `modern-web-guidance` atas guide yang dipakai fase itu.
 - Fase 9: semua review di atas atas seluruh repo.
 
 Suggested skills (tidak terpasang):
@@ -375,7 +380,7 @@ Suggested skills (tidak terpasang):
   - RHYTHM 1: layar konsisten (struktur kartu dan form yang sama di semua halaman) adalah pilihan sengaja, bukan kebetulan.
 - **Identity motif:** angka tensi besar dengan `font-variant-numeric: tabular-nums`, format `120/80` dengan `64 bpm` di bawahnya. Dipakai di LatestReadingCard, ReadingList, dan PDF.
 - **Tipografi:** Plus Jakarta Sans via `next/font/google`. Alasan dari PRD: identitas Jakarta, terbaca di ukuran besar, punya tabular numerals (diverifikasi T0.13).
-- **Warna:** 1 netral hangat (latar), 1 teal tua (aksi utama), 4 warna semantik kategori (Normal, Normal-tinggi, Hipertensi derajat 1, Hipertensi derajat 2). Kategori selalu bersama label teks. Hex dan rasio kontras di DESIGN.md.
+- **Warna:** 1 netral hangat (latar), 1 teal tua (aksi utama), 4 warna semantik kategori (Normal, Meningkat, Hipertensi derajat 1, Hipertensi derajat 2; D31). Kategori selalu bersama label teks. Hex dan rasio kontras di DESIGN.md.
 - **Navigasi:** bottom nav 5 item (Beranda, Riwayat, Catat di tengah sebagai aksi utama, Pengingat, Akun) dengan label teks di bawah ikon; side rail di desktop. Item hanya dirender jika halamannya sudah ada (R-24). Halaman Profil dijangkau dari ProfileSwitcher ("Kelola profil") dan Akun. Halaman Admin dijangkau dari Akun, hanya untuk admin.
 - **State wajib per tampilan data (teks dari PRD §6):**
 
@@ -385,7 +390,7 @@ Suggested skills (tidak terpasang):
 | Analisis AI | "Analisis butuh minimal 5 pengukuran. Saat ini: <n>." | "Membuat analisis…" | "Analisis AI sedang tidak tersedia. Coba lagi nanti." + analisis terakhir tetap tampil |
 | Riwayat | "Tidak ada pengukuran di rentang ini." + "Lihat semua" | skeleton daftar | `error.tsx` |
 | Ekspor | "Unduh PDF" nonaktif + "Tidak ada data di rentang ini." | "Menyiapkan PDF…" | pesan gagal + "Coba lagi" |
-| Pengingat | "Belum ada pengingat. Konsensus PERHI menganjurkan ukur pagi (1 jam setelah bangun) dan malam (sebelum tidur)." + "Tambah pengingat pagi dan malam" | skeleton daftar | `error.tsx` |
+| Pengingat | "Belum ada pengingat. Pedoman hipertensi menganjurkan ukur pagi (1 jam setelah bangun) dan malam (sebelum tidur)." + "Tambah pengingat pagi dan malam" | skeleton daftar | `error.tsx` |
 | Catat | form kosong | "Menyimpan…" | "Gagal menyimpan. Coba lagi." + "Coba lagi"; banner offline |
 | Profil | (minimal 1 profil selalu ada) | skeleton daftar | `error.tsx` |
 | Admin | daftar berisi minimal admin sendiri | skeleton tabel | `error.tsx` |
@@ -406,7 +411,7 @@ Target WCAG 2.2 AA (PRD §3). Aturan dan cara cek:
 | Kategori tidak pernah hanya warna (selalu label teks) | Review + axe |
 | Setiap field punya `<label for>` terlihat; hint dan error lewat `aria-describedby`; `aria-invalid` hanya setelah interaksi | axe + review |
 | Validasi saat `blur` (jika diubah) dan `submit`; hapus error saat `input`; fokus ke field invalid pertama saat submit | `e2e/catat.spec.ts` |
-| Pilihan 2 sampai 5 opsi memakai radio (Periode, Lengan, Sudah minum obat, Jenis kelamin, Tema) | Review |
+| Pilihan 2 sampai 5 opsi memakai radio (Periode, Lengan, Sebelum/Sesudah minum obat, Jenis kelamin, Tema); "Saya minum obat tensi" adalah kotak centang yang membuka radio | Review |
 | `autocomplete`: `username`, `current-password`, `new-password`; username `autocapitalize="none" autocorrect="off" spellcheck="false"` | Review |
 | Semua kontrol bisa Tab, aktif Enter/Space, dialog tutup Escape; `:focus-visible` ≥ 3:1; tanpa `outline: none` tanpa pengganti | Uji keyboard manual per fase; axe |
 | Modal memakai `<dialog>` + `showModal()`, `aria-labelledby` ke judul, `autofocus` pada aksi aman di dialog hapus | `e2e/riwayat.spec.ts` Escape menutup |
@@ -435,7 +440,7 @@ Angka yang tidak diukur ditulis "not measured", tidak pernah ditebak.
 ### 5.6 Testing Strategy
 
 **Unit test (Vitest `unit`, tanpa jaringan), memakai nilai contoh PRD:**
-- `lib/bp.test.ts`: kategori 129/84 Normal, 130/80 Normal-tinggi, 120/85 Normal-tinggi, 140/70 Derajat 1, 135/90 Derajat 1, 160/90 Derajat 2, 150/100 Derajat 2; `isVeryHigh` 179/109 false, 180/90 true, 120/110 true; `defaultPeriod` 02.59 malam, 03.00 pagi, 11.59 pagi, 12.00 lainnya, 16.59 lainnya, 17.00 malam; sesi jarak 10 menit satu sesi, 11 menit dua sesi; pembuangan hari pertama; batas 3 hari (2 hari tidak cukup, 3 cukup); pembulatan rerata; status 134/84 di bawah, 135/80 di atas, 130/85 di atas; ringkasan min, maks, jumlah, rerata nadi, rerata tekanan nadi; selisih SYS > 10 dalam sesi.
+- `lib/bp.test.ts`: kategori (D31) 119/69 Normal, 120/60 Meningkat, 110/70 Meningkat, 139/89 Meningkat, 140/70 Derajat 1, 135/90 Derajat 1, 160/90 Derajat 2, 150/100 Derajat 2; `isVeryHigh` 179/109 false, 180/90 true, 120/110 true; `defaultPeriod` 02.59 malam, 03.00 pagi, 11.59 pagi, 12.00 lainnya, 16.59 lainnya, 17.00 malam; sesi jarak 10 menit satu sesi, 11 menit dua sesi; pembuangan hari pertama; batas 3 hari (2 hari tidak cukup, 3 cukup); pembulatan rerata; status rerata (D31) 119/69 normal, 120/60 dan 110/70 di atas normal, 134/84 di atas normal, 135/70 dan 120/85 di atas batas; ringkasan min, maks, jumlah, rerata nadi, rerata tekanan nadi; selisih SYS > 10 dalam sesi.
 - `lib/profile.test.ts`: umur sehari sebelum dan pada hari ulang tahun, lahir 29 Februari pada tahun bukan kabisat; IMT 170 cm 65 kg = 22,5; label IMT 18,4 / 18,5 / 22,9 / 23,0 / 25,0 / 25,1; `nicknameFromFullName`; `parseDecimal` koma dan titik.
 - `lib/schemas.test.ts`: batas reading (49/50, 299/300, SYS = DIA ditolak), waktu > now + 5 menit ditolak, catatan 501 karakter ditolak, pesan error berbahasa Indonesia.
 - `lib/auth.test.ts`: normalisasi username (trim, lowercase), regex, email sintetis, `safeNext` (`/riwayat` ok, `//evil.com`, `https://evil.com`, `/\evil` ditolak).
@@ -445,6 +450,7 @@ Angka yang tidak diukur ditulis "not measured", tidak pernah ditebak.
 - `lib/gemini.test.ts`: skema menolak output tidak valid; system instruction memuat aturan wajib PRD §9.
 - `lib/report.test.ts`, `lib/chart-geometry.test.ts`: "Tidak diisi", nama file slug, baris tabel, skala titik.
 - `lib/password.test.ts`: < 8 ditolak, sama dengan lama ditolak, password umum ditolak.
+- `lib/panduan-content.test.ts`: contoh nilai tiap baris tabel kategori menghasilkan kategori yang sama lewat `bpCategory()`; tiap topik bagian Rujukan klinis punya sumber (dokumen, tabel atau bab, halaman) tidak kosong; seluruh teks lolos daftar terlarang (nama dan golongan obat, pola dosis `\d\s?mg`, "Anda hipertensi"); kata umum "obat" lolos.
 
 **Integration test (Vitest `db`, Supabase lokal):**
 - `tests/db/rls.test.ts`: 2 user untuk setiap tabel dan operasi; admin tidak bisa membaca `profiles`, `readings`, `ai_insights` akun lain; update kolom `role` ditolak.
@@ -452,7 +458,7 @@ Angka yang tidak diukur ditulis "not measured", tidak pernah ditebak.
 - `tests/db/auth.test.ts`: pesan login salah, akun nonaktif, throttle, sign-up ditolak.
 - `tests/db/readings.test.ts`, `profiles.test.ts`, `reminders.test.ts`, `cron.test.ts`, `ai-insight.test.ts`, `password.test.ts`, `admin.test.ts`: fungsi `lib/data/*` dengan client user nyata; Gemini dan web-push di-inject sebagai fungsi palsu.
 
-**E2E (Playwright, Chromium 360x800 dan WebKit iPhone):** `e2e/login.spec.ts`, `catat.spec.ts`, `riwayat.spec.ts`, `profil.spec.ts`, `beranda.spec.ts`, `ekspor.spec.ts`, `pengingat.spec.ts`, `pwa.spec.ts`, `ai.spec.ts` (Gemini dipalsukan lewat env `GEMINI_FAKE=1` hanya di mode test; ditolak saat `NODE_ENV=production`), `ganti-password.spec.ts`, `admin.spec.ts`, `a11y.spec.ts`, `headers.spec.ts`.
+**E2E (Playwright, Chromium 360x800 dan WebKit iPhone):** `e2e/login.spec.ts`, `catat.spec.ts`, `riwayat.spec.ts`, `profil.spec.ts`, `beranda.spec.ts`, `ekspor.spec.ts`, `pengingat.spec.ts`, `pwa.spec.ts`, `ai.spec.ts` (Gemini dipalsukan lewat env `GEMINI_FAKE=1` hanya di mode test; ditolak saat `NODE_ENV=production`), `ganti-password.spec.ts`, `admin.spec.ts`, `panduan.spec.ts`, `a11y.spec.ts`, `headers.spec.ts`.
 
 **Manual dan perangkat nyata:** push Android + iPhone 3 hari (T6.13), install PWA (T6.12), performa PDF (T5.7), waktu catat (T2.13), TalkBack/VoiceOver (T9.3).
 
@@ -800,14 +806,24 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 - [x] `npm run verify`, `npm run test:db`, `npm run test:e2e` exit 0
 - [x] Semua AC US4 dicentang dengan bukti
 - [x] `ponytail:ponytail-review`; antislop Delivery Gate + checklist companion; cek `modern-web-guidance` (`dialog`, `forms`)
-- [ ] Preview deploy: buat profil "Bapak", catat untuk Bapak, pindah ke profil sendiri, data terpisah, tutup dan buka ulang tetap di profil terakhir
+- [x] Preview deploy: buat profil "Bapak", catat untuk Bapak, pindah ke profil sendiri, data terpisah, tutup dan buka ulang tetap di profil terakhir (deviasi: produksi, bukan Preview; lihat log)
 
 ### Phase 4: Dasbor
 
-**Goal:** Beranda menampilkan grafik tren, rerata tensi rumah sesuai PERHI 2021, dan ringkasan statistik per profil.
-**Covers:** US5; D8, D9.
+**Goal:** Chip kategori mengikuti PNPK 2026, lalu Beranda menampilkan grafik tren, rerata tensi rumah, dan ringkasan statistik per profil.
+**Covers:** US2 (chip kategori, waktu ukur terhadap obat), US5; D8, D9, D31, D32.
 **Entry:** Exit gate fase 3 lolos.
 
+- [ ] **T4.0** Klasifikasi kategori PNPK 2026 (D31) · Size S
+  - Files: `lib/bp.ts`, `lib/bp.test.ts`, `components/readings/bp-category-chip.tsx`, `app/globals.css`, `DESIGN.md`, `e2e/catat.spec.ts`
+  - Refs: PRD §6 Kategori per pengukuran (v1.2), §13 US2 chip, US5 unit test batas kategori; rencana D31; [referensi-pnpk-hipertensi-2026.md](../referensi-pnpk-hipertensi-2026.md) A1
+  - Skills: `superpowers:test-driven-development`, `antislop-copywriting`, `antislop-human`
+  - Verify: test diubah dulu dan gagal, lalu lolos: `npm test -- lib/bp.test.ts` dengan nilai D31 di 5.6; `BpCategory` = `normal | meningkat | derajat-1 | derajat-2`, label "Meningkat"; `isVeryHigh` tidak berubah; tooltip chip "Acuan klasifikasi klinik PNPK Hipertensi 2026. Satu kali ukur bukan diagnosis."; token `cat-meningkat` di `globals.css` dan DESIGN.md (hex sama, kontras tidak berubah); `grep -rn "normal-tinggi" app components lib e2e DESIGN.md` kosong; `npx playwright test e2e/catat.spec.ts` lolos; `npm run verify` exit 0.
+- [ ] **T4.0b** Waktu ukur terhadap obat (D32) · Size M
+  - Files: `supabase/migrations/<timestamp>_0003_medication_timing.sql`, `lib/database.types.ts`, `lib/schemas.ts`, `lib/schemas.test.ts`, `lib/data/readings.ts`, `lib/actions/readings.test.ts`, `components/readings/reading-form.tsx`, `components/readings/measurement-guide.tsx`, `app/(app)/catat/page.tsx`, `app/(app)/riwayat/[id]/edit/page.tsx`, `tests/db/readings.test.ts`, `e2e/catat.spec.ts`
+  - Refs: PRD §6 Catat, Panduan ukur; §8 `Reading.medicationTiming`; §13 US2 "kotak centang Saya minum obat tensi"; rencana D32, R41; [referensi-pnpk-hipertensi-2026.md](../referensi-pnpk-hipertensi-2026.md) A3 dan C2
+  - Skills: `superpowers:test-driven-development`, `postgres-pro`, `modern-web-guidance:modern-web-guidance`, `antislop-ui`, `antislop-human`, `antislop-copywriting`
+  - Verify: migrasi forward-only (tanpa mengubah `0001`); `tests/db/readings.test.ts` gagal dulu lalu lolos: `'sebelum'` dan `'sesudah'` diterima, `'lain'` ditolak oleh check, baris lama `medication_taken = true` menjadi `'sesudah'` dan `false` menjadi `null` (uji backfill di database kosong dengan baris contoh sebelum migrasi); `npm run test:db` exit 0; `lib/schemas.ts`: centang aktif tanpa pilihan ditolak dengan pesan "Pilih sebelum atau sesudah minum obat.", centang nonaktif menghasilkan `null`; `npm test -- lib/schemas.test.ts lib/actions/readings.test.ts` lolos; di form, mengganti centang menjadi nonaktif mengosongkan pilihan; form ubah (Riwayat) menampilkan centang dan pilihan dari data; `MEASUREMENT_STEPS` memuat "Pagi: 1 jam setelah bangun, sebelum sarapan. Malam: sebelum tidur." dan kalimat tentang kotak centang obat, tanpa urutan wajib; `grep -rn "medicationTaken\|medication_taken" app components lib tests e2e` kosong (kecuali migrasi lama); `npx playwright test e2e/catat.spec.ts` lolos; `npm run verify` exit 0; Delivery Gate PASS.
 - [ ] **T4.1** `lib/bp.ts` bagian 2: sesi, HBPM, statistik · Size M
   - Files: `lib/bp.ts`, `lib/bp.test.ts`
   - Refs: PRD §6 Rerata tensi rumah, Sesi pengukuran; §13 US5 unit test sesi, hari pertama, batas 3 hari; rencana D8, D9
@@ -827,7 +843,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
   - Files: `components/dashboard/home-bp-card.tsx`, `components/dashboard/stats-summary.tsx`
   - Refs: PRD §6 Kartu "Rerata tensi rumah", Ringkasan; §13 US5
   - Skills: `dataviz`, `modern-web-guidance:modern-web-guidance`, `antislop`, `antislop-ui`, `antislop-copywriting`
-  - Verify: rerata pagi, malam, gabungan; data kurang menampilkan persis "Butuh pengukuran minimal 3 hari (dianjurkan 7 hari) untuk rerata tensi rumah."; status persis "Di bawah batas tensi rumah (135/85)" atau "Di atas batas tensi rumah (135/85). Bawa data ini ke dokter."; ringkasan min, maks, jumlah, rerata nadi, rerata tekanan nadi.
+  - Verify: rerata pagi, malam, gabungan; data kurang menampilkan persis "Butuh pengukuran minimal 3 hari (dianjurkan 7 hari) untuk rerata tensi rumah."; status persis salah satu dari tiga teks PRD §6 (D31): "Di bawah batas tensi rumah (135/85). Dalam rentang normal.", "Di bawah batas tensi rumah (135/85), tetapi di atas normal. Terus pantau.", atau "Di atas batas tensi rumah (135/85). Bawa data ini ke dokter."; ringkasan min, maks, jumlah, rerata nadi, rerata tekanan nadi.
 - [ ] **T4.5** Rakit Beranda dengan state lengkap · Size M
   - Files: `app/(app)/page.tsx`, `app/(app)/loading.tsx`, `app/(app)/error.tsx`, `e2e/beranda.spec.ts`
   - Refs: PRD §6 Beranda, Loading state; §13 US5 "Empty state dan skeleton loading sesuai Section 6"
@@ -865,7 +881,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
   - Files: `components/export/report-document.tsx`
   - Refs: PRD §13 US7 isi PDF, keterangan kategori, footer, hitam-putih
   - Skills: `dataviz`, `antislop-copywriting`
-  - Verify: halaman 1 berisi Data Pasien, Rerata Tensi Rumah (HBPM), rentang tanggal, tanggal cetak, ringkasan, grafik SYS/DIA (`Svg` dari T5.2); tabel (tanggal, jam, periode, lengan, SYS, DIA, PULSE, kategori, sudah minum obat, catatan) dengan header berulang; teks "Kategori: klasifikasi TD klinik, Tabel 1 Konsensus PERHI 2021." di bawah tabel; footer setiap halaman berisi nomor halaman dan "Dicatat mandiri oleh pasien menggunakan TensiKami. Bukan hasil pemeriksaan klinik."; kategori berupa teks; angka kolom rata kanan (react-pdf tidak mendukung `tnum`, lihat R17); PDF contoh dari data seed dibuka tanpa error.
+  - Verify: halaman 1 berisi Data Pasien, Rerata Tensi Rumah (HBPM), rentang tanggal, tanggal cetak, ringkasan, grafik SYS/DIA (`Svg` dari T5.2); tabel (tanggal, jam, periode, lengan, SYS, DIA, PULSE, kategori, waktu ukur terhadap obat ("Sebelum obat", "Sesudah obat", "-"), catatan) dengan header berulang; teks "Kategori: klasifikasi TD klinik, Tabel 1 Konsensus PERHI 2021." di bawah tabel; footer setiap halaman berisi nomor halaman dan "Dicatat mandiri oleh pasien menggunakan TensiKami. Bukan hasil pemeriksaan klinik."; kategori berupa teks; angka kolom rata kanan (react-pdf tidak mendukung `tnum`, lihat R17); PDF contoh dari data seed dibuka tanpa error.
 - [ ] **T5.5** Render di Web Worker, unduh, dan share · Size M
   - Files: `components/export/pdf.worker.ts`, `components/export/export-form.tsx`
   - Refs: PRD §6 Flow ekspor "diunduh atau dibuka lewat share sheet", §13 US7 "tanpa freeze UI lebih dari 1 detik"; rencana D17
@@ -1062,6 +1078,40 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 - [ ] `owasp-security` review + `sentry-security-review` atas aksi admin dan ganti password; `ponytail:ponytail-review`; antislop Delivery Gate + checklist companion
 - [ ] Preview deploy: admin membuat akun, user login dengan password sementara, dipaksa ganti, admin menonaktifkan, login berikutnya ditolak
 
+### Phase 8B: Panduan
+
+**Goal:** Pengguna membaca panduan singkat cara memakai TensiKami dan ringkasan rujukan klinis (PNPK 2026, dilengkapi PERHI 2021) beserta sumbernya, tanpa meninggalkan aplikasi.
+**Covers:** US12; D30; PRD §6 Panduan.
+**Entry:** Exit gate fase 8 lolos, supaya bagian "Cara pakai" menjelaskan fitur yang benar-benar ada. Bagian Konsensus (T8B.1 topik B, T8B.2, T8B.3) tidak bergantung fase lain; owner boleh memajukan fase ini setelah fase 4 selesai dan menyelesaikan topik "Cara pakai" yang fiturnya belum ada di fase 8B. Nama "8B" dipilih supaya nomor T9.x dan entri log lama tidak berubah.
+**Batches:** none
+
+- [ ] **T8B.1** Isi Panduan dan checklist ukur satu sumber · Size M
+  - Files: `lib/panduan-content.ts`, `lib/panduan-content.test.ts`, `components/readings/measurement-guide.tsx`, `lib/bp.ts` (ekspor teks status HBPM jika belum diekspor di T4.4)
+  - Refs: PRD §6 Panduan (A dan B), §8 Panduan, §13 US12 (satu sumber checklist, tabel kategori, sumber tiap topik, kata terlarang); [referensi-pnpk-hipertensi-2026.md](../referensi-pnpk-hipertensi-2026.md) A1 sampai A6, A8, A10; [referensi-konsensus-perhi-2021.md](../referensi-konsensus-perhi-2021.md) A6 (alkohol); [referensi-inash-2024-hipertensi-resisten.md](../referensi-inash-2024-hipertensi-resisten.md) A2 (tabel manset)
+  - Skills: `superpowers:test-driven-development`, `antislop-copywriting`
+  - Verify: `lib/panduan-content.ts` mengekspor topik bagian A dan B (`id`, judul, isi, sumber `{ dokumen, bab, halaman }` untuk bagian B) dan `MEASUREMENT_STEPS` (teks sama persis dengan `STEPS` di `MeasurementGuide`, yang sekarang mengimpornya); kalimat status HBPM di topik `tensi-rumah` diimpor dari konstanta yang dipakai `HomeBpCard`; isi bagian B hanya dari bagian A referensi, tidak dari bagian B referensi (obat, risiko, ABPM); `npm test -- lib/panduan-content.test.ts` lolos dengan kasus di 5.6; `npm test -- lib/bp.test.ts` tetap lolos; `npx playwright test e2e/catat.spec.ts` lolos (panel Panduan ukur tidak berubah).
+- [ ] **T8B.2** GuideSection dan GuideLink · Size S
+  - Files: `components/panduan/guide-section.tsx`, `components/panduan/guide-link.tsx`
+  - Refs: PRD §7 GuideSection, GuideLink; §10 "Bagian Panduan yang dibuka"; §13 US12 topik bisa dilipat, anchor membuka topik, tanpa JavaScript tetap terbaca
+  - Skills: `modern-web-guidance:modern-web-guidance` (guide untuk `<details>` dan navigasi anchor), `antislop`, `antislop-ui`, `antislop-human`, `react-expert`
+  - Verify: `GuideSection` = `<details id>` native dengan `<summary>` min-h 48px, fokus terlihat, baris sumber di bawah isi; client code sekecil mungkin (hanya membuka `<details>` yang cocok dengan `location.hash` saat mount dan `hashchange`); `GuideLink` = `<Link href="/panduan#<id>">` berlabel "Pelajari" dengan `aria-label` yang menyebut topik; typecheck dan lint exit 0.
+- [ ] **T8B.3** Halaman Panduan · Size M
+  - Files: `app/(app)/panduan/page.tsx`, `e2e/panduan.spec.ts`, `e2e/a11y.spec.ts`
+  - Refs: PRD §6 Panduan, §13 US12 (login, dua bagian, daftar isi, tabel kategori, penutup, 360px, tanpa JS)
+  - Skills: `modern-web-guidance:modern-web-guidance` (`accessibility`, tabel responsif), `antislop`, `antislop-ui`, `antislop-human`, `antislop-layoutmobile`, `antislop-copywriting`, `react-expert`
+  - Verify: Server Component tanpa fetch data; metadata title "Panduan · TensiKami"; dua bagian "Cara pakai TensiKami" dan "Rujukan klinis" dengan daftar isi bertautan; tabel kategori dirender dari `BP_CATEGORY_LABELS`, terbaca di 360px tanpa scroll horizontal; penutup persis "TensiKami adalah alat bantu mencatat, bukan alat diagnosis. Keputusan pengobatan ada di dokter."; `e2e/panduan.spec.ts`: tanpa sesi ke `/login?next=/panduan`; hash `#kategori` membuka topik; tanpa JavaScript (`javaScriptEnabled: false`) semua isi topik ada di DOM dan terbaca; 360px tanpa scroll horizontal; `/panduan` masuk daftar halaman di `e2e/a11y.spec.ts` dengan 0 pelanggaran serious/critical di kedua tema; Delivery Gate PASS.
+- [ ] **T8B.4** Pintu masuk dan tautan "Pelajari" · Size S
+  - Files: `app/(app)/akun/page.tsx`, `components/readings/bp-category-chip.tsx`, `components/dashboard/home-bp-card.tsx`, `components/readings/measurement-guide.tsx`, `e2e/akun.spec.ts`, `e2e/panduan.spec.ts`
+  - Refs: PRD §6 Navigasi (Panduan tanpa item bottom nav), Akun, tautan "Pelajari"; §13 US12 tautan di Akun dan tiga "Pelajari"
+  - Skills: `modern-web-guidance:modern-web-guidance`, `antislop-ui`, `antislop-human`, `antislop-copywriting`
+  - Verify: Akun punya tautan "Panduan" (gaya `btn btn-secondary`, sama dengan "Kelola profil"); `BottomNav` tidak berubah; popover chip menautkan ke `#kategori`, `HomeBpCard` ke `#tensi-rumah`, panel Panduan ukur ke `#cara-ukur`; e2e: klik Akun lalu Panduan membuka `/panduan`, klik "Pelajari" dari popover chip membuka topik Kategori; `npm run verify` exit 0; Delivery Gate PASS.
+
+**Exit gate** (all must pass and be logged):
+- [ ] `npm run verify` dan `npm run test:e2e` exit 0 (tanpa perubahan DB, `npm run test:db` tidak wajib)
+- [ ] Semua AC US12 dicentang dengan bukti, kecuali tinjauan dokter (dibawa ke T9.7)
+- [ ] `ponytail:ponytail-review`; antislop Delivery Gate + checklist companion (termasuk Copywriting atas seluruh teks Panduan); cek `modern-web-guidance` (`accessibility`); owner membaca seluruh teks Panduan dan membandingkan 3 klaim angka (kategori, 135/85, 3 hari) dengan PDF PNPK 2026
+- [ ] Deploy: buka `/panduan` di HP 360px dari Akun, klik tiga tautan "Pelajari", semua membuka topik yang benar
+
 ### Phase 9: Hardening & Release
 
 **Goal:** TensiKami dirilis ke keluarga dengan keamanan, aksesibilitas, performa, dan pemulihan data yang terverifikasi.
@@ -1102,12 +1152,12 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
   - Files: `.claude/docs/devplan/devplan-tensikami.md` (log, bagian 9)
   - Refs: PRD §14 Open Questions, §15 Sign-off, Next steps 1 dan 6
   - Skills: `superpowers:verification-before-completion`
-  - Verify: jawaban owner dicatat untuk R5 (nama final), R6 (logo; jika disetujui, ganti ikon placeholder), R7 (chip kategori dikonfirmasi 1 dokter), R8 (interpretasi hari pertama), R9 (konsensus PERHI lebih baru), contoh PDF ditunjukkan ke dokter dan revisi format dicatat.
+  - Verify: jawaban owner dicatat untuk R5 (nama final), R6 (logo; jika disetujui, ganti ikon placeholder), R7 (chip kategori dikonfirmasi 1 dokter), R8 (interpretasi hari pertama), R9 (cek ulang pedoman Kemenkes atau PERHI yang lebih baru dari PNPK 2026), R37 (dokter meninjau teks Panduan bagian Rujukan klinis, revisi dicatat dan diterapkan di `lib/panduan-content.ts`), contoh PDF ditunjukkan ke dokter dan revisi format dicatat.
 - [ ] **T9.8** Rilis produksi dan smoke test · Size S
   - Files: `README.md` (bagian Release checklist)
   - Refs: PRD §15 MVP scope
   - Skills: `run`, `superpowers:verification-before-completion`
-  - Verify: checklist: env Production lengkap; Supabase Auth Site URL = domain produksi; sign-up mati (tes T0.6 ke produksi); Vault `reminders_url` ke domain produksi; `GEMINI_FAKE` tidak ada; smoke test login, catat, riwayat, profil, dasbor, ekspor, pengingat, AI, admin di HP; hasil di log.
+  - Verify: checklist: env Production lengkap; Supabase Auth Site URL = domain produksi; sign-up mati (tes T0.6 ke produksi); Vault `reminders_url` ke domain produksi; `GEMINI_FAKE` tidak ada; smoke test login, catat, riwayat, profil, dasbor, ekspor, pengingat, AI, admin, panduan di HP; hasil di log.
 - [ ] **T9.9** Pantau pause Supabase 7 hari · Size S
   - Files: `.claude/docs/devplan/devplan-tensikami.md` (log)
   - Refs: PRD §14 Risk "Pantau di minggu pertama"
@@ -1138,8 +1188,8 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 | US2 | Validasi SYS 50 sampai 299, DIA 30 sampai 200, PULSE 30 sampai 200, SYS > DIA, pesan per field | T2.2, T2.5, T0.7 | `lib/schemas.test.ts`, `tests/db/constraints.test.ts` |
 | US2 | Opsi lanjutan tertutup: manset OK, detak tidak teratur, catatan ≤ 500 | T2.6 | `e2e/catat.spec.ts` |
 | US2 | Periode otomatis dari jam dan bisa diubah | T2.1, T2.6 | `lib/bp.test.ts`, `e2e/catat.spec.ts` |
-| US2 | Opsi lanjutan berisi Lengan dan Sudah minum obat tensi | T2.6 | `e2e/catat.spec.ts` |
-| US2 | Chip kategori saat SYS dan DIA valid, dengan info "Acuan klasifikasi klinik" | T2.1, T2.6 | `lib/bp.test.ts`, `e2e/catat.spec.ts` |
+| US2 | Opsi lanjutan berisi Lengan dan kotak centang "Saya minum obat tensi" dengan pilihan Sebelum / Sesudah (D32) | T2.6, T4.0b | `e2e/catat.spec.ts` |
+| US2 | Chip kategori saat SYS dan DIA valid, dengan info "Acuan klasifikasi klinik" (kategori D31) | T2.1, T2.6, T4.0 | `lib/bp.test.ts`, `e2e/catat.spec.ts` |
 | US2 | Panduan ukur terbuka di 3 kunjungan pertama | T2.7 | `e2e/catat.spec.ts` |
 | US2 | Toast dengan aksi "Catat pengukuran ke-2" (profil, periode, lengan sama, +1 menit) | T2.8 | `e2e/catat.spec.ts` |
 | US2 | Selisih SYS > 10 mmHg di sesi menampilkan saran ukur sekali lagi | T2.8, T4.1 | `lib/bp.test.ts`, `e2e/catat.spec.ts` |
@@ -1172,9 +1222,11 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 | US5 | Grafik memplot nilai sesi, tooltip menyebut jumlah pengukuran | T4.1, T4.3 | `lib/bp.test.ts`, `e2e/beranda.spec.ts` |
 | US5 | Kartu rerata pagi, malam, gabungan tanpa hari pertama | T4.1, T4.4 | `lib/bp.test.ts` |
 | US5 | < 3 hari setelah hari pertama dibuang: pesan, bukan angka | T4.1, T4.4 | `lib/bp.test.ts`, `e2e/beranda.spec.ts` |
-| US5 | Gabungan ≥ 135 atau ≥ 85: "Di atas batas tensi rumah (135/85). Bawa data ini ke dokter." | T4.1, T4.4 | `lib/bp.test.ts`, `e2e/beranda.spec.ts` |
+| US5 | Status rerata tiga tingkat: < 120/70, 120/70 sampai < 135/85, ≥ 135/85 ("Di atas batas tensi rumah (135/85). Bawa data ini ke dokter.") | T4.1, T4.4 | `lib/bp.test.ts`, `e2e/beranda.spec.ts` |
+| US5 | Unit test status rerata (119/69, 120/60, 110/70, 134/84, 135/70, 120/85) | T4.1 | `lib/bp.test.ts` |
 | US5 | Ringkasan min, maks, jumlah, rerata nadi, rerata tekanan nadi | T4.1, T4.4 | `lib/bp.test.ts` |
-| US5 | Unit test batas kategori (7 nilai PRD) | T2.1 | `lib/bp.test.ts` |
+| US2 | Form ubah menampilkan centang dan pilihan dari data tersimpan | T4.0b | `e2e/catat.spec.ts` |
+| US5 | Unit test batas kategori (8 nilai PRD v1.2) | T2.1, T4.0 | `lib/bp.test.ts` |
 | US5 | Unit test sesi 10 vs 11 menit, hari pertama, batas 3 hari | T4.1 | `lib/bp.test.ts` |
 | US5 | Empty state dan skeleton sesuai Section 6 | T4.5 | `e2e/beranda.spec.ts` |
 | US5 | Grafik terbaca di 360px tanpa scroll horizontal | T4.3 | `e2e/beranda.spec.ts` |
@@ -1225,6 +1277,20 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 | US11 | Admin tidak bisa melihat profil atau pengukuran akun lain | T0.9, T8.7 | `tests/db/rls.test.ts`, `e2e/admin.spec.ts` |
 | US11 | Admin tidak bisa menonaktifkan dirinya sendiri | T8.6 | `tests/db/admin.test.ts` |
 | US11 | `SUPABASE_SECRET_KEY` hanya di `lib/supabase/admin.ts` dengan `server-only` | T0.4, T0.10 | `npm run check:bundle`, uji build gagal T0.10 |
+| US12 | Akun punya tautan "Panduan"; bottom nav tetap 5 item | T8B.4 | `e2e/akun.spec.ts`, `e2e/panduan.spec.ts` |
+| US12 | `/panduan` tanpa sesi ke `/login?next=/panduan` | T8B.3 | `e2e/panduan.spec.ts` |
+| US12 | Dua bagian dengan daftar isi ke tiap topik | T8B.1, T8B.3 | `e2e/panduan.spec.ts` |
+| US12 | Topik bisa dilipat, anchor membuka topik | T8B.2, T8B.3 | `e2e/panduan.spec.ts` |
+| US12 | Tabel kategori memakai `BP_CATEGORY_LABELS`, sama dengan `bpCategory()` | T8B.1, T8B.3 | `lib/panduan-content.test.ts` |
+| US12 | Topik tensi rumah: 135/85, pagi dan malam, hari pertama dibuang, ≥ 3 hari, teks status sama dengan kartu | T8B.1 | `lib/panduan-content.test.ts` |
+| US12 | Checklist cara ukur satu sumber dengan panel Panduan ukur | T8B.1 | `lib/panduan-content.test.ts`, `e2e/catat.spec.ts` |
+| US12 | Tiap topik Rujukan klinis menulis dokumen, tabel atau bab, dan halaman | T8B.1 | `lib/panduan-content.test.ts` |
+| US12 | Tanpa nama atau golongan obat, dosis, atau "Anda hipertensi" | T8B.1 | `lib/panduan-content.test.ts` |
+| US12 | Penutup "alat bantu mencatat, bukan alat diagnosis" | T8B.3 | `e2e/panduan.spec.ts` |
+| US12 | Tiga tautan "Pelajari" ke anchor yang benar | T8B.4 | `e2e/panduan.spec.ts` |
+| US12 | 360px tanpa scroll horizontal, teks ≥ 17px, axe 0 serius di kedua tema | T8B.3, T9.3 | `e2e/panduan.spec.ts`, `e2e/a11y.spec.ts` |
+| US12 | Terbaca tanpa JavaScript | T8B.2, T8B.3 | `e2e/panduan.spec.ts` |
+| US12 | Bagian Rujukan klinis ditinjau 1 dokter | T9.7 | log T9.7 (R37) |
 
 ---
 
@@ -1238,10 +1304,10 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 | R4 | Open question | PRD AC US9 menulis "Lighthouse PWA installability lolos", padahal Lighthouse 12+ menghapus kategori PWA. Owner memilih DevTools + install nyata (D23) | Fase 6 | Owner memperbarui PRD | Jalankan `prd-maker` untuk mengganti AC US9 sebelum fase 6 |
 | R5 | Resolved | Nama final aplikasi (PRD §14): TensiKami, diputuskan owner 2026-11-27 karena nama "tensiku" di Vercel sudah terpakai | tidak ada | Owner | Selesai |
 | R6 | Open question | Logo dan ikon app (PRD §14). Ikon PWA sekarang placeholder | Rilis (T9.7) | Owner / Design | Tetap wordmark + placeholder sampai owner memberi konsep; ganti 3 file ikon saat disetujui |
-| R7 | Open question | Chip kategori Tabel 1 per pengukuran rumah, atau cukup status HBPM? (PRD §14) | Rilis (T9.7) | Owner + 1 dokter | Tampilkan sesuai PRD dengan info "Satu kali ukur bukan diagnosis"; ubah hanya jika dokter menolak |
+| R7 | Open question | Chip kategori (D31) per pengukuran rumah, atau cukup status HBPM? (PRD §14) | Rilis (T9.7) | Owner + 1 dokter | Tampilkan sesuai PRD dengan info "Satu kali ukur bukan diagnosis"; ubah hanya jika dokter menolak |
 | R8 | Open question | Interpretasi "hari pertama diabaikan" untuk pencatatan terus-menerus (PRD §14) | Rilis (T9.7) | Owner + dokter | Implementasi sesuai PRD (buang hari pertama di setiap rentang); konfirmasi saat menunjukkan PDF ke dokter |
-| R9 | Open question | Adakah konsensus PERHI lebih baru dari 2021? (PRD §14) | Rilis (T9.7) | Owner | Cek situs PERHI sebelum rilis; jika ada, jalankan `prd-maker` sync |
-| R10 | Assumption (resolved) | PRD §14: Tabel 1 ">160" dan ">100". Dicek di PDF halaman 16 (cetak hal. 5): simbol `>` bergaris bawah, artinya ≥. Baris Normal tercetak "85" tanpa "<" (salah cetak; ISH 2020 memakai < 85) | tidak ada | Penyusun rencana, 2026-11-27 | Pakai ≥ 160 / ≥ 100 dan < 85 sesuai PRD; tidak perlu tindakan |
+| R9 | Resolved (2026-11-29) | Acuan lebih baru dari PERHI 2021: PNPK Hipertensi Dewasa 2026 (KMK 303/2026). Menjadi acuan utama (PRD v1.2, D31) | Rilis (T9.7) | Owner | Sebelum rilis, cek ulang JDIH Kemenkes dan situs PERHI untuk edisi yang lebih baru |
+| R10 | Assumption (resolved, tidak relevan sejak D31) | PRD §14: Tabel 1 ">160" dan ">100". Dicek di PDF halaman 16 (cetak hal. 5): simbol `>` bergaris bawah, artinya ≥. Baris Normal tercetak "85" tanpa "<" (salah cetak; ISH 2020 memakai < 85) | tidak ada | Penyusun rencana, 2026-11-27 | Pakai ≥ 160 / ≥ 100 dan < 85 sesuai PRD; tidak perlu tindakan |
 | R11 | Risk | Supabase Free di-pause setelah 7 hari aktivitas rendah; pengingat berhenti (PRD §14) | Fase 6, rilis | Cron memanggil API Supabase tiap menit; T9.9 | Pantau minggu pertama; restore manual dari dashboard jika ter-pause |
 | R12 | Risk | Push iOS hanya untuk PWA di Layar Utama dan bisa tertunda mode hemat daya (PRD §14) | Fase 6 | InstallGuide, T6.13 | Uji iPhone nyata 3 hari; catat keterlambatan sebagai keterbatasan iOS |
 | R13 | Risk | Kuota Gemini free tier bisa berubah tanpa pemberitahuan; RPD reset tengah malam Pasifik (PRD §14) | Fase 7 | Model dari env, cache, 5/hari/profil, error state | Cek AI Studio saat T7.7 dan setiap ganti model |
@@ -1268,6 +1334,14 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 | R34 | Tradeoff | Input offline tidak didukung di MVP (PRD §14) | tidak ada | PRD | Pertahankan |
 | R35 | Tradeoff | Pengingat lewat pg_cron + route Vercel, bukan Vercel Cron (PRD §14) | tidak ada | PRD | Pertahankan (D11) |
 | R36 | Risk | Tanpa email, lupa password bergantung admin (PRD §14) | tidak ada | README reset admin (T9.6) | Diterima untuk app keluarga |
+| R37 | Open question | Ringkasan Konsensus di Panduan (PRD §14 v1.1): apakah bahasa awamnya tepat dan aman menurut dokter, terutama 135/85, "hari pertama dibuang", kapan ke dokter | Rilis (T9.7) | Owner + 1 dokter | Terbitkan dengan sumber bab dan halaman di tiap topik dan tes kata terlarang; tunjukkan teks bersama contoh PDF; ubah hanya `lib/panduan-content.ts` jika dokter meminta revisi |
+| R38 | Assumption | Panduan memakai fase "8B" (bukan penomoran ulang) dan dikerjakan sesudah fase 8, karena bagian "Cara pakai" menjelaskan pengingat, AI, admin, dan ekspor. Penomoran ulang fase 9 akan mengubah rujukan T9.x di log append-only | Fase 8B | Penyusun rencana | Murah diubah: owner boleh memajukan fase 8B setelah fase 4 (lihat Entry fase 8B); topik fitur yang belum ada ditulis belakangan |
+| R39 | Assumption | Panduan hanya untuk pengguna login (grup `(app)`) dan tidak dibaca saat offline; pintu masuk Akun + tautan "Pelajari", bukan item bottom nav | Fase 8B | Penyusun rencana | Murah diubah; pertimbangkan item nav atau halaman publik jika pengguna baru sulit menemukannya |
+| R40 | Risk | Isi bagian Rujukan klinis bisa tertinggal dari revisi PNPK atau PERHI (terkait R9) | Rilis | Owner | Saat R9 dicek, bandingkan juga `lib/bp.ts` dan `lib/panduan-content.ts`; jika ada edisi baru, sinkronkan PRD, referensi, dan isi Panduan bersama |
+| R41 | Resolved (2026-11-29) | Ukur pagi sebelum atau sesudah minum obat? PERHI 2021: sesudah; PNPK 2026 hal. 21: sebelum. Keputusan owner: aplikasi hanya mencatat lewat kotak centang dan pilihan Sebelum / Sesudah (D32, T4.0b); teks Panduan menyebut kedua acuan | tidak ada | Owner | Selesai. Dokter tetap meninjau kalimat ini di T9.7 lewat R37 |
+| R42 | Resolved (2026-11-29) | Batas DIA 70 membuat nilai seperti 115/75 berlabel "Meningkat" di chip. Owner setuju sesuai referensi PNPK Tabel 2 (PRD §14) | tidak ada | Owner | Selesai. Penjelasan di Panduan topik Kategori ikut ditinjau dokter (R37) |
+| R44 | Risk | Migrasi D32 tidak bisa membedakan `medication_taken = false` (belum minum) dari "tidak minum obat"; keduanya menjadi `null`, sehingga data lama berisi "belum minum" hilang maknanya | T4.0b | Penyusun rencana | Terima; fitur baru dipakai sejak 2026-11, data lama sedikit; catat di log T4.0b jumlah baris `false` yang terdampak |
+| R43 | Risk | PNPK 2026 tidak konsisten di dalamnya (Tabel 1 ESC/ESH 2018, Tabel 2 ESC 2024, rangkuman Bab IV IMT 20 sampai 25) | Fase 4, 8B | Aturan pemakaian di [referensi-pnpk-hipertensi-2026.md](../referensi-pnpk-hipertensi-2026.md) bagian C | Ikuti referensi; label IMT tetap 18,5 sampai 22,9 |
 
 ---
 
@@ -1767,3 +1841,27 @@ Entry template:
   - modern-web-guidance: guide `dialog` dan `platform-controls-dismiss-dialog` dipakai (native `<dialog>` + `showModal()`, tanpa `role="dialog"`, Escape bawaan); guide `forms` tidak diambil terpisah, pola form mengikuti ReadingForm fase 2.
 - **Review:** `ponytail:ponytail-review` atas fase 3: tanpa must-fix, verdict Ship. Temuan: (1) tanggal lahir "hari ini" ditolak check DB `current_date` (UTC) antara 00.00 dan 07.00 WIB, user hanya melihat "Gagal menyimpan. Coba lagi."; hanya untuk bayi lahir hari ini, ditunda; (2) daftar profil dibaca dua kali per halaman (layout + `resolveActiveProfile`), nice to have. `ponytail:ponytail-audit` repo: tanpa must-fix; selain (1) dan (2), baris gagal di `login_attempts` tidak pernah dihapus untuk username yang tidak pernah berhasil masuk (tumbuh pelan). Antislop Delivery Gate PASS (dilaporkan di chat). modern-web-guidance: `dialog` diambil; `forms` mengikuti pola ReadingForm yang sudah dicek di fase 2.
 - **Next:** owner commit. Exit gate tersisa: uji deploy (buat profil "Bapak", catat untuk Bapak, pindah ke profil sendiri, data terpisah, tutup dan buka ulang tetap di profil terakhir).
+
+### 2026-11-29 09:00 · Phase 3 exit gate · uji deploy dan penutupan
+- **Changed:** `.claude/docs/devplan/devplan-tensikami.md` (item gate "Preview deploy" dicentang). Perbaikan di commit `5c101a9`: `app/(app)/catat/page.tsx` (`key={profile.id}` pada `CatatFlow`), `e2e/profil.spec.ts` (tes pindah profil di Catat).
+- **Evidence:** owner mengonfirmasi di chat: `supabase db push` migrasi 0002 sudah dijalankan di lokal dan remote, dan uji deploy oke di produksi `https://tensikami.vercel.app`. Temuan dari uji HP: setelah pindah profil di halaman Catat, form masih memakai `profileId` profil lama (`useForm` hanya membaca `defaultValues` saat mount), sehingga cek duplikat membaca profil lama dan simpan akan masuk ke profil yang salah. Dikonfirmasi lewat query produksi (Syakir 2 pengukuran milik owner, Annisa 0; tidak ada data salah tersimpan). Diperbaiki dengan `key`, lalu uji ulang di HP oke.
+- **Decisions / deviations:** uji deploy dilakukan di produksi, bukan Preview (sama seperti T1.8 dan fase 2). Tes e2e regresi belum terbukti gagal tanpa perbaikan, karena server lokal lama tidak bisa dihentikan di sesi itu; bukti utamanya adalah data produksi dan uji HP.
+- **Next:** Fase 3 ditutup. Mulai Fase 4 (Dasbor) dari T4.1.
+
+### 2026-11-29 10:00 · Plan · sync (versi 2)
+- **Changed:** PRD ke Draft v1.1: tambah J6, US12, bagian Panduan di §3, §6, §7, §8, §10, §12, §13, §14, §15. Rencana: header (plan versi 2), ringkasan dan tabel fase (fase 8B), D30, bagian 4 (peta skill), 5.6 (unit test dan e2e Panduan), Phase 8B (T8B.1 sampai T8B.4), T9.7 dan T9.8, bagian 8 (baris US12), bagian 9 (R37 sampai R40).
+- **Evidence:** diff dua file dokumen saja; tanpa perubahan kode, tanpa task `[x]` atau `[~]` yang diubah. Bagian 8 memuat 14 baris US12 untuk 14 AC baru PRD.
+- **Decisions / deviations:** (1) Fase baru bernama 8B, bukan penomoran ulang, karena entri log lama (append-only) merujuk T9.x. (2) Panduan setelah fase 8 karena isinya menjelaskan fitur fase 4 sampai 8; owner boleh memajukannya (R38). (3) Tanpa item bottom nav; pintu masuk Akun dan tautan "Pelajari" (R39). (4) Isi Konsensus dibatasi ke bagian A referensi; tinjauan dokter masuk T9.7 (R37). Semua asumsi ini murah diubah.
+- **Next:** mulai Fase 4 dari T4.1 (tidak berubah). T8B.1 menunggu fase 8, atau keputusan owner untuk memajukannya.
+
+### 2026-11-29 15:30 · Plan · sync (versi 3)
+- **Changed:** PRD ke Draft v1.2: acuan klinis utama PNPK Hipertensi Dewasa 2026 (§6, §9 Gemini, §12, §13, §14, §15). Rencana: header (plan versi 3), ringkasan dan tabel fase (fase 4 dan 8B), D9 (sumber), D31 baru, 5.3 (warna dan teks Pengingat), 5.6 (nilai test kategori dan status rerata), Phase 4 (T4.0 baru, Goal, Covers, Verify T4.4), Phase 8B (Goal, Refs dan Verify T8B.1, T8B.3, exit gate), T9.7, bagian 8 (US2 chip, US5 status dan nilai test, US12 sumber), bagian 9 (R7, R9 resolved, R10, R40, R41 sampai R43 baru).
+- **Evidence:** diff dua file dokumen saja; tanpa perubahan kode. Tidak ada task `[x]` atau `[~]` yang dihapus atau diubah statusnya. T2.1 dan T2.6 tetap `[x]`; perubahan kodenya dikerjakan di T4.0.
+- **Decisions / deviations:** (1) Keputusan owner 2026-11-29: opsi C1-c dengan label "Meningkat" (D31). (2) Perubahan kategori menjadi task baru T4.0 di awal fase 4, bukan membuka ulang T2.1, karena fase 2 sudah ditutup dan log append-only. (3) Ambang 135/85 dan 180/110 tidak berubah. (4) Waktu minum obat dan batas DIA 70 menunggu dokter (R41, R42); teks Panduan ukur tidak diubah dulu. Referensi baru: `referensi-pnpk-hipertensi-2026.md`, `referensi-inash-2024-hipertensi-resisten.md`.
+- **Next:** T4.0, lalu T4.1.
+
+### 2026-11-29 16:10 · Plan · sync (versi 4)
+- **Changed:** PRD ke Draft v1.3: field `medicationTiming` ('sebelum' | 'sesudah' | null) menggantikan `medicationTaken` (§6 Panduan ukur, §8, §13 US2 dan US7 dan US12, §14, §15). Rencana: header (plan versi 4), D32 baru, 5.4 (radio dan kotak centang), Phase 4 (T4.0b baru, Covers), kolom PDF di T5.x, T9.7, bagian 8 (US2), bagian 9 (R41 dan R42 resolved, R44 baru).
+- **Evidence:** diff dua file dokumen saja; tanpa perubahan kode. Tidak ada task `[x]` atau `[~]` yang dihapus atau diubah statusnya. `T2.6` tetap `[x]`; perubahan kode field obat dikerjakan di T4.0b.
+- **Decisions / deviations:** (1) Keputusan owner 2026-11-29: tidak semua pengguna minum obat, jadi aplikasi tidak memilih antara PNPK (sebelum) dan PERHI (sesudah); form Catat mencatat lewat kotak centang. (2) Tafsiran: satu kotak centang "Saya minum obat tensi" yang membuka radio Sebelum / Sesudah, karena dua kotak centang "sebelum" dan "sesudah" bisa dicentang bersamaan. Murah diubah. (3) Perubahan skema lewat migrasi `0003`, `0001` tidak diubah. (4) Batas DIA 70 disetujui owner (R42). (5) Teks Panduan ukur pagi tidak lagi menyebut urutan obat.
+- **Next:** T4.0, lalu T4.0b, lalu T4.1.
