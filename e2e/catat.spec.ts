@@ -521,6 +521,20 @@ test("the medication box needs a choice, unticking clears it, the choice is save
   ).toBeChecked();
 });
 
+test("a medication choice missing with Opsi lanjutan closed reopens it with the error", async ({
+  page,
+}) => {
+  await openCatat(page);
+  await fillBp(page, "120", "80", "70");
+  await advanced(page).locator("summary").click();
+  await page.getByLabel("Saya minum obat tensi").check();
+  await advanced(page).locator("summary").click();
+  await save(page).click();
+  await expect(
+    page.getByText("Pilih sebelum atau sesudah minum obat."),
+  ).toBeVisible();
+});
+
 test("the note counter counts characters up to 500", async ({ page }) => {
   await openCatat(page);
   await advanced(page).locator("summary").click();

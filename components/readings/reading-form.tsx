@@ -82,6 +82,7 @@ export function ReadingForm({
     confirmDuplicate: boolean;
   }>();
   const [askDuplicate, setAskDuplicate] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const schema = useMemo(() => makeReadingSchema(timeZone), [timeZone]);
   const {
     register,
@@ -186,7 +187,11 @@ export function ReadingForm({
           else if ("needsConfirm" in saved) setAskDuplicate(true);
           else setFailure({ error: saved.error, confirmDuplicate });
         }),
-      () => setFailure(undefined),
+      (invalid) => {
+        setFailure(undefined);
+        // The medication radios live in the closed details: open it so the error is seen.
+        if (invalid.medicationTiming) setAdvancedOpen(true);
+      },
     );
 
   // aria-invalid appears only once the field has an error (after blur or submit), never on page load.
@@ -281,7 +286,11 @@ export function ReadingForm({
           ))}
         </fieldset>
 
-        <details className="rounded-md border-[1.5px] border-border-strong">
+        <details
+          open={advancedOpen}
+          onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}
+          className="rounded-md border-[1.5px] border-border-strong"
+        >
           <summary className="px-4 py-3 font-semibold">Opsi lanjutan</summary>
           <div className="flex flex-col gap-5 px-4 pb-4">
             {/* Unchecked means "not stated", so it is saved as null, not false. */}

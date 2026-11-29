@@ -4,7 +4,7 @@ import { id as localeId } from "date-fns/locale";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { RangeTabs } from "@/components/dashboard/range-tabs";
+import { CHOSEN, RangeTabs } from "@/components/dashboard/range-tabs";
 import {
   type ReadingGroup,
   ReadingList,
@@ -16,8 +16,6 @@ import { parseRange, rangeBounds } from "@/lib/range";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Riwayat · TensiKami" };
-
-const CHOSEN = "border-2 border-primary font-semibold text-primary";
 
 export default async function RiwayatPage({
   searchParams,

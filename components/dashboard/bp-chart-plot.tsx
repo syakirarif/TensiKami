@@ -37,6 +37,29 @@ function CategoryDot(props: {
   );
 }
 
+// Names a line at its newest session, so the legend is not the only way to tell SYS from DIA.
+function endLabel(name: string, last: number) {
+  return function EndLabel(props: {
+    x?: number | string;
+    y?: number | string;
+    index?: number;
+  }) {
+    if (props.index !== last || props.x == null || props.y == null) return null;
+    return (
+      <text
+        x={Number(props.x)}
+        y={Number(props.y) - 10}
+        textAnchor="end"
+        fontSize={13}
+        fontWeight={600}
+        fill="var(--text)"
+      >
+        {name}
+      </text>
+    );
+  };
+}
+
 // Typed by the two fields it reads, so it fits Tooltip's content prop for any value type.
 function SessionTooltip({
   active,
@@ -130,6 +153,7 @@ export default function BpChartPlot({
       <Line
         dataKey="systolic"
         name="SYS"
+        label={endLabel("SYS", points.length - 1)}
         stroke="var(--text)"
         strokeWidth={2}
         dot={CategoryDot}
@@ -139,6 +163,7 @@ export default function BpChartPlot({
       <Line
         dataKey="diastolic"
         name="DIA"
+        label={endLabel("DIA", points.length - 1)}
         stroke="var(--primary)"
         strokeWidth={2}
         dot={CategoryDot}

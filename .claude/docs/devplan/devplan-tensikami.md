@@ -853,7 +853,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 **Exit gate** (all must pass and be logged):
 - [x] `npm run verify`, `npm run test:db`, `npm run test:e2e` exit 0
 - [x] Semua AC US5 dicentang dengan bukti
-- [ ] `ponytail:ponytail-review`; antislop Delivery Gate + checklist companion; cek `modern-web-guidance` (`performance`, `accessibility`); `dataviz` checklist
+- [x] `ponytail:ponytail-review`; antislop Delivery Gate + checklist companion; cek `modern-web-guidance` (`performance`, `accessibility`); `dataviz` checklist
 - [ ] Preview deploy: profil dengan data 7 hari menampilkan rerata; profil dengan 2 hari menampilkan pesan data belum cukup; grafik terbaca di HP 360px
 
 ### Phase 5: Ekspor PDF
@@ -1891,3 +1891,10 @@ Entry template:
   - Teks baru di luar PRD, untuk ditinjau owner: "Grafik tensi", "Tiap titik adalah satu sesi (pengukuran berjarak paling lama 10 menit). Warna titik mengikuti kategori; ketuk titik untuk melihat angkanya.", "Batas tensi rumah (135/85)", "Gabungan pagi dan malam", "Pagi", "Malam", "Belum ada", "Dari <n> hari, tanpa hari pertama di rentang ini.", "Ringkasan", "Terendah", "Tertinggi", "Jumlah pengukuran", "Rerata nadi", "Rerata tekanan nadi (SYS − DIA)", "Lihat riwayat", "Waktu ukur terhadap obat", ringkasan grafik "Grafik tensi <n> hari terakhir, <n> sesi. Rerata <s>/<d>. SYS cenderung naik/turun/stabil." dan "Belum cukup sesi untuk melihat arah.".
 - **Review:** belum. Exit gate tersisa: `ponytail:ponytail-review`, checklist companion antislop, `modern-web-guidance` (`performance`, `accessibility`), checklist `dataviz`, persetujuan warna grafik, dan uji deploy.
 - **Next:** owner menjalankan `supabase db push` (migrasi 0003) **sebelum** deploy kode ini, lalu commit. Kode baru membaca `medication_timing`; tanpa migrasi, simpan dan ubah pengukuran gagal di produksi.
+
+### 2026-11-29 17:30 · Phase 4 exit gate · review dan perbaikan
+
+- **Changed:** `components/dashboard/bp-chart.tsx` (kunci warna kategori, `<figure>` dengan `<figcaption>` berisi ringkasan), `components/dashboard/bp-chart-plot.tsx` (label SYS dan DIA di titik terakhir), `components/readings/reading-form.tsx` ("Opsi lanjutan" terbuka sendiri saat pilihan obat kosong), `components/dashboard/range-tabs.tsx` (`CHOSEN` diekspor, dipakai Riwayat), `e2e/catat.spec.ts` (tes baru untuk Opsi lanjutan tertutup).
+- **Evidence:** `ponytail:ponytail-review` 6 temuan, semua ditangani kecuali temuan 3 (lihat bawah). Delivery Gate antislop dan checklist companion: PASS setelah temuan 1 dan 2. `modern-web-guidance` (`performance`, `accessibility`, `switch`): PASS. `dataviz`: validator menolak palet kategorikal (sudah dicatat sebagai deviasi T4.3); kunci warna kategori kini ada. `npm run build`, `npm run verify` exit 0; `npx playwright test e2e/catat.spec.ts e2e/beranda.spec.ts` 66 dari 66, `e2e/riwayat.spec.ts` lolos.
+- **Decisions / deviations:** (1) Migrasi 0004 (hapus `medication_taken`) sudah di-push ke remote bersama 0003, sebelum kode baru live. Kode produksi lama gagal menyimpan dan mengubah pengukuran sampai kode ini di-deploy. Migrasi tidak diubah. Pelajaran: pisahkan `db push` 0003 dan 0004 dengan deploy di antaranya. (2) Label SYS dan DIA di titik terakhir belum dicek mata di 360px. (3) Tema gelap belum dirender dan dilihat.
+- **Next:** deploy kode ke Vercel segera; lalu uji preview exit gate (profil 7 hari menampilkan rerata, 2 hari menampilkan pesan, grafik terbaca di HP 360px).

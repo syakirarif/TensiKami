@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useId, useState } from "react";
 import { Switch } from "@/components/ui/switch";
-import type { BpCategory } from "@/lib/bp";
+import { BP_CATEGORY_LABELS, type BpCategory } from "@/lib/bp";
 
 // One session (D8), rounded for display. date and time are already local to the account zone.
 export type ChartPoint = {
@@ -87,14 +87,30 @@ export function BpChart({
           Batas tensi rumah (135/85)
         </li>
       </ul>
-      <div role="figure" aria-label={summary}>
+      <ul
+        aria-label="Warna titik menurut kategori"
+        className="flex flex-wrap gap-x-5 gap-y-1 text-caption"
+      >
+        {(Object.keys(BP_CATEGORY_LABELS) as BpCategory[]).map((category) => (
+          <li key={category} className="flex items-center gap-2">
+            <svg width="12" height="12" aria-hidden="true" className="shrink-0">
+              <circle cx="6" cy="6" r="5" fill={`var(--cat-${category})`} />
+            </svg>
+            {BP_CATEGORY_LABELS[category]}
+          </li>
+        ))}
+      </ul>
+      <figure>
         <Plot
           points={points}
           domain={domain}
           timeZone={timeZone}
           showPulse={showPulse}
         />
-      </div>
+        <figcaption className="mt-2 text-caption text-text-muted">
+          {summary}
+        </figcaption>
+      </figure>
       <p className="text-caption text-text-muted">
         Tiap titik adalah satu sesi (pengukuran berjarak paling lama 10 menit).
         Warna titik mengikuti kategori; ketuk titik untuk melihat angkanya.
