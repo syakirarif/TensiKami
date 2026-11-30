@@ -69,8 +69,13 @@ async function expectTargetsAndReflow(page: Page) {
   );
   const controls = await page.evaluate(() =>
     [...document.querySelectorAll("a[href], button, input, label")]
-      // A radio's or checkbox's tap target is its wrapping label, which is measured instead.
-      .filter((el) => !el.matches("input[type=radio], input[type=checkbox]"))
+      // A radio's, checkbox's or switch's tap target is its wrapping label, measured instead.
+      .filter(
+        (el) =>
+          !el.matches(
+            "input[type=radio], input[type=checkbox], label > [role=switch]",
+          ),
+      )
       // Guard: an element with no box (display: none) is not a tap target.
       .filter((el) => el.getClientRects().length > 0)
       // Plain field labels sit above their input and are not targets themselves.

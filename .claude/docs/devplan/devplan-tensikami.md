@@ -458,7 +458,7 @@ Angka yang tidak diukur ditulis "not measured", tidak pernah ditebak.
 - `tests/db/auth.test.ts`: pesan login salah, akun nonaktif, throttle, sign-up ditolak.
 - `tests/db/readings.test.ts`, `profiles.test.ts`, `reminders.test.ts`, `cron.test.ts`, `ai-insight.test.ts`, `password.test.ts`, `admin.test.ts`: fungsi `lib/data/*` dengan client user nyata; Gemini dan web-push di-inject sebagai fungsi palsu.
 
-**E2E (Playwright, Chromium 360x800 dan WebKit iPhone):** `e2e/login.spec.ts`, `catat.spec.ts`, `riwayat.spec.ts`, `profil.spec.ts`, `beranda.spec.ts`, `ekspor.spec.ts`, `pengingat.spec.ts`, `pwa.spec.ts`, `ai.spec.ts` (Gemini dipalsukan lewat env `GEMINI_FAKE=1` hanya di mode test; ditolak saat `NODE_ENV=production`), `ganti-password.spec.ts`, `admin.spec.ts`, `panduan.spec.ts`, `a11y.spec.ts`, `headers.spec.ts`.
+**E2E (Playwright, Chromium 360x800 dan WebKit iPhone):** `e2e/login.spec.ts`, `catat.spec.ts`, `riwayat.spec.ts`, `profil.spec.ts`, `beranda.spec.ts`, `ekspor.spec.ts`, `pengingat.spec.ts`, `pwa.spec.ts`, `ai.spec.ts` (Gemini dipalsukan lewat env `GEMINI_FAKE=1` dari `webServer.env` Playwright; ditolak saat `VERCEL_ENV=production`), `ganti-password.spec.ts`, `admin.spec.ts`, `panduan.spec.ts`, `a11y.spec.ts`, `headers.spec.ts`.
 
 **Manual dan perangkat nyata:** push Android + iPhone 3 hari (T6.13), install PWA (T6.12), performa PDF (T5.7), waktu catat (T2.13), TalkBack/VoiceOver (T9.3).
 
@@ -528,7 +528,7 @@ proxy.ts
 | `VAPID_PRIVATE_KEY` | server | yes | `.env.local`, Vercel | `lib/push.ts` saja |
 | `VAPID_SUBJECT` | server | no | `.env.local`, Vercel | `lib/push.ts` (`mailto:` alamat owner atau URL https, bukan localhost) |
 | `CRON_SECRET` | server | yes | `.env.local`, Vercel Production + Vault `cron_secret` | `app/api/cron/reminders/route.ts` |
-| `GEMINI_FAKE` | server, hanya test | no | env Playwright | `lib/gemini.ts` (ditolak saat `NODE_ENV=production`) |
+| `GEMINI_FAKE` | server, hanya test | no | env Playwright | `lib/gemini.ts` (ditolak saat `VERCEL_ENV=production`) |
 
 Supabase Vault per environment (dibuat manual dengan `select vault.create_secret('<nilai>', '<nama>')`, tidak di migrasi): `cron_secret`, `reminders_url` (`https://<domain-produksi>/api/cron/reminders`; lokal: `http://host.docker.internal:3000/api/cron/reminders`).
 
@@ -988,37 +988,37 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 **Covers:** US6; D15, D16.
 **Entry:** Exit gate fase 6 lolos. Owner menjawab R3 (profil di bawah 18 tahun).
 
-- [ ] **T7.1** Migrasi `0003_ai_consent.sql` · Size S
+- [x] **T7.1** Migrasi `0003_ai_consent.sql` · Size S
   - Files: `supabase/migrations/<timestamp>_0003_ai_consent.sql`, `lib/database.types.ts`
   - Refs: PRD §14 Risk Gemini mitigasi "persetujuan sekali", "opsi mematikan fitur AI per akun"; rencana D16
   - Skills: `postgres-pro`
   - Verify: kolom `app_users.ai_consent_at timestamptz null`; `grant update (ai_consent_at)` ke `authenticated`; `npm run db:reset` dan `npm run db:types` sukses; `tests/db/rls.test.ts` diperluas: user hanya mengubah `ai_consent_at` miliknya.
-- [ ] **T7.2** Builder input Gemini · Size S
+- [x] **T7.2** Builder input Gemini · Size S
   - Files: `lib/gemini-input.ts`, `lib/gemini-input.test.ts`
   - Refs: PRD §9 Gemini input, §13 US6 payload berisi dan tidak berisi
   - Skills: `superpowers:test-driven-development`, `owasp-security`
   - Verify: `npm test -- lib/gemini-input.test.ts` lolos (5.1 Data ke pihak ketiga).
-- [ ] **T7.3** `lib/gemini.ts`: client, skema, system instruction · Size M
+- [x] **T7.3** `lib/gemini.ts`: client, skema, system instruction · Size M
   - Files: `lib/gemini.ts`, `lib/gemini.test.ts`, `lib/schemas.ts`
   - Refs: PRD §8 AiInsightContent, §9 Gemini (system instruction), §13 US6 "Respons Gemini yang tidak sesuai schema"; rencana D15
   - Skills: `owasp-security`, `superpowers:test-driven-development`
-  - Verify: `import 'server-only'`; `AiInsightContentSchema` zod; `generateContent({ model: process.env.GEMINI_MODEL, contents, config: { systemInstruction, responseMimeType: 'application/json', responseJsonSchema: z.toJSONSchema(AiInsightContentSchema), abortSignal: AbortSignal.timeout(20000) } })`; hasil divalidasi `safeParse`; system instruction memuat semua aturan PRD §9 (Bahasa Indonesia sederhana, tanpa diagnosis, tanpa nama obat/golongan/dosis, batas 135/85, saran hanya Bab 11.1, pola yang boleh, target umum, aturan kapan ke dokter); `GEMINI_FAKE=1` mengembalikan output tetap dan dilempar error saat `NODE_ENV=production`; `npm test -- lib/gemini.test.ts` lolos.
-- [ ] **T7.4** Route `/api/ai/insight` · Size M
+  - Verify: `import 'server-only'`; `AiInsightContentSchema` zod; `generateContent({ model: process.env.GEMINI_MODEL, contents, config: { systemInstruction, responseMimeType: 'application/json', responseJsonSchema: z.toJSONSchema(AiInsightContentSchema), abortSignal: AbortSignal.timeout(20000) } })`; hasil divalidasi `safeParse`; system instruction memuat semua aturan PRD §9 (Bahasa Indonesia sederhana, tanpa diagnosis, tanpa nama obat/golongan/dosis, batas 135/85, saran hanya Bab 11.1, pola yang boleh, target umum, aturan kapan ke dokter); `GEMINI_FAKE=1` mengembalikan output tetap dan dilempar error saat `VERCEL_ENV=production` (bukan `NODE_ENV`: e2e memakai `next start`, lihat log T7.3); `npm test -- lib/gemini.test.ts` lolos.
+- [x] **T7.4** Route `/api/ai/insight` · Size M
   - Files: `app/api/ai/insight/route.ts`, `lib/data/ai-insights.ts`, `tests/db/ai-insight.test.ts`
   - Refs: PRD §9 `/api/ai/insight`, Rate limit AI; §13 US6
   - Skills: `owasp-security`, `react-expert`
   - Verify: `npm run test:db -- tests/db/ai-insight.test.ts` lolos dengan Gemini palsu: tanpa sesi 401; body zod `{ profileId, from, to }`; profil akun lain 404; `ai_consent_at` null 403; < 5 pengukuran 422 dengan jumlah; permintaan ke-6 untuk profil yang sama di hari lokal yang sama 429 "Batas analisis hari ini tercapai."; output tidak valid 502 dan tidak ada baris tersimpan; sukses menyimpan `model`, `content`, `reading_count`, rentang; `export const maxDuration = 30`.
-- [ ] **T7.5** AiInsightCard dan langkah persetujuan · Size M
+- [x] **T7.5** AiInsightCard dan langkah persetujuan · Size M
   - Files: `components/dashboard/ai-insight-card.tsx`, `app/(app)/page.tsx`, `e2e/ai.spec.ts`
   - Refs: PRD §6 Kartu Analisis AI, Empty dan error state AI; §13 US6 tombol, bagian, label, waktu
   - Skills: `modern-web-guidance:modern-web-guidance`, `antislop`, `antislop-ui`, `antislop-human`, `antislop-copywriting`, `react-expert`
   - Verify: label persis "Dibuat oleh AI (Gemini). Bukan diagnosis medis. Konsultasikan dengan dokter." selalu di atas hasil tanpa kontrol sembunyi; bagian Ringkasan, Pola, Saran, Kapan ke dokter, Keterbatasan data dirender sebagai teks biasa; meta "Dibuat <tanggal>, <jam> dari <n> pengukuran"; tombol "Buat analisis AI" nonaktif saat < 5 dengan "Analisis butuh minimal 5 pengukuran. Saat ini: <n>."; "Membuat analisis…"; error menampilkan pesan PRD dan analisis terakhir tetap ada; belum setuju: teks persetujuan (field yang dikirim, Google free tier dapat memakai konten untuk meningkatkan produk) + "Setuju dan buat analisis"; membuka ulang Beranda menampilkan analisis tersimpan tanpa memanggil Gemini (`e2e/ai.spec.ts` menghitung panggilan palsu = 0); Delivery Gate PASS.
-- [ ] **T7.6** Toggle AI di Akun · Size S
+- [x] **T7.6** Toggle AI di Akun · Size S
   - Files: `app/(app)/akun/page.tsx`, `lib/actions/account.ts`
   - Refs: PRD §14 Risk Gemini "opsi mematikan fitur AI per akun"
   - Skills: `modern-web-guidance:modern-web-guidance`, `antislop`, `antislop-human`, `antislop-copywriting`, `react-expert`
   - Verify: Switch "Analisis AI" mencerminkan `ai_consent_at`; mematikan mengosongkan `ai_consent_at` dan kartu kembali ke langkah persetujuan; `e2e/ai.spec.ts` lolos.
-- [ ] **T7.7** Pilih `GEMINI_MODEL` dan cek key tidak di bundle · Size S
+- [~] **T7.7** Pilih `GEMINI_MODEL` dan cek key tidak di bundle · Size S
   - Files: `README.md`, `.claude/docs/devplan/devplan-tensikami.md` (log)
   - Refs: PRD §9 "Pilih model Flash yang tersedia di free tier saat build (cek AI Studio). Jangan hardcode."; §13 US6 key
   - Skills: `owasp-security`
@@ -1300,7 +1300,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 |---|---|---|---|---|---|
 | R1 | Risk | Syarat Gemini free tier: "Do not submit sensitive, confidential, or personal information to the Unpaid Services"; larangan "to provide medical advice"; konten dipakai Google, bisa dibaca reviewer manusia. Owner memilih tetap memakai free tier (2026-11-27) | Fase 7 | Owner menerima risiko (D16). Data minimum, persetujuan, toggle mati, label AI | Perbarui PRD §14 dengan keputusan dan kolom `ai_consent_at` lewat `prd-maker` sebelum fase 7; tinjau ulang jika suatu saat billing diizinkan (paid tier tidak memakai konten) |
 | R2 | Risk | Syarat Gemini: pengguna API harus 18+ dan app tidak boleh ditujukan ke < 18 tahun | Fase 7 | Owner | Lihat R3 |
-| R3 | Open question | Apakah tombol analisis AI dinonaktifkan untuk profil berumur < 18 tahun atau tanpa tanggal lahir? | Fase 7 | Owner | Ya, nonaktifkan untuk umur < 18 dengan alasan terlihat; profil tanpa tanggal lahir tetap boleh (umur dikirim `null`). Cek sederhana di route dan kartu |
+| R3 | Resolved (2026-11-29) | Apakah tombol analisis AI dinonaktifkan untuk profil berumur < 18 tahun atau tanpa tanggal lahir? Owner: ya untuk < 18; tanpa tanggal lahir tetap boleh | Fase 7 | Owner | Ya, nonaktifkan untuk umur < 18 dengan alasan terlihat; profil tanpa tanggal lahir tetap boleh (umur dikirim `null`). Cek sederhana di route dan kartu |
 | R4 | Open question | PRD AC US9 menulis "Lighthouse PWA installability lolos", padahal Lighthouse 12+ menghapus kategori PWA. Owner memilih DevTools + install nyata (D23) | Fase 6 | Owner memperbarui PRD | Jalankan `prd-maker` untuk mengganti AC US9 sebelum fase 6 |
 | R5 | Resolved | Nama final aplikasi (PRD §14): TensiKami, diputuskan owner 2026-11-27 karena nama "tensiku" di Vercel sudah terpakai | tidak ada | Owner | Selesai |
 | R6 | Open question | Logo dan ikon app (PRD §14). Ikon PWA sekarang placeholder | Rilis (T9.7) | Owner / Design | Tetap wordmark + placeholder sampai owner memberi konsep; ganti 3 file ikon saat disetujui |
@@ -1967,3 +1967,49 @@ Entry template:
 - **Evidence:** `ponytail:ponytail-review` 3 temuan dan `ponytail:ponytail-audit` 3 temuan (1 sama dengan review), semua ditangani. `npm run verify` exit 0 (196 unit, `check-bundle: OK`); `npm run test:db` 161 dari 161; `npm run test:e2e` 221 lolos, 3 skip (PushManager di WebKit Playwright), 0 gagal.
 - **Decisions / deviations:** refactor log dan CSRF tanpa perubahan perilaku atau teks. Cron yang push service-nya lambat kini mencatat `push_failed` setelah 5 s, kiriman lain tetap selesai di bawah `maxDuration` 10 s.
 - **Next:** sama dengan entri 21:50 (owner: commit, env Vercel, `db push`, secret Vault, T6.12, T6.13, AC US9 PRD). Agent: review keamanan exit gate fase 6.
+
+### 2026-11-29 22:55 · Phase 6 exit gate · review keamanan
+- **Changed:** `lib/schemas.ts` (`pushEndpoint` hanya menerima host push service: `fcm.googleapis.com`, `*.mozilla.com`, `*.push.apple.com`, `*.notify.windows.com`), `tests/db/push.test.ts` (endpoint uji di host FCM, 2 kasus baru ditolak: host internal dan `storage.googleapis.com`), `e2e/akun.spec.ts`, `e2e/pengingat.spec.ts` (endpoint uji di host FCM).
+- **Evidence:** `owasp-security`: 1 temuan **Low** (CWE-918 SSRF, A01:2025): user login bisa mendaftarkan endpoint `https://` sembarang, lalu cron (server) mengirim POST ke URL itu tiap pengingat jatuh tempo. Butuh sesi (akun dibuat admin) dan body terenkripsi, jadi defense-in-depth; diperbaiki dengan allowlist host. Tanpa temuan lain: cron membandingkan Bearer lewat hash + `timingSafeEqual`, env kosong 401; klaim `last_sent_date` atomik; route push cek Origin lalu sesi, owner dari sesi; RLS `push_subscriptions` dan `reminders` (profil milik owner) benar; service worker hanya cache `/offline`, ikon, `/_next/static`, tidak pernah navigasi; `notificationclick` hanya same-origin; secret Vault tidak ada di migrasi. `sentry-security-review`: tidak ada temuan high-confidence. `npm run test:db -- tests/db/push.test.ts` 12 dari 12.
+- **Decisions / deviations:** allowlist bisa menolak browser dengan push service lain; target PRD hanya Android Chrome dan iOS, jadi diterima. Murah diubah di satu regex. `modern-web-guidance` (`dialog`, `forms`, `performance`) **belum**: perintah `npx modern-web-guidance` ditolak classifier sesi ini (akses jaringan); owner menjalankan atau mengizinkannya.
+- **Next:** gate fase 6 tersisa: T6.10 produksi, T6.12, T6.13, `modern-web-guidance`, AC US9 PRD (R4). Owner meminta lanjut ke fase 7 (2026-11-29).
+
+### 2026-11-29 23:00 · T7.1 sampai T7.6 · done (T7.7 menunggu owner)
+- **Changed:** T7.1: tanpa migrasi baru; `tests/db/ai-insight.test.ts` blok "ai_consent_at (T7.1)". T7.2: `lib/gemini-input.ts` + test. T7.3: `lib/gemini.ts` + test, `lib/schemas.ts` (`AiInsightContentSchema`, `aiInsightRequestSchema`), `package.json` (`@google/genai` 3.6.1 exact, sesuai bagian 3). T7.4: `app/api/ai/insight/route.ts`, `lib/data/ai-insights.ts`, `lib/ai.ts` (konstanta, teks, `isMinor`, tanpa impor server supaya kartu klien bisa memakainya), `tests/db/ai-insight.test.ts`. T7.5: `components/dashboard/ai-insight-card.tsx`, `app/(app)/(beranda)/page.tsx` (bukan `app/(app)/page.tsx`: Beranda ada di grup `(beranda)`), `e2e/ai.spec.ts`, `e2e/beranda.spec.ts` (urutan kartu kini berakhir "Analisis AI", sesuai PRD §6). T7.6: `components/account/ai-switch.tsx`, `lib/actions/account.ts`, `lib/data/account.ts` (`getAiConsent`, `setAiConsent`), `app/(app)/akun/page.tsx`. Lain: `playwright.config.ts` (`webServer.env.GEMINI_FAKE = "1"`), `app/globals.css` (`cursor: pointer` untuk label yang membungkus switch), `e2e/a11y.spec.ts` (tap target switch diukur di label pembungkusnya, sama dengan checkbox), `README.md` (bagian "Analisis AI: Gemini").
+- **Evidence:** Test-first: `lib/gemini-input.test.ts` gagal (modul belum ada) lalu 11 dari 11; `lib/gemini.test.ts` 35 dari 35. `npm run verify` exit 0 (242 unit, lint 0 problem, `check-bundle: OK`); `npm run test:db` 176 dari 176; `npm run test:e2e` 233 lolos, 3 skip (PushManager di WebKit), 0 gagal. `.next/static` tanpa `GoogleGenAI` atau `generativelanguage` (SDK tidak masuk bundle klien). Screenshot 360px: `docs/evidence/t7-ai-{consent,insight}-{light,dark}-360.png`, `t7-akun-ai-{light,dark}-360.png`, dicek mata.
+- **AC US6 (nama test persis):**
+  - Tombol nonaktif < 5 dengan jumlah: `e2e/ai.spec.ts` "fewer than 5 readings disable the button and say how many there are"; route 422: `tests/db/ai-insight.test.ts` "fewer than 5 readings is 422 with the count".
+  - Bagian Ringkasan, Pola, Saran, Kapan ke dokter, Keterbatasan data; label di atas hasil; waktu dan jumlah: "consent, then the analysis shows its label, sections and time; reopening Beranda does not call the AI".
+  - Payload berisi umur, jenis kelamin, tinggi, berat, IMT: `lib/gemini-input.test.ts` "age, sex, height, weight and BMI when the profile has them".
+  - Payload tanpa nama lengkap, nama panggilan, tanggal lahir, username, catatan: "no %s anywhere in the payload", "only the keys the PRD lists"; route: "success saves model, content, count and range; Gemini sees no name or note" (juga username).
+  - Tersimpan dan tampil lagi tanpa memanggil Gemini: e2e yang sama (0 request ke `/api/ai/insight` setelah reload).
+  - Permintaan ke-6 per profil per hari 429 "Batas analisis hari ini tercapai.": "the 6th request of the local day for one profile is 429".
+  - Respons tidak sesuai schema: error state, tidak ada yang disimpan: `lib/gemini.test.ts` "output that is %s is invalid", `tests/db/ai-insight.test.ts` "an invalid answer is 502 and an unavailable one 503; nothing is saved", e2e "a failed analysis shows the PRD message and keeps the last one".
+  - `GEMINI_API_KEY` tidak di bundle: `check:bundle` OK dan grep `.next/static`; DevTools produksi: **belum**, T7.7.
+- **Decisions / deviations:**
+  - Entry fase 7: gate fase 6 belum lolos penuh (lihat entri 22:55); owner meminta lanjut. R3 dijawab owner: < 18 tahun nonaktif dengan alasan terlihat, tanpa tanggal lahir boleh (umur `null`). R1: PRD §8 dan §14 belum memuat `ai_consent_at` dan keputusan D16; owner memilih mencatatnya di sini dan menjalankan `prd-maker` nanti (bersama R4).
+  - T7.1: `ai_consent_at` dan `grant update (... ai_consent_at)` sudah ada di migrasi 0001, jadi tanpa migrasi `0003_ai_consent.sql` dan tanpa perubahan `database.types.ts`.
+  - `GEMINI_FAKE` ditolak saat `VERCEL_ENV=production`, bukan `NODE_ENV=production`: e2e berjalan di `next start` yang memasang `NODE_ENV=production`, jadi aturan lama membuat palsu tidak bisa dipakai. Tujuannya (palsu tidak pernah aktif di deploy produksi) tetap; T9 tetap mengecek `GEMINI_FAKE` tidak ada di env Production. Bagian 5.6, 6, dan T7.3 diperbarui.
+  - Urutan cek route: Origin (403, CSRF seperti `/api/push/subscribe`), sesi (401), body (400), profil via RLS (404), persetujuan (403), umur < 18 (403), jumlah pengukuran di rentang (422), batas harian dari awal hari lokal zona akun (429), Gemini (503 gagal atau timeout, 502 output tidak valid).
+  - Batas 5 per profil per hari tidak atomik (hitung lalu insert): dua permintaan paralel bisa menghasilkan yang ke-6. Tombol kartu nonaktif selama permintaan berjalan. Komentar `shortcut:` di `lib/data/ai-insights.ts`.
+  - LLM06: batas per profil, bukan per akun; akun dengan banyak profil berisi ≥ 5 pengukuran bisa memakai kuota lebih banyak. Diterima untuk akun keluarga buatan admin. Output Gemini yang gagal atau tidak valid tidak disimpan dan tidak dihitung ke batas.
+  - Rentang yang dikirim = rentang aktif Beranda (7/30/90 hari, default 30). Analisis yang tampil = terbaru per profil, apa pun rentangnya (PRD §9 "Ambil terbaru per profil").
+  - LLM01: input hanya angka, tanggal, dan kata tetap; catatan bebas tidak dikirim, jadi tidak ada teks pengguna yang bisa menyisipkan instruksi. LLM10: hasil dirender sebagai teks React biasa dan divalidasi zod (panjang dibatasi) sebelum disimpan. Error Gemini (`ApiError`) dicatat dengan status saja.
+  - Isi analisis tersimpan yang tidak lolos `AiInsightContentSchema` saat dibaca dianggap tidak ada (Beranda tidak jatuh).
+  - Persetujuan di kartu: Server Action `setAiConsent(true)` lalu POST. Switch Akun memakai teks persetujuan yang sama di bawahnya, jadi menyalakan dari Akun juga persetujuan yang terlihat.
+  - Teks baru di luar PRD, untuk ditinjau owner: "Analisis AI" (judul kartu dan label switch), teks persetujuan "Analisis AI mengirim umur, jenis kelamin, tinggi, berat, IMT, dan daftar tensi beserta reratanya (waktu, SYS, DIA, nadi, detak tidak teratur) ke Google Gemini. Nama, tanggal lahir, dan catatan tidak dikirim. Gemini versi gratis dapat memakai data ini untuk meningkatkan produk Google.", "Setuju dan buat analisis", "Membuat analisis…", "Analisis AI hanya untuk profil berumur 18 tahun ke atas.", "Setujui pengiriman data ke Gemini dulu.", "Permintaan tidak valid.", "Tidak ada." (bagian kosong); isi system instruction di `lib/gemini.ts` (ikut ditinjau dokter bersama R37).
+- **Delivery Gate antislop (T7.5, T7.6):** Block 1 PASS: tanpa em dash (test `SYSTEM_INSTRUCTION` "no em dash", grep file baru); 360 dan 320 tanpa overflow, tap target ≥ 48 dan cursor (`e2e/a11y.spec.ts` `/` dan `/akun`, switch diukur di label `min-h-12`); axe terang dan gelap tanpa serious/critical; empty (< 5 pengukuran: tombol nonaktif + jumlah; < 18: alasan), loading ("Membuat analisis…", tombol nonaktif), error (`role="alert"`, pesan PRD, analisis lama tetap); click-through lewat e2e: "Setuju dan buat analisis" -> persetujuan tersimpan + hasil tampil; reload -> hasil tersimpan, 0 panggilan; "Buat analisis AI" gagal -> pesan + tombol aktif lagi; switch Akun mati -> `ai_consent_at` null -> Beranda meminta persetujuan; nyala -> terisi. Tanpa angka karangan (contoh mode uji menyebut "mode uji"). Block 2 PASS: tanpa ikon sparkle atau badge "AI"; tanpa gradient, glow. Block 3 PASS: dial ENERGY 1 / RHYTHM 1 / MOTION 1 dari DESIGN.md; fokus kartu = label AI tebal lalu satu tombol primer; kartu sama dengan kartu Beranda lain (RHYTHM 1 disengaja). Block 4 PASS: komponen dan token yang ada (`card`, `btn-primary`, `Switch`); screenshot terang dan gelap dicek mata.
+- **Review:** `owasp-security` dengan LLM Top 10 2026 dilakukan saat menulis (lihat Decisions); `sentry-security-review` dan `ponytail:ponytail-review` atas fase 7: **belum**, bagian exit gate.
+- **Next:** owner: (1) commit; (2) T7.7: pilih `GEMINI_MODEL` di AI Studio (catat ID dan limit di log), isi `GEMINI_API_KEY` dan `GEMINI_MODEL` di Vercel Production, deploy, 1 analisis dengan profil uji, cek DevTools Sources `AIza`; (3) tinjau teks baru; (4) `prd-maker` untuk R1 dan R4. Agent: review exit gate fase 7.
+
+### 2026-11-30 · Phase 7 · perbaikan audit 1 sampai 3
+- **Changed:** `lib/ai.ts` (`AI_ACCOUNT_DAILY_LIMIT = 15`, batas per akun untuk semua profil). `lib/data/ai-insights.ts` (hitung per profil dan per akun sebelum insert; RLS membatasi ke akun ini). `lib/data/account.ts` (`getAccount` di-`cache()`, dipakai `getAccountTimezone` dan `getAiConsent`, jadi satu baca `app_users` per request). `tests/db/ai-insight.test.ts` (tes "many profiles of one account stop at 15 a day"). `e2e/ai.spec.ts` (tes "Akun: a failed save puts the switch back and says so": POST `/akun` dibuat gagal, switch kembali, pesan muncul, `ai_consent_at` tidak berubah).
+- **Evidence:** `npm run verify` exit 0 (242 unit, `check-bundle: OK`). `npm run test:db` 177 dari 177. `npx playwright test e2e/ai.spec.ts` 14 dari 14. `npm run build` exit 0. `npm run test:e2e` penuh: 235 lolos, 3 skip (PushManager di WebKit), 0 gagal.
+- **Decisions / deviations:** batas 15 per akun adalah angka sementara; sesuaikan dengan limit harian model di T7.7. Perbaikan review (401 memuat ulang halaman) belum punya entri terpisah; tercakup di sini.
+- **Next:** owner: (1) commit; (2) T7.7 seperti entri 23:00. Agent: review exit gate fase 7 (`sentry-security-review`, `ponytail:ponytail-review`).
+
+### 2026-11-30 · T7.7 · model dipilih (menunggu uji owner)
+- **Changed:** tidak ada kode. Owner memilih `GEMINI_MODEL=gemini-3.5-flash-lite` (ID model dari AI Studio, cek ejaannya di Vercel sebelum deploy).
+- **Evidence:** AI Studio, project "TensiKami Free", 28 hari, Free tier: Gemini 3.5 Flash Lite RPM 15, TPM 250K, RPD 500. Flash (3.8, 3.6, 3, 2.5): RPM 5, TPM 250K, RPD 20. Batas aplikasi: 5 per profil dan 15 per akun per hari.
+- **Decisions / deviations:** Flash dengan RPD 20 tidak dipilih karena kuota project habis oleh satu akun. Kualitas Lite belum diuji; cek di analisis uji. Jika kurang bagus, pindah ke Flash dan turunkan batas per akun ke 5.
+- **Next:** owner: (1) isi `GEMINI_API_KEY` dan `GEMINI_MODEL` di Vercel Production, deploy; (2) 1 analisis dengan profil uji, cek DevTools Sources `AIza`; (3) catat hasil dan kualitas di log.

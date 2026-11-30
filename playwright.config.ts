@@ -29,5 +29,8 @@ export default defineConfig({
     command: "npm run start",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
+    // e2e/ai.spec.ts: a fixed Gemini answer, so tests never spend the free quota (plan 5.6).
+    // A server started by hand for e2e needs GEMINI_FAKE=1 too.
+    env: { GEMINI_FAKE: "1" },
   },
 });

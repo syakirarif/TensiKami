@@ -4,11 +4,13 @@ import { id as localeId } from "date-fns/locale";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { AiInsightCard } from "@/components/dashboard/ai-insight-card";
 import { BpChart, type ChartPoint } from "@/components/dashboard/bp-chart";
 import { HomeBpCard } from "@/components/dashboard/home-bp-card";
 import { RangeTabs } from "@/components/dashboard/range-tabs";
 import { StatsSummary } from "@/components/dashboard/stats-summary";
 import { LatestReadingCard } from "@/components/readings/latest-reading-card";
+import { isMinor } from "@/lib/ai";
 import {
   bpCategory,
   homeBp,
@@ -18,10 +20,14 @@ import {
   toBpReading,
   toSessions,
 } from "@/lib/bp";
-import { getAccountTimezone } from "@/lib/data/account";
+import { getAccountTimezone, getAiConsent } from "@/lib/data/account";
 import { resolveActiveProfile } from "@/lib/data/active-profile";
+import { getLatestInsight } from "@/lib/data/ai-insights";
+import { listProfiles } from "@/lib/data/profiles";
 import { getLatestReading, listReadings } from "@/lib/data/readings";
-import { parseRange, rangeBounds } from "@/lib/range";
+import { todayIn } from "@/lib/profile";
+import { parseRange, rangeBounds, rangeDates } from "@/lib/range";
+import { AiInsightContentSchema } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Beranda · TensiKami" };
@@ -92,6 +98,17 @@ export default async function BerandaPage({ searchParams }: PageProps<"/">) {
     Date.parse(bounds.lt!),
   ];
 
+  // PRD §10: the saved analysis shows again without calling Gemini.
+  const [consented, saved, profiles] = await Promise.all([
+    getAiConsent(client),
+    getLatestInsight(client, profile.id),
+    listProfiles(client),
+  ]);
+  const content = saved && AiInsightContentSchema.safeParse(saved.content);
+  const birthDate =
+    profiles.find((row) => row.id === profile.id)?.birth_date ?? null;
+  const { from, to } = rangeDates({ kind: "days", days }, timeZone);
+
   return (
     <>
       <h1 className="text-h1 font-bold">Beranda</h1>
@@ -121,6 +138,20 @@ export default async function BerandaPage({ searchParams }: PageProps<"/">) {
           </Link>
         </section>
       )}
+      <AiInsightCard
+        // A new profile or range starts a fresh card, so no state leaks between them.
+        key={`${profile.id}-${days}`}
+        profileId={profile.id}
+        from={from}
+        to={to}
+        count={rows.length}
+        minor={isMinor(birthDate, todayIn(timeZone))}
+        consented={consented}
+        timeZone={timeZone}
+        latest={
+          saved && content?.success ? { ...saved, content: content.data } : null
+        }
+      />
     </>
   );
 }

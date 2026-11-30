@@ -202,8 +202,16 @@ export type ReminderInput = z.input<typeof reminderSchema>;
 
 // PRD §9 /api/push/subscribe: the browser's PushSubscriptionJSON. Push services are https only;
 // the lengths bound what one request can store.
+// The cron POSTs to this URL from the server, so only the browsers' push services are allowed
+// (FCM for Chrome and Samsung, Mozilla, Apple, Windows), not any https host (SSRF).
+const PUSH_HOST =
+  /(^|\.)(fcm\.googleapis\.com|mozilla\.com|push\.apple\.com|notify\.windows\.com)$/;
 const pushEndpoint = z
-  .url({ protocol: /^https$/, error: "Subscription tidak valid." })
+  .url({
+    protocol: /^https$/,
+    hostname: PUSH_HOST,
+    error: "Subscription tidak valid.",
+  })
   .max(2048, "Subscription tidak valid.");
 
 export const pushSubscriptionSchema = z.object({
@@ -221,3 +229,21 @@ export const pushUnsubscribeSchema = z.object({ endpoint: pushEndpoint });
 
 export type ProfileInput = z.input<ReturnType<typeof makeProfileSchema>>;
 export type ProfileValues = z.output<ReturnType<typeof makeProfileSchema>>;
+
+// PRD §8 AiInsightContent, also Gemini's response schema (D15). Gemini ignores the length
+// limits, so safeParse enforces them before anything is saved or shown.
+const insightText = (max: number) => z.string().min(1).max(max);
+export const AiInsightContentSchema = z.object({
+  ringkasan: insightText(600).describe("2 sampai 3 kalimat."),
+  pola: z.array(insightText(300)).max(6),
+  saran: z.array(insightText(300)).max(6),
+  kapanKeDokter: insightText(600),
+  keterbatasanData: insightText(400).nullable(),
+});
+export type AiInsightContent = z.infer<typeof AiInsightContentSchema>;
+
+// PRD §9 POST /api/ai/insight. from and to are inclusive local dates, as in rangeDates.
+const isoDate = z.iso.date();
+export const aiInsightRequestSchema = z
+  .object({ profileId: z.uuid(), from: isoDate, to: isoDate })
+  .refine((body) => body.from <= body.to);

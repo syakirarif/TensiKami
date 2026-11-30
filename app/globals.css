@@ -127,7 +127,7 @@
     summary,
     select,
     label[for],
-    label:has(input:is([type="checkbox"], [type="radio"])),
+    label:has(input:is([type="checkbox"], [type="radio"]), [role="switch"]),
     [role="button"],
     [role="tab"],
     [role="switch"],

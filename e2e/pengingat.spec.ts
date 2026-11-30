@@ -186,7 +186,7 @@ async function stubPush(page: Page, permission: NotificationPermission) {
       state.permission = "granted";
       return "granted";
     };
-    const endpoint = `https://push.invalid/e2e-${Date.now()}`;
+    const endpoint = `https://fcm.googleapis.com/fcm/send/e2e-${Date.now()}`;
     PushManager.prototype.getSubscription = async () =>
       state.subscription as PushSubscription | null;
     PushManager.prototype.subscribe = async () => {
@@ -228,7 +228,9 @@ test("opening Pengingat asks for no permission; Aktifkan notifikasi asks once an
     .throwOnError();
   expect(data).toEqual([
     {
-      endpoint: expect.stringMatching(/^https:\/\/push\.invalid\/e2e-/),
+      endpoint: expect.stringMatching(
+        /^https:\/\/fcm\.googleapis\.com\/fcm\/send\/e2e-/,
+      ),
       p256dh: "BKey",
     },
   ]);
@@ -259,7 +261,7 @@ test("/api/push/subscribe without a session is 401", async ({
 }) => {
   const anonymous = await playwright.request.newContext({ baseURL });
   const body = {
-    endpoint: "https://push.invalid/x",
+    endpoint: "https://fcm.googleapis.com/fcm/send/x",
     keys: { p256dh: "k", auth: "a" },
   };
   for (const method of ["post", "delete"] as const) {

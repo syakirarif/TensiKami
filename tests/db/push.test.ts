@@ -19,7 +19,7 @@ let a: TestUser, b: TestUser;
 let asA: SupabaseClient<Database>, asB: SupabaseClient<Database>;
 
 const subscription = (
-  endpoint = `https://push.invalid/${randomBytes(6).toString("hex")}`,
+  endpoint = `https://fcm.googleapis.com/fcm/send/${randomBytes(6).toString("hex")}`,
 ) => ({
   endpoint,
   expirationTime: null,
@@ -84,6 +84,18 @@ describe("saveSubscription", () => {
     [{ endpoint: "javascript:alert(1)", keys: { p256dh: "k", auth: "a" } }],
     [{ endpoint: "https://push.invalid/x" }],
     [{ endpoint: "https://push.invalid/x", keys: { p256dh: "", auth: "a" } }],
+    [
+      {
+        endpoint: "https://internal.invalid/x",
+        keys: { p256dh: "k", auth: "a" },
+      },
+    ],
+    [
+      {
+        endpoint: "https://storage.googleapis.com/x",
+        keys: { p256dh: "k", auth: "a" },
+      },
+    ],
     [null],
   ])("rejects %j", async (body) => {
     expect(await saveSubscription(asA, admin, body, null)).toHaveProperty(

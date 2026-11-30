@@ -109,3 +109,18 @@ Produksi (owner, sekali):
 5. Tunggu 1 sampai 2 menit, lalu cek `select status_code, error_msg, created from net._http_response order by created desc limit 20;` berisi 200. 401 berarti secret Vault dan Vercel berbeda.
 
 Rotasi `CRON_SECRET`: ganti di Vercel dan deploy, lalu `select vault.update_secret((select id from vault.secrets where name = 'cron_secret'), '<secret baru>');`. Di antara kedua langkah, cron membalas 401 dan pengingat tertunda.
+
+## Analisis AI: Gemini
+
+Analisis memakai Gemini API free tier dari Google AI Studio, tanpa billing (rencana D16). Kunci hanya di server (`lib/gemini.ts`, `server-only`).
+
+Produksi (owner, sekali):
+
+1. Google AI Studio > Get API key: buat kunci di project tanpa billing.
+2. AI Studio > halaman rate limit: pilih model Flash stabil yang tersedia di free tier. Pakai ID tetap, bukan alias `-latest`.
+3. Vercel > Settings > Environment Variables (Production): `GEMINI_API_KEY` dan `GEMINI_MODEL`. Jangan isi `GEMINI_FAKE`: di produksi Vercel nilai `1` membuat route gagal. Deploy ulang.
+4. Login dengan profil uji (data uji, bukan data keluarga), buka Beranda, buat 1 analisis. Cek DevTools > Sources: cari `AIza`, harus tanpa hasil.
+
+Lokal dan e2e: `GEMINI_FAKE=1` memberi jawaban tetap tanpa memanggil Gemini. `playwright.config.ts` mengisinya untuk server e2e; server yang dijalankan sendiri untuk e2e juga butuh nilai itu.
+
+Mengganti model: ubah `GEMINI_MODEL` di Vercel dan deploy ulang. Analisis lama tetap tampil; kolom `ai_insights.model` mencatat model pembuatnya.

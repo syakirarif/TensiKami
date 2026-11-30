@@ -69,7 +69,7 @@ test("Keluar removes this device's push subscription first", async ({
   browserName,
 }) => {
   test.skip(browserName === "webkit", "WebKit here has no PushManager");
-  const endpoint = `https://push.invalid/keluar-${Date.now()}`;
+  const endpoint = `https://fcm.googleapis.com/fcm/send/keluar-${Date.now()}`;
   const { data: budi } = await adminClient()
     .from("app_users")
     .select("id")

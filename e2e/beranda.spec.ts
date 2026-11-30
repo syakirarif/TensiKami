@@ -130,6 +130,7 @@ test("cards come in the PRD order and the range tabs keep ?p=", async ({
     "Grafik tensi",
     "Rerata tensi rumah",
     "Ringkasan",
+    "Analisis AI",
   ]);
 
   const nav = page.getByRole("navigation", { name: "Rentang" });
