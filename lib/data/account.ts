@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
 import type { Database } from "@/lib/database.types";
 
-// One read per request and client: Beranda needs the zone and the consent. Filtered by id
+// One read per request and client: the layout needs the password flag, Beranda the zone and the consent. Filtered by id
 // because an admin's select policy returns every account.
 const getAccount = cache(async function getAccount(
   client: SupabaseClient<Database>,
@@ -11,7 +11,7 @@ const getAccount = cache(async function getAccount(
   if (!auth) throw new Error("no session");
   const { data } = await client
     .from("app_users")
-    .select("timezone, ai_consent_at")
+    .select("timezone, ai_consent_at, must_change_password, role")
     .eq("id", auth.claims.sub)
     .single()
     .throwOnError();
@@ -20,6 +20,16 @@ const getAccount = cache(async function getAccount(
 
 export async function getAccountTimezone(client: SupabaseClient<Database>) {
   return (await getAccount(client)).timezone;
+}
+
+// PRD §13 US10: a temporary password from the admin must be replaced before any other page.
+export async function getMustChangePassword(client: SupabaseClient<Database>) {
+  return (await getAccount(client)).must_change_password;
+}
+
+// Only shows the Admin link; /admin and the admin actions check is_admin() themselves.
+export async function getIsAdmin(client: SupabaseClient<Database>) {
+  return (await getAccount(client)).role === "admin";
 }
 
 // D16: consent is the time it was given; null means the AI analysis is off for the account.

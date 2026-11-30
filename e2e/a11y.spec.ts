@@ -216,3 +216,46 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(menu).toHaveCount(0);
   });
 }
+
+// Phase 8 pages need their own account: the seed admin for /admin (with the Buat akun dialog
+// open too), a fresh flagged user for /ganti-password. Nothing is saved.
+test("/admin and its dialog: axe in both themes, tap targets, reflow", async ({
+  page,
+}) => {
+  await login(
+    page,
+    { username: "admin_lokal", password: "dev-admin-123" },
+    "/login?next=%2Fadmin",
+  );
+  await expect(page).toHaveTitle("Admin · TensiKami");
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Buat akun" })).toBeVisible();
+    await expectNoBlockingAxe(page);
+    await page.getByRole("button", { name: "Buat akun" }).click();
+    await expect(page.getByRole("dialog", { name: "Buat akun" })).toBeVisible();
+    await expectNoBlockingAxe(page);
+    await page.keyboard.press("Escape");
+  }
+  await expectTargetsAndReflow(page);
+});
+
+test("/ganti-password: axe in both themes, tap targets, reflow", async ({
+  page,
+}) => {
+  const user = await createTestUser("a11y_pw", { mustChangePassword: true });
+  try {
+    await login(page, user);
+    await expect(page).toHaveTitle("Ganti password · TensiKami");
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.reload();
+      await expect(page.getByLabel("Password lama")).toBeVisible();
+      await expectNoBlockingAxe(page);
+    }
+    await expectTargetsAndReflow(page);
+  } finally {
+    await deleteTestUser(user);
+  }
+});

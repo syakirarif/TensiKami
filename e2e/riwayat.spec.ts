@@ -247,8 +247,8 @@ test("another account's reading and an unknown id are 404", async ({
         page.getByRole("heading", { name: "Halaman tidak ditemukan" }),
       ).toBeVisible();
       await expect(
-        page.getByRole("link", { name: "Kembali ke Riwayat" }),
-      ).toHaveAttribute("href", "/riwayat");
+        page.getByRole("link", { name: "Kembali ke Beranda" }),
+      ).toHaveAttribute("href", "/");
     }
   } finally {
     await deleteTestUser(other);

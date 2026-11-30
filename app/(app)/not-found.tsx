@@ -5,9 +5,9 @@ export default function NotFound() {
     <>
       <h1 className="text-h1 font-bold">Halaman tidak ditemukan</h1>
       <section className="card flex flex-col items-start gap-4">
-        <p>Pengukuran ini tidak ada atau sudah dihapus.</p>
-        <Link href="/riwayat" className="btn btn-primary">
-          Kembali ke Riwayat
+        <p>Halaman ini tidak ada, atau sudah dihapus.</p>
+        <Link href="/" className="btn btn-primary">
+          Kembali ke Beranda
         </Link>
       </section>
     </>

@@ -34,7 +34,11 @@ export function adminClient() {
 }
 
 // The random suffix keeps reruns independent when an earlier run left users behind.
-export async function createTestUser(username: string): Promise<TestUser> {
+// must_change_password is false like the seed users, so e2e pages open without /ganti-password.
+export async function createTestUser(
+  username: string,
+  { mustChangePassword = false } = {},
+): Promise<TestUser> {
   const fullUsername = `${username}_${randomBytes(3).toString("hex")}`;
   const email = `${fullUsername}@${emailDomain}`;
   const password = randomBytes(18).toString("base64url");
@@ -48,9 +52,12 @@ export async function createTestUser(username: string): Promise<TestUser> {
   if (error) throw error;
 
   const id = data.user.id;
-  const insert = await admin
-    .from("app_users")
-    .insert({ id, username: fullUsername, display_name: username });
+  const insert = await admin.from("app_users").insert({
+    id,
+    username: fullUsername,
+    display_name: username,
+    must_change_password: mustChangePassword,
+  });
   if (insert.error) {
     await admin.auth.admin.deleteUser(id);
     throw insert.error;

@@ -79,6 +79,25 @@ export async function proxy(request: NextRequest) {
     redirectTo.searchParams.set("next", pathname + search);
   }
 
+  // PRD §13 US10: a layout is not rendered again on in-app navigation, so the temporary-password
+  // check also runs here, on every page and action request. One indexed read by id through RLS.
+  // /ganti-password and /keluar stay open so the form can submit and the user can sign out.
+  if (
+    signedIn &&
+    !redirectTo &&
+    !PUBLIC_PATHS.includes(pathname) &&
+    pathname !== "/ganti-password" &&
+    !pathname.startsWith("/api/")
+  ) {
+    const { data: account } = await supabase
+      .from("app_users")
+      .select("must_change_password")
+      .eq("id", data!.claims.sub)
+      .maybeSingle();
+    if (account?.must_change_password)
+      redirectTo = new URL("/ganti-password", request.url);
+  }
+
   // PRD §10: every page reached with ?p= remembers it as the default for the next app start.
   // The resolver ignores a foreign or deleted id, so a uuid shape check is enough here.
   const p = request.nextUrl.searchParams.get("p");

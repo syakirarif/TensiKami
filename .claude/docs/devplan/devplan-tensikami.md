@@ -1036,37 +1036,37 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 **Covers:** US10, US11; D21.
 **Entry:** Exit gate fase 7 lolos.
 
-- [ ] **T8.1** Kebijakan password dan blocklist · Size S
+- [x] **T8.1** Kebijakan password dan blocklist · Size S
   - Files: `lib/password.ts`, `lib/password.test.ts`, `data/common-passwords.txt`
   - Refs: PRD §13 US10 "minimal 8 karakter, berbeda dari password lama"; rencana D21
   - Skills: `superpowers:test-driven-development`, `owasp-security`
   - Verify: 3000 baris teratas dari SecLists (path dan commit dicatat, baris pertama file berisi sumber dan lisensi MIT sebagai komentar yang dilewati parser); pengecekan case-insensitive; `npm test -- lib/password.test.ts` lolos.
-- [ ] **T8.2** Aksi `changePassword` · Size M
+- [x] **T8.2** Aksi `changePassword` · Size M
   - Files: `lib/actions/auth.ts`, `lib/data/auth.ts`, `tests/db/password.test.ts`
   - Refs: PRD §9 `changePassword`, §13 US10
   - Skills: `owasp-security`, `react-expert`
   - Verify: password lama diverifikasi dengan client terpisah tanpa persist sesi (`signInWithPassword`); baru ≥ 8, ≠ lama, sama dengan konfirmasi, bukan password umum; `updateUser({ password })`; `must_change_password=false` lewat admin client; setting Supabase "Secure password change" mati (dicatat); `npm run test:db -- tests/db/password.test.ts` lolos.
-- [ ] **T8.3** Halaman ganti password dan pengalihan wajib · Size M
+- [x] **T8.3** Halaman ganti password dan pengalihan wajib · Size M
   - Files: `app/(auth)/ganti-password/page.tsx`, `components/auth/change-password-form.tsx`, `app/(app)/layout.tsx`, `app/(app)/akun/page.tsx`, `e2e/ganti-password.spec.ts`
   - Refs: PRD §6 Ganti password wajib, §13 US10
   - Skills: `modern-web-guidance:modern-web-guidance` (`forms`), `antislop`, `antislop-ui`, `antislop-human`, `antislop-copywriting`, `react-expert`
   - Verify: `(app)/layout.tsx` membaca `must_change_password` dan mengalihkan ke `/ganti-password` sebelum halaman lain; form (password lama `current-password`, baru dan konfirmasi `new-password`, hint "Minimal 8 karakter"); sukses mengarahkan ke Beranda; Akun punya form ganti password biasa; `e2e/ganti-password.spec.ts` lolos; Delivery Gate PASS.
-- [ ] **T8.4** Guard admin · Size S
+- [x] **T8.4** Guard admin · Size S
   - Files: `lib/auth-guards.ts`, `tests/db/admin.test.ts`
   - Refs: PRD §13 US11 "/admin hanya bisa dibuka role admin. User biasa mendapat 404."
   - Skills: `owasp-security`
   - Verify: `requireAdmin()` membaca role lewat sesi user dan memanggil `notFound()` untuk non-admin; dipanggil di halaman dan di setiap aksi admin; test user biasa memanggil aksi admin langsung ditolak.
-- [ ] **T8.5** Aksi `adminCreateUser` · Size M
+- [x] **T8.5** Aksi `adminCreateUser` · Size M
   - Files: `lib/actions/admin.ts`, `lib/data/admin.ts`, `tests/db/admin.test.ts`
   - Refs: PRD §9 `adminCreateUser`, §13 US11 buat akun, §8 Trigger
   - Skills: `owasp-security`, `postgres-pro`
   - Verify: username `^[a-z0-9_]{3,20}$`, nama tampilan, password sementara ≥ 8 dan bukan password umum; `auth.admin.createUser({ email: <sintetis>, password, email_confirm: true })` lalu insert `app_users` (`role 'user'`, `must_change_password true`); jika insert gagal, user Auth dihapus; username duplikat membalas "Username sudah dipakai."; profil default terbentuk; `npm run test:db -- tests/db/admin.test.ts` lolos.
-- [ ] **T8.6** Aksi reset password dan nonaktifkan · Size M
+- [x] **T8.6** Aksi reset password dan nonaktifkan · Size M
   - Files: `lib/actions/admin.ts`, `lib/data/admin.ts`, `tests/db/admin.test.ts`
   - Refs: PRD §9 `adminResetPassword`, `adminSetActive`; §13 US11 reset, nonaktifkan, diri sendiri
   - Skills: `owasp-security`
   - Verify: reset mengatur password sementara baru (cek blocklist) dan `must_change_password=true`; nonaktifkan mengatur `is_active=false` dan `ban_duration: '876000h'` (aktifkan: `'none'`); login berikutnya ditolak dengan pesan PRD; admin menonaktifkan dirinya sendiri ditolak; test lolos.
-- [ ] **T8.7** Halaman Admin · Size M
+- [x] **T8.7** Halaman Admin · Size M
   - Files: `app/(app)/admin/page.tsx`, `components/admin/admin-user-table.tsx`, `components/admin/admin-create-user-form.tsx`, `components/admin/admin-reset-password-dialog.tsx`, `e2e/admin.spec.ts`
   - Refs: PRD §6 Admin, §7 Admin components, §13 US11
   - Skills: `modern-web-guidance:modern-web-guidance` (`dialog`, `responsive-table`, `forms`), `antislop`, `antislop-ui`, `antislop-human`, `antislop-copywriting`, `react-expert`
@@ -2013,3 +2013,33 @@ Entry template:
 - **Evidence:** AI Studio, project "TensiKami Free", 28 hari, Free tier: Gemini 3.5 Flash Lite RPM 15, TPM 250K, RPD 500. Flash (3.8, 3.6, 3, 2.5): RPM 5, TPM 250K, RPD 20. Batas aplikasi: 5 per profil dan 15 per akun per hari.
 - **Decisions / deviations:** Flash dengan RPD 20 tidak dipilih karena kuota project habis oleh satu akun. Kualitas Lite belum diuji; cek di analisis uji. Jika kurang bagus, pindah ke Flash dan turunkan batas per akun ke 5.
 - **Next:** owner: (1) isi `GEMINI_API_KEY` dan `GEMINI_MODEL` di Vercel Production, deploy; (2) 1 analisis dengan profil uji, cek DevTools Sources `AIza`; (3) catat hasil dan kualitas di log.
+
+### 2026-11-30 · T8.1 sampai T8.7 · done
+- **Changed:** T8.1: `data/common-passwords.txt` (SecLists `Passwords/Common-Credentials/10k-most-common.txt` @ `913b327317496d062bcc7cace524aaad8a693be2`, 3000 baris teratas, baris 1 komentar sumber + MIT), `lib/password.ts` (`isCommonPassword`, case-insensitive, `server-only`), `lib/schemas.ts` (`changePasswordSchema`, `adminCreateUserSchema`, `adminResetPasswordSchema`), `lib/password.test.ts`, `next.config.ts` (`outputFileTracingIncludes` untuk file blocklist). T8.2: `lib/data/auth.ts` (`changePassword`, `PASSWORD_ERRORS`), `lib/actions/auth.ts`, `tests/db/password.test.ts`. T8.3: `components/auth/change-password-form.tsx`, `app/(auth)/ganti-password/page.tsx`, `app/(app)/layout.tsx` (redirect), `app/(app)/akun/page.tsx` (form biasa + tautan Admin), `lib/data/account.ts` (`getMustChangePassword`, `getIsAdmin`), `e2e/ganti-password.spec.ts`. T8.4: `lib/auth-guards.ts` (`requireAdmin`), `lib/data/admin.ts` (`isAdmin` lewat `rpc("is_admin")`). T8.5 dan T8.6: `lib/data/admin.ts` (`listUsers`, `createUser`, `resetPassword`, `setActive`), `lib/actions/admin.ts`, `tests/db/admin.test.ts`. T8.7: `app/(app)/admin/page.tsx`, `components/admin/{admin-user-table,admin-create-user-form,admin-reset-password-dialog,temp-password-field}.tsx`, `e2e/admin.spec.ts`, `e2e/a11y.spec.ts` (`/admin` + dialog, `/ganti-password`). Lain: `tests/db/helpers.ts` (`createTestUser` kini menulis `must_change_password: false` seperti seed, opsi `{ mustChangePassword }`).
+- **Evidence:** Test-first: `lib/password.test.ts` gagal (modul belum ada) lalu 14 dari 14. `npm run verify` exit 0 (255 unit, lint 0, `check-bundle: OK`); `npm run test:db` 195 dari 195 (`password.test.ts` 5, `admin.test.ts` 13); `npm run test:e2e` 247 lolos, 3 skip (PushManager di WebKit), 0 gagal. `.next/server/app/**/page.js.nft.json` memuat `data/common-passwords.txt`. Screenshot 360px: `docs/evidence/t8-{admin,admin-create,akun}-{light,dark}-360.png`, dicek mata.
+- **AC US10 (nama test persis):**
+  - Dialihkan ke `/ganti-password` sebelum halaman lain: `e2e/ganti-password.spec.ts` "a temporary password opens only /ganti-password until it is changed".
+  - ≥ 8, berbeda dari lama, konfirmasi sama: `lib/password.test.ts` "refuses fewer than 8 characters", "refuses the old password as the new one", "refuses a confirmation that does not match"; e2e yang sama (pesan tampil).
+  - Flag di-reset dan masuk Beranda: `tests/db/password.test.ts` "the right old password changes it and clears must_change_password"; e2e yang sama (URL `/`, `/riwayat` terbuka).
+- **AC US11 (nama test persis):**
+  - `/admin` hanya admin, user biasa 404: `e2e/admin.spec.ts` "a user who is not admin gets 404 at /admin and no Admin link" (status 404); `tests/db/admin.test.ts` "only an active admin is admin".
+  - Buat akun (username unik dan pola, nama tampilan, sementara ≥ 8, duplikat error): "creates a user who must change the password, with a default profile", "a taken username is refused and no second Auth user is left", `lib/password.test.ts` "admin schemas (US11)"; e2e "admin creates, resets and disables an account".
+  - Reset mengatur sementara baru + flag: "sets a new temporary password and must_change_password".
+  - Nonaktifkan memblokir login berikutnya, sesi ditolak saat refresh: "disabling refuses the next login with the PRD message and the refresh token" (`refreshSession` menghasilkan `user_banned`).
+  - Admin tidak bisa melihat profil atau pengukuran akun lain: halaman hanya memakai `listUsers` (kolom `app_users`; test "an admin sees every account; a user sees only their own" mengecek kolomnya); RLS lama di `tests/db/rls.test.ts`.
+  - Admin tidak bisa menonaktifkan dirinya: "an admin cannot disable their own account"; UI tanpa tombol Nonaktifkan di kartu sendiri (e2e).
+  - `SUPABASE_SECRET_KEY` hanya di `lib/supabase/admin.ts`: tidak berubah; aksi memakai `createAdminClient()`.
+- **Decisions / deviations:**
+  - T8.7: daftar kartu (`<ul>`), bukan `<table>`: 4 kolom tidak muat di 360px tanpa scroll horizontal. Bentuk sama dengan Pengingat dan Profil (RHYTHM 1). Isi kartu: nama tampilan, username, peran Admin, status, "Belum ganti password sementara".
+  - `/admin` tanpa `loading.tsx`: dengan Suspense, `notFound()` terjadi setelah streaming dimulai dan status jadi 200. Tanpa itu status 404 asli (PRD "mendapat 404"). Halaman hanya 1 query.
+  - `requireAdmin` memakai `is_admin()` yang sudah ada (role + `is_active` dari sesi user), dipanggil di halaman dan di awal tiap aksi, di luar `try`.
+  - Password baru dan sementara maksimal 72 karakter (batas bcrypt Supabase Auth); pesan "Password maksimal 72 karakter.".
+  - Cek password lama: client terpisah tanpa sesi tersimpan, lalu `signOut({ scope: "local" })` supaya sesi cek dihapus tanpa mengeluarkan sesi user (default `global` akan mengeluarkannya). Cek password lama tidak ikut throttle D20: butuh sesi yang sudah login; rate limit Supabase tetap berlaku.
+  - Supabase "Secure password change" mati di lokal (`supabase/config.jsonc` `secure_password_change: false`). Produksi: **owner cek** di Dashboard Auth > Providers > Email.
+  - Reset password dan nonaktifkan tidak mencabut access token yang masih berlaku (maks 1 jam); nonaktifkan menolak refresh, sesuai PRD.
+  - Password sementara di form admin `type="text"` + `autocomplete="off"`: admin harus membacakannya ke pemilik akun.
+  - Halaman 404 untuk non-admin memakai `app/(app)/not-found.tsx` yang teksnya menyebut pengukuran; tidak diubah.
+  - Teks baru di luar PRD, untuk ditinjau owner: "Ganti password", "Password kamu masih password sementara dari admin. Buat password baru sebelum mulai mencatat.", "Password lama", "Password baru", "Ulangi password baru", "Minimal 8 karakter.", "Simpan password baru", "Password diganti.", "Isi password lama.", "Password minimal 8 karakter.", "Password maksimal 72 karakter.", "Password baru harus berbeda dari password lama.", "Konfirmasi password tidak sama.", "Password lama salah.", "Password ini terlalu umum. Pilih password lain.", "Gagal mengganti password. Coba lagi.", "Admin", "Buat akun", "Nama tampilan", "Juga menjadi nama profil pertama akun ini.", "3 sampai 20 karakter: huruf kecil, angka, atau _. Dipakai untuk masuk.", "Username 3 sampai 20 karakter: huruf kecil, angka, atau _.", "Isi nama tampilan.", "Nama tampilan maksimal 30 karakter.", "Password sementara", "Minimal 8 karakter. Pemilik akun wajib menggantinya saat pertama masuk.", "Akun <username> dibuat.", "Reset password <nama>", "Password lama <username> langsung tidak berlaku. Berikan password sementara ini kepadanya.", "Simpan password sementara", "Password sementara <username> disimpan.", "Nonaktifkan <username>?", "Akun ini tidak bisa masuk sampai diaktifkan lagi. Data tensinya tetap tersimpan.", "Aktifkan <username>?", "Akun ini bisa masuk lagi dengan password terakhirnya.", "Akun <username> diaktifkan." / "dinonaktifkan.", "(kamu)", "Belum ganti password sementara", "Kamu tidak bisa menonaktifkan akunmu sendiri.", "Akun tidak ditemukan. Muat ulang halaman.", "Gagal membuat akun. Coba lagi.", "Gagal mereset password. Coba lagi.".
+- **Delivery Gate antislop (T8.3, T8.7):** Block 1 PASS: tanpa em dash di file baru (grep); `/admin` dan `/ganti-password` 360 dan 320 tanpa overflow, tap target ≥ 48 dan cursor (`e2e/a11y.spec.ts`); axe terang dan gelap tanpa serious/critical, termasuk dialog Buat akun; empty: daftar akun selalu berisi admin sendiri, jadi tidak ada state kosong; loading: tombol "Menyimpan…" nonaktif, `/admin` tanpa skeleton (lihat Decisions); error: `role="alert"` + `FieldError` dengan ikon, bukan warna saja; click-through lewat e2e: "Buat akun" -> dialog, Escape menutup, kosong -> pesan + fokus Username, username dipakai -> pesan + fokus, sukses -> toast + kartu baru; "Reset password" -> dialog, password umum -> pesan, sukses -> toast; "Nonaktifkan" -> ConfirmDialog -> status Nonaktif + tombol Aktifkan; Akun "Admin" -> `/admin`; form ganti password: kosong, konfirmasi beda, umum, lama salah (fokus ke Password lama), sukses -> Beranda; Akun: sukses -> toast + form kosong. "Keluar" di `/ganti-password` memakai `SignOutButton` yang sudah diuji. Tanpa angka atau klaim karangan. Block 2 PASS: ikon `Key`, `UserMinus`, `UserPlus`, `Plus` dari Phosphor (set yang sama dengan halaman lain), relevan dengan aksinya; tanpa gradient, glow, badge. Block 3 PASS: dial ENERGY 1 / RHYTHM 1 / MOTION 1 dari DESIGN.md; fokus layar = tombol primer ("Buat akun", "Simpan password baru"). Block 4 PASS: komponen dan token yang ada (`card`, `btn`, `input`, `dialog`, `ConfirmDialog`, `FieldError`); screenshot terang dan gelap dicek mata.
+- **Review:** `owasp-security` + `sentry-security-review` atas aksi admin dan ganti password, `ponytail:ponytail-review`, checklist companion antislop, `modern-web-guidance` (`forms`, `dialog`): **belum**, bagian exit gate.
+- **Next:** owner: (1) commit; (2) cek "Secure password change" mati di Supabase produksi; (3) tinjau teks baru; (4) exit gate preview deploy: admin membuat akun, user login dengan password sementara, dipaksa ganti, admin menonaktifkan, login berikutnya ditolak. Agent: review exit gate fase 8.

@@ -22,6 +22,59 @@ export const loginSchema = z.object({
 
 export type LoginInput = z.input<typeof loginSchema>;
 
+// PRD §13 US10, US11. Supabase Auth (bcrypt) refuses more than 72 characters. The common-password
+// check (D21) reads a file, so it runs only in the Server Actions (lib/password.ts).
+const newPassword = z
+  .string()
+  .min(8, "Password minimal 8 karakter.")
+  .max(72, "Password maksimal 72 karakter.");
+
+export const changePasswordSchema = z
+  .object({
+    current: z.string().min(1, "Isi password lama."),
+    next: newPassword,
+    confirm: z.string(),
+  })
+  .refine((values) => values.next === values.confirm, {
+    path: ["confirm"],
+    message: "Konfirmasi password tidak sama.",
+  })
+  .refine((values) => values.next !== values.current, {
+    path: ["next"],
+    message: "Password baru harus berbeda dari password lama.",
+  });
+
+export type ChangePasswordInput = z.input<typeof changePasswordSchema>;
+
+export const adminCreateUserSchema = z.object({
+  username: z
+    .string()
+    .transform(normalizeUsername)
+    .pipe(
+      z
+        .string()
+        .regex(
+          USERNAME_PATTERN,
+          "Username 3 sampai 20 karakter: huruf kecil, angka, atau _.",
+        ),
+    ),
+  displayName: z
+    .string()
+    .trim()
+    .min(1, "Isi nama tampilan.")
+    .max(30, "Nama tampilan maksimal 30 karakter."),
+  tempPassword: newPassword,
+});
+
+export type AdminCreateUserInput = z.input<typeof adminCreateUserSchema>;
+
+export const adminResetPasswordSchema = z.object({
+  userId: z.uuid(),
+  tempPassword: newPassword,
+});
+
+export type AdminResetPasswordInput = z.input<typeof adminResetPasswordSchema>;
+
 // The number fields are type="text" (plan T2.5), so the digit check lives here, not in the browser.
 function wholeNumber(label: string, min: number, max: number) {
   const range = `${label} harus angka ${min} sampai ${max}.`;

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { toSyntheticEmail } from "@/lib/auth";
 import type { Database } from "@/lib/database.types";
+import { COMMON_PASSWORD_ERROR, isCommonPassword } from "@/lib/password";
 
 type Client = SupabaseClient<Database>;
 
@@ -93,6 +94,49 @@ export async function signInWithThrottle(
     .from("login_attempts")
     .delete()
     .eq("username", username)
+    .throwOnError();
+  return { ok: true };
+}
+
+export const PASSWORD_ERRORS = {
+  wrongCurrent: "Password lama salah.",
+  common: COMMON_PASSWORD_ERROR,
+};
+
+// PRD §9 changePassword, input already parsed by changePasswordSchema. `user` holds the session,
+// `verifier` is a separate client without a stored session (it only checks the old password),
+// `admin` (secret key) is the only role that can clear must_change_password (D7).
+export async function changePassword(
+  user: Client,
+  verifier: Client,
+  admin: Client,
+  { current, next }: { current: string; next: string },
+): Promise<SignInResult> {
+  const { data: auth } = await user.auth.getClaims();
+  if (!auth?.claims.email) throw new Error("no session");
+
+  if (isCommonPassword(next)) return { error: PASSWORD_ERRORS.common };
+
+  const { error: wrong } = await verifier.auth.signInWithPassword({
+    email: auth.claims.email,
+    password: current,
+  });
+  if (wrong) {
+    if (wrong.code === "invalid_credentials")
+      return { error: PASSWORD_ERRORS.wrongCurrent };
+    throw wrong;
+  }
+  // scope local ends only the check's own session; the default (global) would sign the user out.
+  await verifier.auth.signOut({ scope: "local" });
+
+  // changePasswordSchema already refuses next === current, so Supabase's same_password cannot occur.
+  const { error } = await user.auth.updateUser({ password: next });
+  if (error) throw error;
+
+  await admin
+    .from("app_users")
+    .update({ must_change_password: false })
+    .eq("id", auth.claims.sub)
     .throwOnError();
   return { ok: true };
 }
