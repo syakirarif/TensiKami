@@ -97,6 +97,24 @@ describe("changePassword (T8.2)", () => {
     expect(await canSignIn(user, user.password)).toBe(true);
   });
 
+  test("the sixth wrong old password in 15 minutes is throttled", async () => {
+    const session = await clientAs(user);
+    const attempt = (current: string) =>
+      changePassword(session, freshClient(), adminClient(), {
+        current,
+        next: "tensi-baru-2026",
+      });
+    for (let i = 0; i < 5; i++)
+      expect(await attempt("salah-sekali")).toEqual({
+        error: PASSWORD_ERRORS.wrongCurrent,
+      });
+    // Even the right password waits: otherwise guessing continues unhindered.
+    expect(await attempt(user.password)).toEqual({
+      error: PASSWORD_ERRORS.throttled,
+    });
+    expect(await canSignIn(user, user.password)).toBe(true);
+  });
+
   test("without a session it throws", async () => {
     await expect(
       changePassword(freshClient(), freshClient(), adminClient(), {

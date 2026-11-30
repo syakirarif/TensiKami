@@ -46,3 +46,25 @@ test("a signed-in user opening /login?next=... goes to that path", async ({
   await page.goto("/login?next=https%3A%2F%2Fevil.example");
   await expect(page).toHaveURL("/");
 });
+
+test("an account disabled while signed in sees only the disabled notice", async ({
+  page,
+}) => {
+  const open = await createTestUser("terbuka");
+  try {
+    await login(page, open);
+    await adminClient()
+      .from("app_users")
+      .update({ is_active: false })
+      .eq("id", open.id)
+      .throwOnError();
+    await page.goto("/riwayat");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Akun dinonaktifkan. Hubungi admin.",
+    );
+    await page.getByRole("button", { name: "Keluar" }).click();
+    await expect(page).toHaveURL("/login");
+  } finally {
+    await deleteTestUser(open);
+  }
+});

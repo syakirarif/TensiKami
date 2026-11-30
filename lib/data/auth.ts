@@ -14,11 +14,51 @@ export const LOGIN_ERRORS = {
 const MAX_FAILURES = 5;
 const WINDOW_MS = 15 * 60_000;
 
+// D20. Records the try before counting, so parallel requests cannot all see a count below the
+// limit. Returns false when the key is over the limit.
+async function recordAttempt(admin: Client, key: string): Promise<boolean> {
+  const since = new Date(Date.now() - WINDOW_MS).toISOString();
+  const { data: attempt } = await admin
+    .from("login_attempts")
+    .insert({ username: key })
+    .select("id")
+    .single()
+    .throwOnError();
+  // Failures of a key that never succeeds are never cleared by a success, so old rows go here.
+  await admin
+    .from("login_attempts")
+    .delete()
+    .eq("username", key)
+    .lt("attempted_at", since)
+    .throwOnError();
+  const { count } = await admin
+    .from("login_attempts")
+    .select("*", { count: "exact", head: true })
+    .eq("username", key)
+    .gte("attempted_at", since)
+    .throwOnError();
+  if ((count ?? 0) <= MAX_FAILURES) return true;
+  // A refused try is not recorded: otherwise one request every few minutes keeps the lock forever.
+  await admin
+    .from("login_attempts")
+    .delete()
+    .eq("id", attempt.id)
+    .throwOnError();
+  return false;
+}
+
+async function clearAttempts(admin: Client, key: string) {
+  await admin
+    .from("login_attempts")
+    .delete()
+    .eq("username", key)
+    .throwOnError();
+}
+
 export type SignInResult = { ok: true } | { error: string };
 
 // D20. `user` carries the session cookies; `admin` (secret key) is the only role that can
-// touch login_attempts. The attempt is recorded before the count, so parallel requests
-// cannot all see a count below the limit.
+// touch login_attempts.
 export async function signInWithThrottle(
   user: Client,
   admin: Client,
@@ -36,32 +76,7 @@ export async function signInWithThrottle(
     .throwOnError();
   if (!known) return { error: LOGIN_ERRORS.invalid };
 
-  const { data: attempt } = await admin
-    .from("login_attempts")
-    .insert({ username })
-    .select("id")
-    .single()
-    .throwOnError();
-  // Failures of a username that never logs in are never cleared by a success, so old rows go here.
-  await admin
-    .from("login_attempts")
-    .delete()
-    .eq("username", username)
-    .lt("attempted_at", new Date(Date.now() - WINDOW_MS).toISOString())
-    .throwOnError();
-  const { count } = await admin
-    .from("login_attempts")
-    .select("*", { count: "exact", head: true })
-    .eq("username", username)
-    .gte("attempted_at", new Date(Date.now() - WINDOW_MS).toISOString())
-    .throwOnError();
-  if ((count ?? 0) > MAX_FAILURES) {
-    // A refused try is not recorded: otherwise one request every few minutes keeps the lock forever.
-    await admin
-      .from("login_attempts")
-      .delete()
-      .eq("id", attempt.id)
-      .throwOnError();
+  if (!(await recordAttempt(admin, username))) {
     console.info({ event: "login_throttled" });
     return { error: LOGIN_ERRORS.throttled };
   }
@@ -90,17 +105,14 @@ export async function signInWithThrottle(
     return { error: LOGIN_ERRORS.disabled };
   }
 
-  await admin
-    .from("login_attempts")
-    .delete()
-    .eq("username", username)
-    .throwOnError();
+  await clearAttempts(admin, username);
   return { ok: true };
 }
 
 export const PASSWORD_ERRORS = {
   wrongCurrent: "Password lama salah.",
   common: COMMON_PASSWORD_ERROR,
+  throttled: "Terlalu banyak percobaan. Coba lagi dalam 15 menit.",
 };
 
 // PRD §9 changePassword, input already parsed by changePasswordSchema. `user` holds the session,
@@ -117,6 +129,12 @@ export async function changePassword(
 
   if (isCommonPassword(next)) return { error: PASSWORD_ERRORS.common };
 
+  // A stolen session must not guess the old password freely. Its own key (":" is not allowed in a
+  // username), so these tries never lock the login.
+  const key = `password:${auth.claims.sub}`;
+  if (!(await recordAttempt(admin, key)))
+    return { error: PASSWORD_ERRORS.throttled };
+
   const { error: wrong } = await verifier.auth.signInWithPassword({
     email: auth.claims.email,
     password: current,
@@ -128,6 +146,7 @@ export async function changePassword(
   }
   // scope local ends only the check's own session; the default (global) would sign the user out.
   await verifier.auth.signOut({ scope: "local" });
+  await clearAttempts(admin, key);
 
   // changePasswordSchema already refuses next === current, so Supabase's same_password cannot occur.
   const { error } = await user.auth.updateUser({ password: next });

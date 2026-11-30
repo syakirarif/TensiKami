@@ -11,7 +11,7 @@ const getAccount = cache(async function getAccount(
   if (!auth) throw new Error("no session");
   const { data } = await client
     .from("app_users")
-    .select("timezone, ai_consent_at, must_change_password, role")
+    .select("timezone, ai_consent_at, must_change_password, role, is_active")
     .eq("id", auth.claims.sub)
     .single()
     .throwOnError();
@@ -25,6 +25,11 @@ export async function getAccountTimezone(client: SupabaseClient<Database>) {
 // PRD §13 US10: a temporary password from the admin must be replaced before any other page.
 export async function getMustChangePassword(client: SupabaseClient<Database>) {
   return (await getAccount(client)).must_change_password;
+}
+
+// A disabled account can still hold a session; RLS (migration 0006) already gives it no data.
+export async function getIsActive(client: SupabaseClient<Database>) {
+  return (await getAccount(client)).is_active;
 }
 
 // Only shows the Admin link; /admin and the admin actions check is_admin() themselves.
