@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef } from "react";
-import { isVeryHigh } from "@/lib/bp";
+import { IGD_WARNING_TEXT, IGD_WARNING_TITLE, isVeryHigh } from "@/lib/bp";
 import type { ReadingInput } from "@/lib/schemas";
 
 // PRD §6: after a very high save the warning comes before leaving the page, on Catat and on edit.
@@ -25,13 +25,9 @@ export function useIgdWarning() {
       onClose={() => after.current?.()}
     >
       <h2 id={titleId} className="text-title font-bold">
-        Tensi sangat tinggi.
+        {IGD_WARNING_TITLE}
       </h2>
-      <p>
-        Ukur ulang setelah 5 menit duduk tenang. Jika tetap tinggi atau ada
-        nyeri dada, sesak, sakit kepala hebat, atau lemah sebelah badan, segera
-        ke IGD.
-      </p>
+      <p>{IGD_WARNING_TEXT}</p>
       <form method="dialog">
         <button className="btn btn-primary w-full">Mengerti</button>
       </form>

@@ -7,15 +7,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { BP_CATEGORY_LABELS, type BpCategory, bpCategory } from "@/lib/bp";
-
-// DESIGN.md bagian 5 fills; text on every fill is `on-cat` (4.5:1 in both themes).
-const FILLS: Record<BpCategory, string> = {
-  normal: "bg-cat-normal",
-  meningkat: "bg-cat-meningkat",
-  "derajat-1": "bg-cat-derajat-1",
-  "derajat-2": "bg-cat-derajat-2",
-};
+import { GuideLink } from "@/components/panduan/guide-link";
+import { CATEGORY_FILLS } from "@/components/readings/category-fills";
+import { BP_CATEGORY_LABELS, bpCategory } from "@/lib/bp";
 
 // D14: a Popover, not a Tooltip, because a tooltip never opens on touch.
 export function BpCategoryChip({
@@ -31,7 +25,7 @@ export function BpCategoryChip({
     <Popover>
       <PopoverTrigger
         id={triggerId}
-        className={`inline-flex min-h-12 items-center gap-2 rounded-full px-4 py-2 text-left font-semibold text-on-cat underline-offset-4 hover:underline active:underline aria-expanded:underline ${FILLS[category]}`}
+        className={`inline-flex min-h-12 items-center gap-2 rounded-full px-4 py-2 text-left font-semibold text-on-cat underline-offset-4 hover:underline active:underline aria-expanded:underline ${CATEGORY_FILLS[category]}`}
       >
         <span className="sr-only">Kategori: </span>
         {BP_CATEGORY_LABELS[category]}
@@ -52,6 +46,7 @@ export function BpCategoryChip({
           Acuan klasifikasi klinik PNPK Hipertensi 2026. Satu kali ukur bukan
           diagnosis.
         </p>
+        <GuideLink id="kategori" topic="kategori tekanan darah" />
       </PopoverContent>
     </Popover>
   );

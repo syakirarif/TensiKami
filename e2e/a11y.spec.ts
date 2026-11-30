@@ -16,6 +16,7 @@ const PAGES = [
   { path: "/riwayat/ekspor", signedIn: true, title: "Ekspor PDF · TensiKami" },
   { path: "/profil", signedIn: true, title: "Profil · TensiKami" },
   { path: "/pengingat", signedIn: true, title: "Pengingat · TensiKami" },
+  { path: "/panduan", signedIn: true, title: "Panduan · TensiKami" },
 ];
 
 async function open(

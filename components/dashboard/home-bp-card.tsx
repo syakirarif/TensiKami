@@ -1,3 +1,4 @@
+import { GuideLink } from "@/components/panduan/guide-link";
 import {
   HOME_BP_NOT_ENOUGH_TEXT,
   HOME_BP_STATUS_TEXT,
@@ -61,6 +62,7 @@ export function HomeBpCard({ homeBp }: { homeBp: HomeBp }) {
       ) : (
         <p>{HOME_BP_NOT_ENOUGH_TEXT}</p>
       )}
+      <GuideLink id="tensi-rumah" topic="rerata tensi rumah" />
     </section>
   );
 }

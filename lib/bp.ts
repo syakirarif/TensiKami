@@ -26,6 +26,10 @@ export function bpCategory(systolic: number, diastolic: number): BpCategory {
 export function isVeryHigh(systolic: number, diastolic: number): boolean {
   return systolic >= 180 || diastolic >= 110;
 }
+// Shared by the warning dialog and Panduan #kapan-ke-dokter (PRD §6), so the two never differ.
+export const IGD_WARNING_TITLE = "Tensi sangat tinggi.";
+export const IGD_WARNING_TEXT =
+  "Ukur ulang setelah 5 menit duduk tenang. Jika tetap tinggi atau ada nyeri dada, sesak, sakit kepala hebat, atau lemah sebelah badan, segera ke IGD.";
 
 // PRD §8: 03.00-11.59 pagi, 17.00-02.59 malam, otherwise lainnya. Every boundary is on the hour.
 export function defaultPeriod(hour: number): Period {

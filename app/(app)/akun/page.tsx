@@ -30,6 +30,10 @@ export default async function AkunPage({ searchParams }: PageProps<"/akun">) {
       >
         Kelola profil
       </Link>
+      {/* PRD §6: Panduan has no bottom nav item; Akun is its entry. */}
+      <Link href="/panduan" className="btn btn-secondary w-full">
+        Panduan
+      </Link>
       <section className="card">
         <ThemeToggle />
       </section>

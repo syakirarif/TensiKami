@@ -6,6 +6,13 @@ test.beforeEach(async ({ page }) => {
   await login(page, undefined, "/login?next=%2Fakun");
 });
 
+// PRD §6: Panduan is reached from Akun, not from the bottom nav.
+test("Akun links to Panduan", async ({ page }) => {
+  await page.getByRole("link", { name: "Panduan", exact: true }).click();
+  await expect(page).toHaveURL("/panduan");
+  await expect(page).toHaveTitle("Panduan · TensiKami");
+});
+
 test("theme choice applies and survives a reload", async ({ page }) => {
   const group = page.getByRole("group", { name: "Tema" });
   await expect(group.getByRole("radio")).toHaveCount(3);
