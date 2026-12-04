@@ -703,3 +703,9 @@ Entry template:
 - **Evidence:** screenshot owner sebelum perubahan: "Secure password change" mati (sama dengan lokal `secure_password_change: false`), "Require current password when updating" mati, "Prevent use of leaked passwords" mati, "Minimum password length" 6. Nilai 8 sesudahnya dari laporan owner, tidak dicek agent.
 - **Decisions / deviations:** "Prevent use of leaked passwords" butuh paket Pro, tetap mati (Stage 1 gratis); blocklist `data/common-passwords.txt` tetap dipakai. Aplikasi memverifikasi password lama sendiri, jadi "Require current password when updating" tidak diperlukan.
 - **Next:** owner: commit, lalu terapkan migrasi 0006 ke produksi.
+
+### 2026-12-04 · Repo GitHub diganti nama menjadi TensiKami
+- **Changed:** Owner mengganti nama repo GitHub `Tensiku` menjadi `TensiKami`. Remote `origin` diarahkan ke `https://github.com/syakirarif/TensiKami.git`. Tidak ada perubahan kode; folder lokal, project Supabase remote, dan project Vercel tidak berubah.
+- **Evidence:** `git remote -v` menunjuk URL baru; `git ls-remote --heads origin` mengembalikan `refs/heads/main` pada commit `3c16f8d` (repo baru bisa dijangkau). Grep: tidak ada URL repo lama di file project.
+- **Decisions / deviations:** Entri log dan PRD sebelum ini tetap memakai nama lama (riwayat, tidak diedit). Koneksi GitHub ke Vercel mengikuti nama repo baru; owner cek di dashboard Vercel bahwa commit berikutnya tetap masuk.
+- **Next:** owner: (1) commit entri ini; (2) cek dashboard Vercel, project `TensiKami`, integrasi Git menunjuk repo baru.
