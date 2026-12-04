@@ -15,7 +15,7 @@ async function run(
 ): Promise<reminders.ReminderMutationResult> {
   try {
     const result = await mutate(await createClient());
-    if ("ok" in result) revalidatePath("/pengingat");
+    if ("ok" in result) revalidatePath("/pengaturan/pengingat");
     return result;
   } catch (error) {
     return unexpected(where, error, message);

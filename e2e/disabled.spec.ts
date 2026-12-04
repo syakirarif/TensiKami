@@ -34,15 +34,15 @@ test("a disabled account is refused and keeps no session cookie", async ({
   );
 
   await page.goto("/akun");
-  await expect(page).toHaveURL("/login?next=%2Fakun");
+  await expect(page).toHaveURL("/login?next=%2Fpengaturan");
 });
 
 test("a signed-in user opening /login?next=... goes to that path", async ({
   page,
 }) => {
   await login(page);
-  await page.goto("/login?next=%2Fakun");
-  await expect(page).toHaveURL("/akun");
+  await page.goto("/login?next=%2Fpengaturan");
+  await expect(page).toHaveURL("/pengaturan");
   await page.goto("/login?next=https%3A%2F%2Fevil.example");
   await expect(page).toHaveURL("/");
 });

@@ -71,7 +71,7 @@ test("InstallGuide: iPhone steps in Safari, Android steps in Chrome, hidden when
   page,
   browserName,
 }) => {
-  await login(page, undefined, "/login?next=%2Fpengingat");
+  await login(page, undefined, "/login?next=%2Fpengaturan%2Fpengingat");
   const guide = page.getByRole("region", { name: "Pasang di Layar Utama" });
   if (browserName === "webkit") {
     await expect(guide).toContainText("Bagikan");

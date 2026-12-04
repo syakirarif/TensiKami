@@ -12,7 +12,7 @@ let user: TestUser;
 
 test.beforeEach(async ({ page }) => {
   user = await createTestUser("ingat");
-  await login(page, user, "/login?next=%2Fpengingat");
+  await login(page, user, "/login?next=%2Fpengaturan%2Fpengingat");
   await expect(page).toHaveTitle("Pengingat · TensiKami");
 });
 

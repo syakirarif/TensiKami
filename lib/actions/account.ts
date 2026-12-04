@@ -5,7 +5,7 @@ import * as account from "@/lib/data/account";
 import { unexpected } from "@/lib/log";
 import { createClient } from "@/lib/supabase/server";
 
-// Plan T7.6 and T7.5: Akun's switch and the card's "Setuju dan buat analisis".
+// Plan T7.6 and T7.5: Pengaturan's switch and the card's "Setuju dan buat analisis".
 export async function setAiConsent(
   on: boolean,
 ): Promise<{ ok: true } | { error: string }> {

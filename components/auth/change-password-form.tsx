@@ -13,7 +13,7 @@ const EMPTY: ChangePasswordInput = { current: "", next: "", confirm: "" };
 const WRONG_CURRENT = "Password lama salah.";
 
 // PRD §7 ChangePasswordForm. "required" is the forced step after a temporary password: on success
-// it goes to Beranda. "normal" sits on Akun and stays there.
+// it goes to Beranda. "normal" sits on Pengaturan and stays there.
 export function ChangePasswordForm({ mode }: { mode: "required" | "normal" }) {
   const id = useId();
   const router = useRouter();

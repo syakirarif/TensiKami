@@ -1,6 +1,6 @@
 # Development Plan: TensiKami
 
-PRD: [prd-tensikami.md](../prd/prd-tensikami.md) (Draft v1.3, 2026-11-26, diperbarui 2026-11-29) · Plan version: 4 · Created: 2026-11-27 · Language: Bahasa Indonesia
+PRD: [prd-tensikami.md](../prd/prd-tensikami.md) (Draft v1.4, 2026-11-26, diperbarui 2026-12-05) · Plan version: 5 · Created: 2026-11-27 · Language: Bahasa Indonesia
 
 ---
 
@@ -119,13 +119,14 @@ Batas kepercayaan:
 | D21 | Password baru dan sementara ditolak jika ada di daftar 3000 password paling umum (`data/common-passwords.txt`) | ASVS 5.0 6.2.4; dipilih owner | §13 US10, US11 | Tanpa blocklist |
 | D22 | Keluar: hapus push subscription device itu, lalu `POST /keluar` (route handler, bukan Server Action, karena Server Action tidak bisa menulis header respons bebas) yang memanggil `signOut` dan membalas `Clear-Site-Data: "cache", "cookies"` + redirect 303 ke `/login` | HP keluarga dipakai bergantian; notifikasi berisi nama profil; dipilih owner | §5 US1, §9 `signOut` | Hanya Server Action `signOut` |
 | D23 | Installability US9 dibuktikan dengan Chrome DevTools > Application > Manifest tanpa error + install nyata di 1 Android dan 1 iPhone | Lighthouse 12+ menghapus kategori PWA; dipilih owner. PRD AC US9 perlu diperbarui (lihat bagian 9) | §13 US9 | Lighthouse 11.x |
-| D24 | Tema: `next-themes` (class `.dark`, prop `nonce`), 3 pilihan Sistem/Terang/Gelap di halaman Akun | Pola meta `color-scheme` + `light-dark()` butuh Safari 17.5, target PRD iOS 16.4 | §10 | Skrip inline + `light-dark()` |
+| D24 | Tema: `next-themes` (class `.dark`, prop `nonce`), 3 pilihan Sistem/Terang/Gelap di halaman Pengaturan | Pola meta `color-scheme` + `light-dark()` butuh Safari 17.5, target PRD iOS 16.4 | §10 | Skrip inline + `light-dark()` |
 | D25 | CSP nonce per request di `proxy.ts`: `script-src 'nonce-<n>' 'strict-dynamic' 'report-sample'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`; header statis lain di `next.config.ts` | modern-web-guidance `security` Phase 3 | §3 data kesehatan | Allowlist domain script |
 | D26 | Supabase region Southeast Asia (Singapura), fungsi Vercel region `sin1` | Latensi Indonesia; fungsi dekat DB | §3 | Default `iad1` |
 | D27 | Test: Vitest (unit + integrasi DB ke Supabase lokal via Docker), Playwright + axe (E2E dan a11y). Tanpa jsdom/Testing Library | E2E menutup perilaku komponen; dependency lebih sedikit | §11 Testing | Test komponen RTL + jsdom |
 | D28 | Nama file kebab-case (`reading-form.tsx`), export PascalCase (`ReadingForm`) | Konvensi shadcn | §12 | File PascalCase |
 | D29 | Tanpa CI GitHub Actions. Gerbang kualitas: `npm run verify` dan `npm audit --audit-level=high` dijalankan lokal; Vercel membangun setiap push sebagai pemeriksa kedua | Billing akun GitHub bermasalah (keputusan owner 2026-11-27); Stage 1 hanya layanan gratis tanpa pembayaran | §11 | GitHub Actions (`.github/workflows/ci.yml`, sudah dihapus) |
-| D30 | Panduan = satu halaman statis `/panduan` di grup `(app)`, isi di `lib/panduan-content.ts`, tanpa tabel DB, tanpa library baru. Topik memakai `<details>` native. Checklist cara ukur satu sumber untuk `MeasurementGuide` dan Panduan. Pintu masuk lewat Akun dan tautan "Pelajari", bukan item bottom nav. Tidak di-cache offline (D12) | Isi tidak berubah per pengguna; satu sumber teks mencegah dua versi klaim klinis; bottom nav tetap 5 item untuk lansia | PRD §6 Panduan, §13 US12 | Item nav keenam; Panduan di tabel DB atau MDX/CMS; halaman publik tanpa login; cache offline |
+| D30 | Panduan = satu halaman statis `/panduan` di grup `(app)`, isi di `lib/panduan-content.ts`, tanpa tabel DB, tanpa library baru. Topik memakai `<details>` native. Checklist cara ukur satu sumber untuk `MeasurementGuide` dan Panduan. Pintu masuk lewat item bottom nav Panduan dan tautan "Pelajari". Tidak di-cache offline (D12) | Isi tidak berubah per pengguna; satu sumber teks mencegah dua versi klaim klinis; bottom nav tetap 5 item untuk lansia | PRD §6 Panduan, §13 US12 | Halaman publik tanpa login; Panduan di tabel DB atau MDX/CMS; cache offline |
+| D33 | Navigasi 2026-12-05: bottom nav dan side rail berisi Beranda, Riwayat, Catat, Panduan, Pengaturan. Tab Akun menjadi Pengaturan di `/pengaturan`; Pengingat menjadi subhalaman `/pengaturan/pengingat` dan tidak punya tab sendiri. `/akun` dan `/pengingat` dialihkan permanen ke route baru. Pengaturan berisi menu Pengingat, Profil, Admin (khusus admin), ganti password, tema, keluar | Owner memilih route ikut berubah (CR 2026-12-05); Panduan lebih mudah ditemukan pengguna baru, Pengingat tetap terjangkau tanpa menambah item nav keenam | PRD §6, §13 CR 2026-12-05 | Label saja tanpa ubah route; Pengingat inline di halaman Pengaturan |
 
 ---
 
@@ -381,7 +382,7 @@ Suggested skills (tidak terpasang):
 - **Identity motif:** angka tensi besar dengan `font-variant-numeric: tabular-nums`, format `120/80` dengan `64 bpm` di bawahnya. Dipakai di LatestReadingCard, ReadingList, dan PDF.
 - **Tipografi:** Plus Jakarta Sans via `next/font/google`. Alasan dari PRD: identitas Jakarta, terbaca di ukuran besar, punya tabular numerals (diverifikasi T0.13).
 - **Warna:** 1 netral hangat (latar), 1 teal tua (aksi utama), 4 warna semantik kategori (Normal, Meningkat, Hipertensi derajat 1, Hipertensi derajat 2; D31). Kategori selalu bersama label teks. Hex dan rasio kontras di DESIGN.md.
-- **Navigasi:** bottom nav 5 item (Beranda, Riwayat, Catat di tengah sebagai aksi utama, Pengingat, Akun) dengan label teks di bawah ikon; side rail di desktop. Item hanya dirender jika halamannya sudah ada (R-24). Halaman Profil dijangkau dari ProfileSwitcher ("Kelola profil") dan Akun. Halaman Admin dijangkau dari Akun, hanya untuk admin.
+- **Navigasi:** bottom nav 5 item (Beranda, Riwayat, Catat di tengah sebagai aksi utama, Panduan, Pengaturan) dengan label teks di bawah ikon; side rail di desktop. Item hanya dirender jika halamannya sudah ada (R-24). Halaman Pengingat dibuka dari menu Pengaturan (`/pengaturan/pengingat`) dan tidak punya item nav sendiri. Halaman Profil dijangkau dari ProfileSwitcher ("Kelola profil") dan Pengaturan. Halaman Admin dijangkau dari Pengaturan, hanya untuk admin.
 - **State wajib per tampilan data (teks dari PRD §6):**
 
 | Tampilan | Empty | Loading | Error |
@@ -1108,15 +1109,47 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 
 **Exit gate** (all must pass and be logged):
 - [ ] `npm run verify` dan `npm run test:e2e` exit 0 (tanpa perubahan DB, `npm run test:db` tidak wajib)
-- [ ] Semua AC US12 dicentang dengan bukti, kecuali tinjauan dokter (dibawa ke T9.7)
+- [ ] Semua AC US12 dicentang dengan bukti, kecuali tinjauan dokter (dibawa ke T9.7) dan item "Bottom nav punya item Panduan" (dipenuhi di Fase 8C)
 - [ ] `ponytail:ponytail-review`; antislop Delivery Gate + checklist companion (termasuk Copywriting atas seluruh teks Panduan); cek `modern-web-guidance` (`accessibility`); owner membaca seluruh teks Panduan dan membandingkan 3 klaim angka (kategori, 135/85, 3 hari) dengan PDF PNPK 2026
-- [ ] Deploy: buka `/panduan` di HP 360px dari Akun, klik tiga tautan "Pelajari", semua membuka topik yang benar
+- [ ] Deploy: buka `/panduan` di HP 360px dari tab Panduan (setelah Fase 8C) atau dari tautan sementara di Pengaturan, klik tiga tautan "Pelajari", semua membuka topik yang benar
+
+### Phase 8C: Pengaturan dan Panduan di navigasi
+
+**Goal:** Tab Akun menjadi Pengaturan, Pengingat pindah ke dalam menu Pengaturan, dan tab Pengingat menjadi Panduan.
+**Covers:** US8, US9, US12; D33; PRD §6 Navigasi, Pengaturan, Pengingat, Panduan; §13 CR 2026-12-05.
+**Entry:** Owner menyetujui CR 2026-12-05 dan route baru (D33). Fase 8B sudah punya `/panduan`, `/akun`, dan `/pengingat`.
+
+- [x] **T8C.1** Route Pengaturan dan redirect route lama · Size M
+  - Files: `app/(app)/pengaturan/page.tsx` (pindah dari `app/(app)/akun/page.tsx`), `app/(app)/pengaturan/pengingat/page.tsx` dan `loading.tsx` (pindah dari `app/(app)/pengingat/`), `next.config.ts` (`redirects`)
+  - Refs: PRD §6 Pengaturan, Pengingat; §13 CR 2026-12-05
+  - Skills: `modern-web-guidance:modern-web-guidance`, `antislop-ui`, `antislop-human`, `react-expert`
+  - Verify: `/akun` membalas 308 ke `/pengaturan` dan `/pengingat` ke `/pengaturan/pengingat`, query string dipertahankan; tanpa sesi, `/pengaturan` diarahkan ke `/login?next=%2Fpengaturan` lalu kembali ke sana setelah login; seluruh isi halaman Pengingat (daftar, dialog tambah, izin notifikasi, InstallGuide) tetap bekerja di route baru; tidak ada impor atau tautan internal ke file lama; `npm run verify` exit 0.
+- [x] **T8C.2** Menu Pengaturan · Size M
+  - Files: `app/(app)/pengaturan/page.tsx`, `components/settings/settings-menu.tsx` (baru), `e2e/pengaturan.spec.ts` (ganti nama dari `e2e/akun.spec.ts`)
+  - Refs: PRD §6 Pengaturan, §7 SettingsMenu, §13 CR 2026-12-05
+  - Skills: `antislop`, `antislop-ui`, `antislop-human`, `antislop-layoutmobile`, `antislop-copywriting`, `react-expert`
+  - Verify: halaman berisi baris menu Pengingat (ke `/pengaturan/pengingat`), Profil (ke `/profil`), Admin (hanya admin, ke `/admin`), plus ganti password, tema, dan keluar; tidak ada tautan "Panduan" di halaman ini; semua baris dan kontrol ≥ 48px, 320px dan 360px tanpa scroll horizontal; axe 0 serious/critical di kedua tema; click-through e2e: Pengingat membuka daftar pengingat, Profil membuka `/profil`, Admin hanya terlihat untuk admin; Delivery Gate PASS.
+- [x] **T8C.3** Bottom nav dan side rail · Size S
+  - Files: `components/shell/bottom-nav.tsx`, `components/shell/app-shell.tsx`, `e2e/a11y.spec.ts`
+  - Refs: PRD §6 Navigasi mobile, §13 CR 2026-12-05; DESIGN.md §10
+  - Skills: `antislop-ui`, `antislop-human`, `antislop-layoutmobile`
+  - Verify: nav berisi tepat 5 item: Beranda, Riwayat, Catat, Panduan, Pengaturan; ikon `House`, `ClockCounterClockwise`, `Plus`, `BookOpen`, `Gear`; `aria-current="page"` benar untuk `/panduan` dan untuk `/pengaturan` termasuk saat membuka `/pengaturan/pengingat`; tidak ada item Pengingat atau Akun; 320px dan 360px tanpa overflow; axe 0 serious/critical di kedua tema; Delivery Gate PASS.
+- [x] **T8C.4** Sinkronisasi test dan teks lama · Size S
+  - Files: `e2e/{pengingat,pwa,ganti-password,admin,panduan}.spec.ts`, `e2e/akun.spec.ts` (dihapus setelah diganti nama), `README.md` bila menyebut route
+  - Refs: PRD §13 US8, US9, US10, US11, US12, CR 2026-12-05
+  - Skills: `superpowers:verification-before-completion`
+  - Verify: `npm run test:e2e` exit 0; grep `/akun` dan `/pengingat` di `app`, `components`, `e2e`, `lib` hanya menemukan aturan redirect dan komentar riwayat; teks "Akun" yang berarti pengaturan akun tidak tersisa di navigasi atau judul halaman; login setelah notifikasi pengingat tetap membuka `/pengaturan/pengingat` atau `/catat` sesuai tujuan notifikasi.
+
+**Exit gate** (all must pass and be logged):
+- [x] `npm run verify` dan `npm run test:e2e` exit 0
+- [x] Semua 4 AC CR 2026-12-05 dicentang dengan bukti
+- [ ] Owner click-through di HP: tab Panduan, tab Pengaturan, menu Pengingat, redirect `/akun` dan `/pengingat`, tema, keluar
 
 ### Phase 9: Hardening & Release
 
 **Goal:** TensiKami dirilis ke keluarga dengan keamanan, aksesibilitas, performa, dan pemulihan data yang terverifikasi.
 **Covers:** semua US; 5.1 sampai 5.8.
-**Entry:** Exit gate fase 8 lolos.
+**Entry:** Exit gate fase 8C lolos.
 
 - [ ] **T9.1** Review keamanan seluruh repo · Size M
   - Files: `docs/evidence/security-review.md`
@@ -1253,6 +1286,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 | US7 | Nama file `tensi-<slug>-<YYYYMMDD>-<YYYYMMDD>.pdf` | T5.3, T5.5 | `lib/report.test.ts`, `e2e/ekspor.spec.ts` |
 | US7 | 180 pengukuran ≤ 5 s di Android, tanpa freeze > 1 s | T5.5, T5.7 | `docs/evidence/pdf-performance.md` |
 | US7 | Terbaca saat dicetak hitam-putih | T5.4, T5.7 | `docs/evidence/pdf-performance.md` |
+| US8 | Halaman Pengingat dibuka dari Pengaturan di `/pengaturan/pengingat`, tanpa item nav sendiri | T8C.1, T8C.2, T8C.3 | `e2e/pengaturan.spec.ts`, `e2e/pengingat.spec.ts` |
 | US8 | Lebih dari 1 pengingat dengan label, jam, hari, profil opsional | T6.2, T6.3 | `tests/db/reminders.test.ts`, `e2e/pengingat.spec.ts` |
 | US8 | Toggle aktif tersimpan langsung | T6.3 | `e2e/pengingat.spec.ts` |
 | US8 | Izin diminta hanya setelah tombol ditekan | T6.6 | `e2e/pengingat.spec.ts` |
@@ -1265,7 +1299,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 | US8 | Unit test jendela 10 menit, pergantian hari, filter hari | T6.1 | `lib/reminders.test.ts` |
 | US9 | Manifest valid (nama, short_name, ikon 192/512 + maskable, standalone, start_url, lang) | T6.4 | `e2e/pwa.spec.ts` (fetch manifest), T6.12 |
 | US9 | Installability terukur (D23: DevTools Manifest + install nyata, menggantikan Lighthouse PWA) | T6.12 | `docs/evidence/pwa-install.md` |
-| US9 | iOS Safari non-standalone menampilkan InstallGuide di Pengingat | T6.7 | `e2e/pwa.spec.ts` (WebKit) |
+| US9 | iOS Safari non-standalone menampilkan InstallGuide di Pengingat (`/pengaturan/pengingat`) | T6.7, T8C.1 | `e2e/pwa.spec.ts` (WebKit) |
 | US9 | Offline menampilkan app shell atau `/offline` | T6.4, T6.5, T6.12 | `e2e/pwa.spec.ts`, `docs/evidence/pwa-install.md` |
 | US10 | `must_change_password=true` diarahkan ke `/ganti-password` | T8.3 | `e2e/ganti-password.spec.ts` |
 | US10 | Baru ≥ 8, berbeda dari lama, konfirmasi sama | T8.1, T8.2 | `lib/password.test.ts`, `tests/db/password.test.ts` |
@@ -1277,7 +1311,8 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 | US11 | Admin tidak bisa melihat profil atau pengukuran akun lain | T0.9, T8.7 | `tests/db/rls.test.ts`, `e2e/admin.spec.ts` |
 | US11 | Admin tidak bisa menonaktifkan dirinya sendiri | T8.6 | `tests/db/admin.test.ts` |
 | US11 | `SUPABASE_SECRET_KEY` hanya di `lib/supabase/admin.ts` dengan `server-only` | T0.4, T0.10 | `npm run check:bundle`, uji build gagal T0.10 |
-| US12 | Akun punya tautan "Panduan"; bottom nav tetap 5 item | T8B.4 | `e2e/akun.spec.ts`, `e2e/panduan.spec.ts` |
+| US12 | Bottom nav punya item "Panduan"; nav tetap 5 item (Beranda, Riwayat, Catat, Panduan, Pengaturan) | T8B.4, T8C.3 | `e2e/panduan.spec.ts`, `e2e/a11y.spec.ts` |
+| CR 2026-12-05 | `/akun` dan `/pengingat` redirect permanen; `/pengaturan` berisi menu lengkap | T8C.1, T8C.2 | `e2e/pengaturan.spec.ts`, `npm run build` |
 | US12 | `/panduan` tanpa sesi ke `/login?next=/panduan` | T8B.3 | `e2e/panduan.spec.ts` |
 | US12 | Dua bagian dengan daftar isi ke tiap topik | T8B.1, T8B.3 | `e2e/panduan.spec.ts` |
 | US12 | Topik bisa dilipat, anchor membuka topik | T8B.2, T8B.3 | `e2e/panduan.spec.ts` |
@@ -1336,7 +1371,7 @@ Supabase Vault per environment (dibuat manual dengan `select vault.create_secret
 | R36 | Risk | Tanpa email, lupa password bergantung admin (PRD §14) | tidak ada | README reset admin (T9.6) | Diterima untuk app keluarga |
 | R37 | Open question | Ringkasan Konsensus di Panduan (PRD §14 v1.1): apakah bahasa awamnya tepat dan aman menurut dokter, terutama 135/85, "hari pertama dibuang", kapan ke dokter | Rilis (T9.7) | Owner + 1 dokter | Terbitkan dengan sumber bab dan halaman di tiap topik dan tes kata terlarang; tunjukkan teks bersama contoh PDF; ubah hanya `lib/panduan-content.ts` jika dokter meminta revisi |
 | R38 | Assumption | Panduan memakai fase "8B" (bukan penomoran ulang) dan dikerjakan sesudah fase 8, karena bagian "Cara pakai" menjelaskan pengingat, AI, admin, dan ekspor. Penomoran ulang fase 9 akan mengubah rujukan T9.x di log append-only | Fase 8B | Penyusun rencana | Murah diubah: owner boleh memajukan fase 8B setelah fase 4 (lihat Entry fase 8B); topik fitur yang belum ada ditulis belakangan |
-| R39 | Assumption | Panduan hanya untuk pengguna login (grup `(app)`) dan tidak dibaca saat offline; pintu masuk Akun + tautan "Pelajari", bukan item bottom nav | Fase 8B | Penyusun rencana | Murah diubah; pertimbangkan item nav atau halaman publik jika pengguna baru sulit menemukannya |
+| R39 | Resolved (2026-12-05) | Panduan hanya untuk pengguna login (grup `(app)`) dan tidak dibaca saat offline; pintu masuk berubah menjadi item bottom nav Panduan ditambah tautan "Pelajari" (D33, CR 2026-12-05). Asumsi lama "bukan item bottom nav" tidak berlaku | Fase 8B | Penyusun rencana | Selesai. Pengingat yang kehilangan item nav dipindah ke menu Pengaturan |
 | R40 | Risk | Isi bagian Rujukan klinis bisa tertinggal dari revisi PNPK atau PERHI (terkait R9) | Rilis | Owner | Saat R9 dicek, bandingkan juga `lib/bp.ts` dan `lib/panduan-content.ts`; jika ada edisi baru, sinkronkan PRD, referensi, dan isi Panduan bersama |
 | R41 | Resolved (2026-11-29) | Ukur pagi sebelum atau sesudah minum obat? PERHI 2021: sesudah; PNPK 2026 hal. 21: sebelum. Keputusan owner: aplikasi hanya mencatat lewat kotak centang dan pilihan Sebelum / Sesudah (D32, T4.0b); teks Panduan menyebut kedua acuan | tidak ada | Owner | Selesai. Dokter tetap meninjau kalimat ini di T9.7 lewat R37 |
 | R42 | Resolved (2026-11-29) | Batas DIA 70 membuat nilai seperti 115/75 berlabel "Meningkat" di chip. Owner setuju sesuai referensi PNPK Tabel 2 (PRD §14) | tidak ada | Owner | Selesai. Penjelasan di Panduan topik Kategori ikut ditinjau dokter (R37) |

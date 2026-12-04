@@ -17,6 +17,16 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // lib/password.ts reads the D21 blocklist at runtime; tracing does not follow a computed path.
   outputFileTracingIncludes: { "/**": ["./data/common-passwords.txt"] },
+  async redirects() {
+    return [
+      { source: "/akun", destination: "/pengaturan", permanent: true },
+      {
+        source: "/pengingat",
+        destination: "/pengaturan/pengingat",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },

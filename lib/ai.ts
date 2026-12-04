@@ -1,6 +1,6 @@
 import { ageOn } from "@/lib/profile";
 
-// Shared by the route, the Beranda card and Akun; no server imports, so the card can use it.
+// Shared by the route, the Beranda card and Pengaturan; no server imports, so the card can use it.
 
 export const AI_MIN_READINGS = 5;
 export const AI_DAILY_LIMIT = 5;

@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { AiSwitch } from "@/components/account/ai-switch";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
+import { SettingsMenu } from "@/components/settings/settings-menu";
 import { SignOutButton } from "@/components/shell/sign-out-button";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { getAiConsent, getIsAdmin } from "@/lib/data/account";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Akun · TensiKami" };
+export const metadata: Metadata = { title: "Pengaturan · TensiKami" };
 
-export default async function AkunPage({ searchParams }: PageProps<"/akun">) {
+export default async function PengaturanPage({
+  searchParams,
+}: PageProps<"/pengaturan">) {
   const { p } = await searchParams;
   const client = await createClient();
   const [aiOn, isAdmin] = await Promise.all([
@@ -18,30 +20,14 @@ export default async function AkunPage({ searchParams }: PageProps<"/akun">) {
   ]);
   return (
     <>
-      <h1 className="text-h1 font-bold">Akun</h1>
-      {/* PRD §6 Akun: profiles are managed from here too, not only from the ProfileSwitcher. */}
-      <Link
-        href={
-          typeof p === "string"
-            ? `/profil?p=${encodeURIComponent(p)}`
-            : "/profil"
-        }
-        className="btn btn-secondary w-full"
-      >
-        Kelola profil
-      </Link>
-      {/* PRD §6: Panduan has no bottom nav item; Akun is its entry. */}
-      <Link href="/panduan" className="btn btn-secondary w-full">
-        Panduan
-      </Link>
+      <h1 className="text-h1 font-bold">Pengaturan</h1>
+      <SettingsMenu
+        p={typeof p === "string" ? p : undefined}
+        isAdmin={isAdmin}
+      />
       <section className="card">
         <ThemeToggle />
       </section>
-      {isAdmin && (
-        <Link href="/admin" className="btn btn-secondary w-full">
-          Admin
-        </Link>
-      )}
       <section className="card">
         <AiSwitch on={aiOn} />
       </section>

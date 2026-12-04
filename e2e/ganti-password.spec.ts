@@ -78,9 +78,11 @@ test("a temporary password opens only /ganti-password until it is changed", asyn
   await expect(page).toHaveURL("/");
 });
 
-test("Akun changes the password and the new one signs in", async ({ page }) => {
+test("Pengaturan changes the password and the new one signs in", async ({
+  page,
+}) => {
   user = await createTestUser("akunpw");
-  await login(page, user, "/login?next=%2Fakun");
+  await login(page, user, "/login?next=%2Fpengaturan");
   const section = page.getByRole("region", { name: "Ganti password" });
   await section.getByLabel("Password lama").fill(user.password);
   await section
@@ -90,7 +92,7 @@ test("Akun changes the password and the new one signs in", async ({ page }) => {
   await section.getByRole("button", { name: "Simpan password baru" }).click();
   await expect(page.getByText("Password diganti.")).toBeVisible();
   await expect(section.getByLabel("Password lama")).toHaveValue("");
-  await expect(page).toHaveURL("/akun");
+  await expect(page).toHaveURL("/pengaturan");
 
   await page.getByRole("button", { name: "Keluar" }).click();
   await expect(page).toHaveURL(/\/login/);
@@ -102,13 +104,13 @@ test("an admin reset while the user is signed in redirects the next in-app navig
   page,
 }) => {
   user = await createTestUser("direset");
-  await login(page, user, "/login?next=%2Fakun");
+  await login(page, user, "/login?next=%2Fpengaturan");
   await adminClient()
     .from("app_users")
     .update({ must_change_password: true })
     .eq("id", user.id)
     .throwOnError();
   // A bottom-nav link navigates on the client: the layout is not rendered again, the proxy decides.
-  await page.getByRole("link", { name: "Pengingat" }).click();
+  await page.getByRole("link", { name: "Panduan" }).click();
   await expect(page).toHaveURL("/ganti-password");
 });

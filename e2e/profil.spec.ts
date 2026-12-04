@@ -202,10 +202,10 @@ test("hapus profil butuh nama panggilan, profil terakhir tidak bisa dihapus", as
   ).toBeDisabled();
 });
 
-test("Akun menaut ke halaman Profil", async ({ page }) => {
+test("Pengaturan menaut ke halaman Profil", async ({ page }) => {
   await login(page, user);
-  await page.goto("/akun");
-  await page.getByRole("link", { name: "Kelola profil" }).click();
+  await page.goto("/pengaturan");
+  await page.getByRole("link", { name: "Profil", exact: true }).click();
   await expect(page).toHaveURL("/profil");
   await expect(
     page.getByRole("heading", { name: "Profil", level: 1 }),

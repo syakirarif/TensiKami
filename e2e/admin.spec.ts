@@ -32,7 +32,7 @@ async function tryLogin(page: Page, username: string, password: string) {
 test("a user who is not admin gets 404 at /admin and no Admin link", async ({
   page,
 }) => {
-  await login(page, BUDI, "/login?next=%2Fakun");
+  await login(page, BUDI, "/login?next=%2Fpengaturan");
   await expect(page.getByRole("link", { name: "Admin" })).toHaveCount(0);
   const response = await page.goto("/admin");
   expect(response?.status()).toBe(404);
@@ -48,7 +48,7 @@ test("admin creates, resets and disables an account", async ({
   const username = `uji_${randomBytes(3).toString("hex")}`;
   created.push(username);
 
-  await login(page, ADMIN, "/login?next=%2Fakun");
+  await login(page, ADMIN, "/login?next=%2Fpengaturan");
   await page.getByRole("link", { name: "Admin" }).click();
   await expect(page).toHaveURL("/admin");
   await expect(page).toHaveTitle("Admin · TensiKami");

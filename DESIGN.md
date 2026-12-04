@@ -60,7 +60,7 @@ Core palette: 1 warm neutral (background and surfaces) and 1 deep teal (primary 
 
 One deliberate accent: the **Catat** item in the middle of the bottom nav is the only nav item with a full teal block. Teal elsewhere is only for primary buttons, links, and selected state.
 
-Theme follows the system and can be changed on the Akun page (Sistem / Terang / Gelap). There is no product reason to force one theme (R-21); both themes must pass AA.
+Theme follows the system and can be changed on the Pengaturan page (Sistem / Terang / Gelap). There is no product reason to force one theme (R-21); both themes must pass AA.
 
 | Token           | Light     | Dark      | Role                                                   | Reason                                                                                          |
 | --------------- | --------- | --------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
@@ -157,8 +157,9 @@ Rules:
 | Beranda             | `House`                  | Landing page                                   |
 | Riwayat             | `ClockCounterClockwise`  | List of past measurements                      |
 | Catat               | `Plus`                   | Action to add a measurement                    |
-| Pengingat           | `Bell`                   | Measurement schedule notification              |
-| Akun                | `UserCircle`             | Account settings                               |
+| Panduan             | `BookOpen`               | Static app guide and clinical references       |
+| Pengaturan          | `Gear`                   | Settings hub                                   |
+| Pengingat           | `Bell`                   | Measurement schedule, a row inside Pengaturan  |
 | Irregular heartbeat | `Heartbeat`              | Same as the heartbeat icon on the OMRON screen |
 | Category chip info  | `Info`                   | Opens the explanation                          |
 | Edit / Delete       | `PencilSimple` / `Trash` | History row actions                            |

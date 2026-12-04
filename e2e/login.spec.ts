@@ -60,9 +60,9 @@ test("a protected route redirects to login and back after signing in", async ({
   page,
 }) => {
   await page.goto("/akun");
-  await expect(page).toHaveURL("/login?next=%2Fakun");
-  await login(page, BUDI, "/login?next=%2Fakun");
-  await expect(page).toHaveURL("/akun");
+  await expect(page).toHaveURL("/login?next=%2Fpengaturan");
+  await login(page, BUDI, "/login?next=%2Fpengaturan");
+  await expect(page).toHaveURL("/pengaturan");
 });
 
 test("a signed-in user opening /login lands on Beranda", async ({ page }) => {

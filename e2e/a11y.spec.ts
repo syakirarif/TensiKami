@@ -10,12 +10,16 @@ import { login } from "./helpers";
 const PAGES = [
   { path: "/login", signedIn: false, title: "Masuk · TensiKami" },
   { path: "/", signedIn: true, title: "Beranda · TensiKami" },
-  { path: "/akun", signedIn: true, title: "Akun · TensiKami" },
+  { path: "/pengaturan", signedIn: true, title: "Pengaturan · TensiKami" },
   { path: "/catat", signedIn: true, title: "Catat · TensiKami" },
   { path: "/riwayat", signedIn: true, title: "Riwayat · TensiKami" },
   { path: "/riwayat/ekspor", signedIn: true, title: "Ekspor PDF · TensiKami" },
   { path: "/profil", signedIn: true, title: "Profil · TensiKami" },
-  { path: "/pengingat", signedIn: true, title: "Pengingat · TensiKami" },
+  {
+    path: "/pengaturan/pengingat",
+    signedIn: true,
+    title: "Pengingat · TensiKami",
+  },
   { path: "/panduan", signedIn: true, title: "Panduan · TensiKami" },
 ];
 
@@ -158,16 +162,16 @@ test("nav marks the current page and the skip link targets main", async ({
     "Beranda",
     "Riwayat",
     "Catat",
-    "Pengingat",
-    "Akun",
+    "Panduan",
+    "Pengaturan",
   ]);
   await expect(nav.getByRole("link", { name: "Beranda" })).toHaveAttribute(
     "aria-current",
     "page",
   );
-  await expect(nav.getByRole("link", { name: "Akun" })).not.toHaveAttribute(
-    "aria-current",
-  );
+  await expect(
+    nav.getByRole("link", { name: "Pengaturan" }),
+  ).not.toHaveAttribute("aria-current");
   await expect(
     page.getByRole("link", { name: "Langsung ke isi" }),
   ).toHaveAttribute("href", "#main");

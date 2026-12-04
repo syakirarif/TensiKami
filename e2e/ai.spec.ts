@@ -207,13 +207,13 @@ test("a failed analysis shows the PRD message and keeps the last one", async ({
   ).toBeEnabled();
 });
 
-test("Akun: switching Analisis AI off clears the consent, and Beranda asks again", async ({
+test("Pengaturan: switching Analisis AI off clears the consent, and Beranda asks again", async ({
   page,
 }) => {
   await consent(true);
   await seedReadings(6);
   await login(page, user);
-  await page.goto("/akun");
+  await page.goto("/pengaturan");
   const toggle = page.getByRole("switch", { name: "Analisis AI" });
   await expect(toggle).toBeChecked();
   await toggle.click();
@@ -227,22 +227,22 @@ test("Akun: switching Analisis AI off clears the consent, and Beranda asks again
     aiCard(page).getByRole("button", { name: "Setuju dan buat analisis" }),
   ).toBeVisible();
 
-  await page.goto("/akun");
+  await page.goto("/pengaturan");
   await page.getByRole("switch", { name: "Analisis AI" }).click();
   await expect.poll(consentAt).not.toBeNull();
 });
 
-test("Akun: a failed save puts the switch back and says so", async ({
+test("Pengaturan: a failed save puts the switch back and says so", async ({
   page,
 }) => {
   await withoutServiceWorker(page);
   await consent(true);
   await login(page, user);
-  await page.goto("/akun");
+  await page.goto("/pengaturan");
   const toggle = page.getByRole("switch", { name: "Analisis AI" });
   await expect(toggle).toBeChecked();
   // The Server Action is a POST to the page itself.
-  await page.route("**/akun", (route) =>
+  await page.route("**/pengaturan", (route) =>
     route.request().method() === "POST"
       ? route.fulfill({ status: 500, body: "" })
       : route.continue(),

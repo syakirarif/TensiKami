@@ -79,7 +79,7 @@ export const CARA_PAKAI: readonly GuideTopic[] = [
     title: "Satu akun, banyak profil",
     body: [
       "Satu akun bisa mencatat tensi beberapa anggota keluarga. Pindah profil lewat chip nama di bagian atas layar.",
-      "Data tiap profil terpisah: Beranda, Riwayat, Catat, dan Ekspor memakai profil yang tampil di chip itu. Tambah atau ubah profil dari Akun, lalu Kelola profil.",
+      "Data tiap profil terpisah: Beranda, Riwayat, Catat, dan Ekspor memakai profil yang tampil di chip itu. Tambah atau ubah profil dari Pengaturan, lalu pilih Profil.",
     ],
   },
   {
@@ -112,7 +112,7 @@ export const CARA_PAKAI: readonly GuideTopic[] = [
     id: "analisis-ai",
     title: "Analisis AI",
     body: [
-      "Analisis AI memakai Gemini dari Google dan perlu dinyalakan dulu di Akun. Analisis butuh minimal 5 pengukuran.",
+      "Analisis AI memakai Gemini dari Google dan perlu dinyalakan dulu di Pengaturan. Analisis butuh minimal 5 pengukuran.",
       "Yang dikirim: umur, jenis kelamin, tinggi, berat, serta angka dan waktu pengukuran. Nama, tanggal lahir, dan catatan tidak dikirim.",
       'Hasilnya selalu berlabel "Dibuat oleh AI" dan bukan diagnosis.',
     ],

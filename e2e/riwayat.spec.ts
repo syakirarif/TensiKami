@@ -291,7 +291,7 @@ test("Hapus asks first with focus on Batal, Escape keeps the row, confirm remove
   expect(data.map((r) => r.id)).toEqual([keep.id]);
 });
 
-test("nav: Beranda, Riwayat, Catat in the middle, Pengingat, Akun; keeps ?p=; every target is 200 and 48px", async ({
+test("nav: Beranda, Riwayat, Catat in the middle, Panduan, Pengaturan; keeps ?p=; every target is 200 and 48px", async ({
   page,
 }) => {
   await openRiwayat(page, `?p=${profileId}`);
@@ -301,8 +301,8 @@ test("nav: Beranda, Riwayat, Catat in the middle, Pengingat, Akun; keeps ?p=; ev
     "Beranda",
     "Riwayat",
     "Catat",
-    "Pengingat",
-    "Akun",
+    "Panduan",
+    "Pengaturan",
   ]);
   await expect(nav.getByRole("link", { name: "Riwayat" })).toHaveAttribute(
     "aria-current",

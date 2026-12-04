@@ -1,6 +1,6 @@
 # PRD: TensiKami, Pencatat Riwayat Tensi Darah
 
-Status: Draft v1.3 · Tanggal: 2026-11-26 · Diperbarui: 2026-11-29 (v1.1: tambah US12 Panduan; v1.2: acuan klinis utama PNPK Hipertensi Dewasa 2026, kategori ESC 2024 dengan "Meningkat"; v1.3: field waktu ukur terhadap obat menggantikan "Sudah minum obat tensi", batas DIA 70 disetujui) · Bahasa produk: Bahasa Indonesia
+Status: Draft v1.4 · Tanggal: 2026-11-26 · Diperbarui: 2026-12-05 (v1.1: tambah US12 Panduan; v1.2: acuan klinis utama PNPK Hipertensi Dewasa 2026, kategori ESC 2024 dengan "Meningkat"; v1.3: field waktu ukur terhadap obat menggantikan "Sudah minum obat tensi", batas DIA 70 disetujui; v1.4: tab Akun menjadi Pengaturan, Pengingat masuk menu Pengaturan, tab Pengingat menjadi Panduan) · Bahasa produk: Bahasa Indonesia
 
 ---
 
@@ -126,11 +126,11 @@ PWA berbahasa Indonesia untuk mencatat hasil tensi (SYS, DIA, PULSE, waktu) untu
 - Identity motif: angka tensi ditampilkan besar dengan tabular figures, format `120/80` dengan `64 bpm` di bawahnya, seperti layar alat. Motif ini dipakai di kartu pengukuran terakhir, daftar riwayat, dan PDF.
 - Tipografi: Plus Jakarta Sans (via `next/font`). Alasan: dirancang untuk identitas Jakarta, terbaca baik di ukuran besar, punya tabular numerals untuk angka tensi.
 - Warna: 1 netral hangat (latar), 1 warna inti teal tua untuk aksi utama, dan warna kategori tensi sebagai warna semantik (bukan dekorasi). Kategori selalu disertai teks label, tidak pernah hanya warna.
-- Tema: ikut sistem, bisa diganti di halaman Akun. Kedua tema wajib lolos kontras AA.
+- Tema: ikut sistem, bisa diganti di halaman Pengaturan. Kedua tema wajib lolos kontras AA.
 - Logo: belum ada. Pakai wordmark teks "TensiKami" sampai owner menyetujui logo (lihat Open Questions).
-- Navigasi mobile: bottom nav 5 item: Beranda, Riwayat, **Catat** (aksi utama, tengah), Pengingat, Akun. Desktop: side rail dengan item yang sama.
+- Navigasi mobile: bottom nav 5 item: Beranda, Riwayat, **Catat** (aksi utama, tengah), Panduan, Pengaturan. Desktop: side rail dengan item yang sama.
 - Profil aktif: pemilih profil di header (chip nama + dropdown), berlaku untuk Beranda, Riwayat, Catat, dan Ekspor.
-- Panduan tidak mendapat item sendiri di bottom nav (tetap 5 item, tap target lansia). Pintu masuk: tautan "Panduan" di halaman Akun, dan tautan "Pelajari" di tempat angkanya muncul (lihat Key Screens > Panduan). Halaman Panduan tidak memakai profil aktif.
+- Panduan mendapat item bottom nav sendiri dan tidak memakai profil aktif. Pengingat tidak mendapat item bottom nav; halaman Pengingat dibuka dari menu di halaman Pengaturan (`/pengaturan/pengingat`).
 
 **Acuan klinis (urutan prioritas):**
 1. **PNPK Tata Laksana Hipertensi Dewasa 2026** (KMK HK.01.07/MENKES/303/2026, 17 April 2026). Pedoman nasional resmi, acuan utama. Ringkasan: [referensi-pnpk-hipertensi-2026.md](../referensi-pnpk-hipertensi-2026.md).
@@ -191,10 +191,10 @@ Jika sumber berbeda, PNPK didahulukan. Perbedaan yang belum diputuskan dokter di
     - Jika minum obat tensi: centang "Saya minum obat tensi" di Opsi lanjutan, lalu pilih ukur sebelum atau sesudah minum obat. (PNPK 2026 menyebut ukur pagi *sebelum* minum obat, PERHI 2021 menyebut *sesudah*. Aplikasi tidak memilih salah satu, hanya mencatat supaya dokter bisa membandingkan.)
 - Riwayat: daftar dikelompokkan per tanggal, filter rentang, aksi ubah dan hapus. Tombol "Ekspor PDF" di header.
 - Ekspor PDF: pilih profil, rentang (7 hari, 30 hari, 90 hari, atau tanggal kustom), pratinjau jumlah data, tombol "Unduh PDF".
-- Pengingat: daftar pengingat (label, jam, hari, toggle aktif), tombol "Tambah pengingat", status izin notifikasi, panduan install untuk iOS.
+- Pengingat (`/pengaturan/pengingat`, dibuka dari menu Pengaturan): daftar pengingat (label, jam, hari, toggle aktif), tombol "Tambah pengingat", status izin notifikasi, panduan install untuk iOS.
 - Profil: daftar profil (nama panggilan, umur, kelengkapan data diri), tambah, ubah, hapus. Profil dengan data diri belum lengkap menampilkan teks "Lengkapi data diri agar analisis AI lebih akurat." + tombol "Lengkapi data".
-- Akun: ganti password, tema, tautan "Panduan", keluar.
-- Panduan (`/panduan`, perlu login, isi statis): daftar isi di atas dengan dua bagian. Tiap topik berupa blok bisa dilipat (`<details>`) dengan `id` untuk tautan langsung (`/panduan#kategori`). Bagian Rujukan klinis selalu memuat sumber dan nomor halaman.
+- Pengaturan (`/pengaturan`): daftar menu ke Pengingat, Profil, dan Admin (khusus admin), plus ganti password, tema, dan keluar. Route `/akun` dialihkan permanen ke `/pengaturan`, dan `/pengingat` ke `/pengaturan/pengingat`.
+- Panduan (`/panduan`, item bottom nav, perlu login, isi statis): daftar isi di atas dengan dua bagian. Tiap topik berupa blok bisa dilipat (`<details>`) dengan `id` untuk tautan langsung (`/panduan#kategori`). Bagian Rujukan klinis selalu memuat sumber dan nomor halaman.
   - **A. Cara pakai TensiKami** (`#cara-pakai`), singkat, tiap topik ≤ 5 kalimat:
     1. Mencatat pengukuran: urutan SYS, DIA, PULSE sama dengan layar alat; ukur 2 kali dan pakai "Catat pengukuran ke-2".
     2. Satu akun, banyak profil: pindah profil lewat chip di header; data tiap profil terpisah.
@@ -263,7 +263,7 @@ Jika sumber berbeda, PNPK didahulukan. Perbedaan yang belum diputuskan dokter di
 | ChangePasswordForm | Form | Password lama, baru, konfirmasi. Mode wajib setelah login pertama | US10 |
 | AppShell | Layout | Header + bottom nav (mobile) / side rail (desktop) | Semua |
 | ProfileSwitcher | Navigation | Chip nama panggilan profil aktif + dropdown, simpan pilihan di cookie | US4 |
-| BottomNav | Navigation | Beranda, Riwayat, Catat, Pengingat, Akun | Semua |
+| BottomNav | Navigation | Beranda, Riwayat, Catat, Panduan, Pengaturan | Semua |
 | ReadingForm | Form | SYS, DIA, PULSE, waktu ukur, opsi lanjutan (manset OK, detak tidak teratur, catatan) | US2, US3 |
 | BpCategoryChip | Display | Label + warna kategori Section 6 (PNPK 2026, ESC 2024), tooltip "Acuan klasifikasi klinik" | US2, US5 |
 | MeasurementGuide | Display | Checklist panduan ukur konsensus, bisa dilipat | US2 |
@@ -284,7 +284,8 @@ Jika sumber berbeda, PNPK didahulukan. Perbedaan yang belum diputuskan dokter di
 | ProfileForm | Modal | Nama lengkap, nama panggilan, jenis kelamin, tanggal lahir, tinggi badan (cm), berat badan (kg), IMT terhitung otomatis | US4, US6, US7 |
 | GuideSection | Display | Satu topik Panduan: `<details>` dengan judul, isi, `id` anchor, dan baris sumber (bab, halaman) | US12 |
 | GuideLink | Navigation | Tautan "Pelajari" ke bagian Panduan (`/panduan#<id>`), dipakai di BpCategoryChip, HomeBpCard, MeasurementGuide | US12 |
-| ThemeToggle | Action | Sistem / Terang / Gelap | Akun |
+| ThemeToggle | Action | Sistem / Terang / Gelap | Pengaturan |
+| SettingsMenu | Navigation | Daftar menu Pengaturan: Pengingat, Profil, Admin (khusus admin), ganti password, tema, keluar | US8, US10, US11, US12 |
 | OfflineBanner | Display | Muncul saat `navigator.onLine` false | US2 |
 | EmptyState | Display | Komponen generik: pesan + aksi | Semua |
 | AdminUserTable | Display | Daftar akun, status aktif, aksi | US11 |
@@ -537,9 +538,10 @@ tensikami/
 │   │   │   ├── page.tsx
 │   │   │   ├── [id]/edit/page.tsx
 │   │   │   └── ekspor/page.tsx
-│   │   ├── pengingat/page.tsx
+│   │   ├── pengaturan/
+│   │   │   ├── page.tsx               # menu Pengaturan
+│   │   │   └── pengingat/page.tsx
 │   │   ├── profil/page.tsx
-│   │   ├── akun/page.tsx
 │   │   ├── panduan/page.tsx           # statis: cara pakai + ringkasan rujukan klinis (PNPK 2026, PERHI 2021)
 │   │   └── admin/page.tsx             # hanya role admin
 │   └── api/
@@ -675,6 +677,7 @@ tensikami/
 - [ ] Huruf dan angka terbaca saat dicetak hitam-putih (kategori tetap berupa teks).
 
 **US8: Pengingat**
+- [ ] Halaman Pengingat dibuka dari menu Pengaturan di `/pengaturan/pengingat`; tidak ada item bottom nav Pengingat.
 - [ ] Bisa membuat lebih dari 1 pengingat dengan label, jam (HH:mm), hari dalam seminggu, dan profil opsional.
 - [ ] Toggle aktif/nonaktif tersimpan langsung.
 - [ ] "Aktifkan notifikasi" meminta izin hanya setelah user menekan tombol (bukan saat halaman dibuka).
@@ -689,7 +692,7 @@ tensikami/
 **US9: Install PWA**
 - [ ] Manifest valid: nama, `short_name`, ikon 192 dan 512 (termasuk maskable), `display: standalone`, `start_url: /`, `lang: id`.
 - [ ] Lighthouse PWA installability lolos (hasil diukur, bukan diasumsikan).
-- [ ] iOS Safari non-standalone menampilkan InstallGuide di halaman Pengingat.
+- [ ] iOS Safari non-standalone menampilkan InstallGuide di halaman Pengingat (`/pengaturan/pengingat`).
 - [ ] Offline: membuka app menampilkan app shell atau halaman `/offline`, bukan error browser.
 
 **US10: Ganti password**
@@ -707,7 +710,7 @@ tensikami/
 - [ ] `SUPABASE_SECRET_KEY` hanya dipakai di `lib/supabase/admin.ts` dengan `import 'server-only'`.
 
 **US12: Panduan**
-- [ ] Halaman Akun punya tautan "Panduan" ke `/panduan`. Bottom nav tetap 5 item.
+- [ ] Bottom nav punya item "Panduan" ke `/panduan`. Bottom nav tetap 5 item: Beranda, Riwayat, Catat, Panduan, Pengaturan.
 - [ ] `/panduan` tanpa sesi mengarahkan ke `/login?next=/panduan`.
 - [ ] Halaman punya dua bagian bernama "Cara pakai TensiKami" dan "Rujukan klinis", dengan daftar isi yang menautkan ke setiap topik di Section 6.
 - [ ] Setiap topik bisa dilipat, punya `id` anchor, dan terbuka otomatis jika URL berisi hash topik itu (`/panduan#kategori`).
@@ -722,6 +725,12 @@ tensikami/
 - [ ] Tanpa JavaScript halaman tetap terbaca (`<details>` native, tanpa state client untuk isi).
 - [ ] Isi bagian Rujukan klinis ditinjau 1 dokter sebelum rilis (Section 15 sign-off).
 
+**CR 2026-12-05: Pengaturan dan Panduan**
+- [ ] `/pengaturan` menggantikan `/akun`; permintaan ke `/akun` dialihkan permanen ke `/pengaturan`, dan membuka `/pengaturan` tanpa sesi kembali ke `/pengaturan` setelah login.
+- [ ] `/pengaturan/pengingat` menggantikan `/pengingat`; permintaan ke `/pengingat` dialihkan permanen ke `/pengaturan/pengingat`.
+- [ ] Bottom nav dan side rail berisi 5 item yang sama: Beranda, Riwayat, Catat, Panduan, Pengaturan. Item Pengaturan tetap aktif saat halaman Pengingat dibuka.
+- [ ] Halaman Pengaturan berisi menu Pengingat, Profil, Admin (hanya admin), ganti password, tema, dan keluar. Tidak ada tautan "Panduan" di Pengaturan karena Panduan sudah menjadi item nav.
+
 ---
 
 ## 14. Open Questions & Risks
@@ -735,12 +744,13 @@ tensikami/
 - **Resolved (2026-11-29):** Ambang rerata HBPM 135/85 dikonfirmasi PNPK Tabel 10 (hal. 22). Angka 130/80 di InaSH 2024 adalah ambang ABPM 24 jam. *Owner: Owner*
 - **Resolved (2026-11-29):** Ukur pagi sebelum atau sesudah minum obat? PERHI 2021: sesudah. PNPK 2026 (hal. 21): sebelum. Keputusan owner: tidak semua pengguna minum obat, jadi aplikasi tidak menentukan urutan. Form Catat punya kotak centang "Saya minum obat tensi" dengan pilihan Sebelum / Sesudah, dan Panduan menyebut kedua acuan. Menggantikan field `medicationTaken`. *Owner: Owner*
 - **Resolved (2026-11-29):** Batas DIA 70 untuk "Meningkat" (nilai seperti 115/75 tidak lagi "Normal") disetujui owner sesuai referensi PNPK Tabel 2. Chip per pengukuran memakai batas ini. Dokter tetap meninjau teks penjelasan di Panduan. *Owner: Owner*
+- **Resolved (2026-12-05):** Navigasi berubah: tab Akun menjadi Pengaturan (`/pengaturan`), Pengingat pindah ke menu Pengaturan (`/pengaturan/pengingat`), dan tab Pengingat menjadi Panduan (`/panduan`). Bottom nav tetap 5 item. *Owner: Owner*
 - **Q:** Apakah ringkasan Rujukan klinis di Panduan (bahasa awam, per topik di Section 6) tepat dan aman menurut dokter? Terutama kalimat tentang kategori "Meningkat", batas 135/85, "hari pertama dibuang", dan kapan ke dokter. *Owner: Owner + 1 dokter*
 - **Risk:** Ringkasan awam bisa salah tafsir atau tertinggal dari revisi pedoman, dan pengguna menganggapnya diagnosis. *Mitigation: kutip sumber, tabel, dan halaman di tiap topik, isi dibatasi ke bagian A dari tiga file referensi, larangan kata obat dan "Anda hipertensi" diuji otomatis, tinjauan dokter sebelum rilis. Jika Kemenkes atau PERHI merilis pedoman baru, perbarui file referensi, `lib/bp.ts`, dan `lib/panduan-content.ts` bersama PRD.*
 - **Risk:** PNPK 2026 tidak konsisten di dalamnya: Tabel 1 menyebut "optimal, normal, normal-tinggi, derajat 1–3" (ESC/ESH 2018), Tabel 2 memakai ESC 2024, dan rangkuman Bab IV memakai IMT 20–25. *Mitigation: aturan pemakaian tiap angka dicatat di [referensi-pnpk-hipertensi-2026.md](../referensi-pnpk-hipertensi-2026.md) bagian C.*
 - **Risk:** Gemini free tier dapat memakai konten untuk meningkatkan produk Google, dan data tensi termasuk data kesehatan sensitif. *Mitigation: kirim data minimum tanpa identitas, tampilkan persetujuan sekali sebelum analisis pertama, sediakan opsi mematikan fitur AI per akun.*
 - **Risk:** Supabase Free mem-pause project setelah 7 hari tidak aktif, sehingga pengingat berhenti. *Mitigation: pemakaian harian dan cron tiap menit yang query DB lewat API diharapkan cukup sebagai aktivitas. Pantau di minggu pertama. Jika ter-pause, restore manual dari dashboard.*
-- **Risk:** Push di iOS hanya berjalan jika PWA sudah ditambahkan ke Layar Utama, dan bisa tertunda karena mode hemat daya. *Mitigation: InstallGuide di halaman Pengingat, uji di perangkat nyata.*
+- **Risk:** Push di iOS hanya berjalan jika PWA sudah ditambahkan ke Layar Utama, dan bisa tertunda karena mode hemat daya. *Mitigation: InstallGuide di halaman Pengingat dalam menu Pengaturan, uji di perangkat nyata.*
 - **Risk:** Kuota Gemini free tier per project bisa berubah tanpa pemberitahuan. *Mitigation: model dari env var, cache hasil, rate limit 5/hari/profil, error state yang jelas.*
 - **Risk:** Tanpa email, lupa password bergantung pada admin. *Mitigation: diterima karena aplikasi untuk keluarga. Dokumentasikan cara reset admin pertama via SQL di README.*
 - **Tradeoff:** Input offline tidak didukung di MVP untuk menghindari konflik sinkronisasi. Pengukuran di rumah hampir selalu online.

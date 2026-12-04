@@ -1,12 +1,12 @@
 "use client";
 
 import {
-  Bell,
+  BookOpen,
   ClockCounterClockwise,
+  Gear,
   House,
   type Icon,
   Plus,
-  UserCircle,
 } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -16,8 +16,8 @@ const ITEMS: { href: string; label: string; icon: Icon }[] = [
   { href: "/", label: "Beranda", icon: House },
   { href: "/riwayat", label: "Riwayat", icon: ClockCounterClockwise },
   { href: "/catat", label: "Catat", icon: Plus },
-  { href: "/pengingat", label: "Pengingat", icon: Bell },
-  { href: "/akun", label: "Akun", icon: UserCircle },
+  { href: "/panduan", label: "Panduan", icon: BookOpen },
+  { href: "/pengaturan", label: "Pengaturan", icon: Gear },
 ];
 
 export function BottomNav() {
