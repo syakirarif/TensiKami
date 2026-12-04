@@ -36,17 +36,17 @@ Reason (PRD §6): designed for Jakarta's identity, reads well at large sizes, an
 
 Base size 17px (`1.0625rem` on `body`). `font-size` on `:root`/`html` is not changed, so browser text-size settings still apply.
 
-| Token         | Size              | Weight | Line-height | Used for                                                   |
-| ------------- | ----------------- | ------ | ----------- | ---------------------------------------------------------- |
-| `caption`     | 0.9375rem (15px)  | 400    | 1.45        | Field hints, relative time, captions. Smallest text in app |
-| `body`        | 1.0625rem (17px)  | 400    | 1.55        | Base text, field labels, list content                      |
-| `body-strong` | 1.0625rem (17px)  | 600    | 1.55        | Button labels, profile names, chip text                    |
-| `title`       | 1.1875rem (19px)  | 600    | 1.35        | Card titles                                                |
-| `h2`          | 1.375rem (22px)   | 700    | 1.3         | Section titles on a page                                   |
-| `h1`          | 1.625rem (26px)   | 700    | 1.25        | Page title, one per page                                   |
-| `bp-input`    | 2rem (32px)       | 600    | 1.2         | SYS, DIA, PULSE number fields in Catat                     |
-| `bp-pulse`    | 1.25rem (20px)    | 600    | 1.3         | Pulse row in the motif                                     |
-| `bp-reading`  | 3rem (48px)       | 700    | 1.05        | SYS/DIA numbers in the motif                               |
+| Token         | Size             | Weight | Line-height | Used for                                                   |
+| ------------- | ---------------- | ------ | ----------- | ---------------------------------------------------------- |
+| `caption`     | 0.9375rem (15px) | 400    | 1.45        | Field hints, relative time, captions. Smallest text in app |
+| `body`        | 1.0625rem (17px) | 400    | 1.55        | Base text, field labels, list content                      |
+| `body-strong` | 1.0625rem (17px) | 600    | 1.55        | Button labels, profile names, chip text                    |
+| `title`       | 1.1875rem (19px) | 600    | 1.35        | Card titles                                                |
+| `h2`          | 1.375rem (22px)  | 700    | 1.3         | Section titles on a page                                   |
+| `h1`          | 1.625rem (26px)  | 700    | 1.25        | Page title, one per page                                   |
+| `bp-input`    | 2rem (32px)      | 600    | 1.2         | SYS, DIA, PULSE number fields in Catat                     |
+| `bp-pulse`    | 1.25rem (20px)   | 600    | 1.3         | Pulse row in the motif                                     |
+| `bp-reading`  | 3rem (48px)      | 700    | 1.05        | SYS/DIA numbers in the motif                               |
 
 Rules:
 
@@ -62,19 +62,19 @@ One deliberate accent: the **Catat** item in the middle of the bottom nav is the
 
 Theme follows the system and can be changed on the Akun page (Sistem / Terang / Gelap). There is no product reason to force one theme (R-21); both themes must pass AA.
 
-| Token           | Light     | Dark      | Role                                                | Reason                                                                                                      |
-| --------------- | --------- | --------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `bg`            | `#F6F3EE` | `#171513` | Page background                                     | Warm neutral: feels like notebook paper, not cold like clinic white                                         |
-| `surface`       | `#FFFFFF` | `#221F1B` | Cards, forms, dialogs, bottom nav                   | Slightly brighter than the background, separates cards without shadows                                      |
-| `text`          | `#23201C` | `#F3EEE7` | Primary text, blood pressure numbers                | Warm near-black, high contrast for the elderly                                                              |
-| `text-muted`    | `#5C554C` | `#B9B0A4` | Hints, time, units, motif slash                     | Stays above 6:1, never pale gray                                                                            |
-| `border-strong` | `#857C70` | `#8E8477` | Input, radio, switch, secondary button borders      | Control boundary passes 3:1 (WCAG 1.4.11)                                                                   |
-| `divider`       | `#E4DED4` | `#3A352F` | Decorative divider lines between rows               | Decorative, not a control boundary, so 3:1 is not required. Must not be the only field boundary             |
-| `primary`       | `#0B5D59` | `#5BC2B8` | Primary buttons, links, selected state, wordmark    | Deep teal per the PRD: calm, clinical, does not clash with category colors                                  |
-| `primary-hover` | `#084744` | `#7FD3CA` | Hover and press on primary buttons                  | Light: darker; dark: lighter. Difference visible without animation                                          |
-| `on-primary`    | `#FFFFFF` | `#0A2220` | Text and icons on `primary`                         | Passes 7:1 in both states                                                                                   |
-| `focus`         | `#0B5D59` | `#7FD3CA` | Focus ring                                          | Single identity color; passes 3:1 against `bg` and `surface`                                                |
-| `error`         | `#A52A1F` | `#FF8A80` | Field error messages and "Gagal menyimpan. Coba lagi." | Brick red, distinct from the category red; always as text                                               |
+| Token           | Light     | Dark      | Role                                                   | Reason                                                                                          |
+| --------------- | --------- | --------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `bg`            | `#F6F3EE` | `#171513` | Page background                                        | Warm neutral: feels like notebook paper, not cold like clinic white                             |
+| `surface`       | `#FFFFFF` | `#221F1B` | Cards, forms, dialogs, bottom nav                      | Slightly brighter than the background, separates cards without shadows                          |
+| `text`          | `#23201C` | `#F3EEE7` | Primary text, blood pressure numbers                   | Warm near-black, high contrast for the elderly                                                  |
+| `text-muted`    | `#5C554C` | `#B9B0A4` | Hints, time, units, motif slash                        | Stays above 6:1, never pale gray                                                                |
+| `border-strong` | `#857C70` | `#8E8477` | Input, radio, switch, secondary button borders         | Control boundary passes 3:1 (WCAG 1.4.11)                                                       |
+| `divider`       | `#E4DED4` | `#3A352F` | Decorative divider lines between rows                  | Decorative, not a control boundary, so 3:1 is not required. Must not be the only field boundary |
+| `primary`       | `#0B5D59` | `#5BC2B8` | Primary buttons, links, selected state, wordmark       | Deep teal per the PRD: calm, clinical, does not clash with category colors                      |
+| `primary-hover` | `#084744` | `#7FD3CA` | Hover and press on primary buttons                     | Light: darker; dark: lighter. Difference visible without animation                              |
+| `on-primary`    | `#FFFFFF` | `#0A2220` | Text and icons on `primary`                            | Passes 7:1 in both states                                                                       |
+| `focus`         | `#0B5D59` | `#7FD3CA` | Focus ring                                             | Single identity color; passes 3:1 against `bg` and `surface`                                    |
+| `error`         | `#A52A1F` | `#FF8A80` | Field error messages and "Gagal menyimpan. Coba lagi." | Brick red, distinct from the category red; always as text                                       |
 
 Contrast for each pair is in section 12.
 
@@ -82,12 +82,12 @@ Contrast for each pair is in section 12.
 
 Four categories from PNPK Hipertensi Dewasa 2026 (D31: ESC 2024 Table 2 for Normal and Meningkat, pp. 28 to 29 for the grades), used in chips, chart points, and the PDF table. These colors are semantic (like a status scale), not decoration.
 
-| Token           | Label                | Light (fill) | Dark (fill) | Text on fill                      |
-| --------------- | -------------------- | ------------ | ----------- | --------------------------------- |
-| `cat-normal`    | Normal               | `#2D7A47`    | `#5DBB7C`   | Light `#FFFFFF`, dark `#161310`   |
-| `cat-meningkat` | Meningkat            | `#8A6400`    | `#E0B53E`   | Light `#FFFFFF`, dark `#161310`   |
-| `cat-derajat-1` | Hipertensi derajat 1 | `#C2410C`    | `#F08C52`   | Light `#FFFFFF`, dark `#161310`   |
-| `cat-derajat-2` | Hipertensi derajat 2 | `#9F1239`    | `#F27CA0`   | Light `#FFFFFF`, dark `#161310`   |
+| Token           | Label                | Light (fill) | Dark (fill) | Text on fill                    |
+| --------------- | -------------------- | ------------ | ----------- | ------------------------------- |
+| `cat-normal`    | Normal               | `#2D7A47`    | `#5DBB7C`   | Light `#FFFFFF`, dark `#161310` |
+| `cat-meningkat` | Meningkat            | `#8A6400`    | `#E0B53E`   | Light `#FFFFFF`, dark `#161310` |
+| `cat-derajat-1` | Hipertensi derajat 1 | `#C2410C`    | `#F08C52`   | Light `#FFFFFF`, dark `#161310` |
+| `cat-derajat-2` | Hipertensi derajat 2 | `#9F1239`    | `#F27CA0`   | Light `#FFFFFF`, dark `#161310` |
 
 Rules:
 
@@ -101,14 +101,14 @@ Rules:
 
 4px scale: `4, 8, 12, 16, 20, 24, 32, 48` (px).
 
-| Usage                          | Value                                                   | Reason                                       |
-| ------------------------------ | ------------------------------------------------------- | -------------------------------------------- |
-| Page gutter                    | 16px below 640px, 24px at ≥ 640px                       | Maximum reading width on a 360px phone       |
-| Card padding                   | 16px below 640px, 20px at ≥ 640px                       | Enough room for large numbers                |
-| Gap between cards and sections | 24px                                                    | Whitespace as separator, not lines           |
-| Gap between form fields        | 20px                                                    | Label, field, and hint read as one group     |
-| Label-to-field gap             | 8px                                                     |                                              |
-| Max content width              | 40rem for forms and lists; 64rem for desktop Beranda    | Lines are not too long to read               |
+| Usage                          | Value                                                | Reason                                   |
+| ------------------------------ | ---------------------------------------------------- | ---------------------------------------- |
+| Page gutter                    | 16px below 640px, 24px at ≥ 640px                    | Maximum reading width on a 360px phone   |
+| Card padding                   | 16px below 640px, 20px at ≥ 640px                    | Enough room for large numbers            |
+| Gap between cards and sections | 24px                                                 | Whitespace as separator, not lines       |
+| Gap between form fields        | 20px                                                 | Label, field, and hint read as one group |
+| Label-to-field gap             | 8px                                                  |                                          |
+| Max content width              | 40rem for forms and lists; 64rem for desktop Beranda | Lines are not too long to read           |
 
 - Mobile: single column, bottom nav with 5 items with text labels below the icons, item height ≥ 56px. Desktop (≥ 1024px): left side rail with the same items.
 - Tap target ≥ 48px for all controls; input 52px with `pointer: coarse`.
@@ -116,11 +116,11 @@ Rules:
 
 ## 7. Radius, lines, shadows
 
-| Token         | Value  | Used for                                   |
-| ------------- | ------ | ------------------------------------------ |
-| `radius-md`   | 10px   | Buttons, inputs, card-shaped radio         |
-| `radius-lg`   | 14px   | Cards                                      |
-| `radius-xl`   | 18px   | Dialog                                     |
+| Token         | Value  | Used for                                      |
+| ------------- | ------ | --------------------------------------------- |
+| `radius-md`   | 10px   | Buttons, inputs, card-shaped radio            |
+| `radius-lg`   | 14px   | Cards                                         |
+| `radius-xl`   | 18px   | Dialog                                        |
 | `radius-full` | 9999px | Only category chips and ProfileSwitcher chips |
 
 - Not every element is pill-shaped: only two chip types, so chips read as "labels", not ordinary buttons.
@@ -152,18 +152,18 @@ Rules:
 - Icons always come with a text label and get `aria-hidden="true"`. Icon-only buttons must have an `aria-label`.
 - Initial mapping (owner may change):
 
-| Place                   | Icon                     | Relevance                                             |
-| ----------------------- | ------------------------ | ----------------------------------------------------- |
-| Beranda                 | `House`                  | Landing page                                          |
-| Riwayat                 | `ClockCounterClockwise`  | List of past measurements                             |
-| Catat                   | `Plus`                   | Action to add a measurement                           |
-| Pengingat               | `Bell`                   | Measurement schedule notification                     |
-| Akun                    | `UserCircle`             | Account settings                                      |
-| Irregular heartbeat     | `Heartbeat`              | Same as the heartbeat icon on the OMRON screen        |
-| Category chip info      | `Info`                   | Opens the explanation                                 |
-| Edit / Delete           | `PencilSimple` / `Trash` | History row actions                                   |
-| Export PDF              | `FilePdf`                | The type of file being downloaded                     |
-| Profile switcher        | `CaretDown`              | Opens the profile list                                |
+| Place               | Icon                     | Relevance                                      |
+| ------------------- | ------------------------ | ---------------------------------------------- |
+| Beranda             | `House`                  | Landing page                                   |
+| Riwayat             | `ClockCounterClockwise`  | List of past measurements                      |
+| Catat               | `Plus`                   | Action to add a measurement                    |
+| Pengingat           | `Bell`                   | Measurement schedule notification              |
+| Akun                | `UserCircle`             | Account settings                               |
+| Irregular heartbeat | `Heartbeat`              | Same as the heartbeat icon on the OMRON screen |
+| Category chip info  | `Info`                   | Opens the explanation                          |
+| Edit / Delete       | `PencilSimple` / `Trash` | History row actions                            |
+| Export PDF          | `FilePdf`                | The type of file being downloaded              |
+| Profile switcher    | `CaretDown`              | Opens the profile list                         |
 
 ## 11. Assets not yet approved (R-23)
 
