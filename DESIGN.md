@@ -1,189 +1,189 @@
 # DESIGN.md: TensiKami
 
-Status: **DRAFT, menunggu persetujuan owner** (T0.12). Sumber: PRD §6 Design Read dan Design Direction, rencana 5.3 dan 5.4. File ini adalah data arah desain untuk semua task UI; agent membacanya sebelum membangun UI, lalu memakai `antislop` sebagai filter.
+Status: **DRAFT, awaiting owner approval** (T0.12). Sources: PRD §6 Design Read and Design Direction, plan 5.3 and 5.4. This file is the design direction data for all UI tasks; agents read it before building UI, then use `antislop` as a filter.
 
 Dial: ENERGY 1 / RHYTHM 1 / MOTION 1
 
 ## 1. Design Read
 
-Reading this as: utilitas kesehatan pribadi untuk keluarga Indonesia (termasuk lansia), dengan bahasa visual tenang dan klinis tapi hangat, dial ENERGY 1 / RHYTHM 1 / MOTION 1.
+Reading this as: a personal health utility for Indonesian families (including the elderly), with a calm, clinical but warm visual language, dial ENERGY 1 / RHYTHM 1 / MOTION 1.
 
-- ENERGY 1: app dibuka saat tubuh sedang diukur. Tenang lebih penting dari mencolok.
-- RHYTHM 1: semua layar memakai struktur kartu dan form yang sama. Keseragaman ini disengaja supaya pengguna lansia cukup belajar satu pola.
-- MOTION 1: hanya transisi state dan hover. Tanpa animasi dekoratif.
-- Mental model: buku catatan tensi yang meniru urutan layar alat OMRON (SYS, DIA, PULSE dari atas ke bawah).
+- ENERGY 1: the app is opened while the body is being measured. Calm matters more than striking.
+- RHYTHM 1: every screen uses the same card and form structure. This uniformity is deliberate so elderly users only need to learn one pattern.
+- MOTION 1: only state and hover transitions. No decorative animation.
+- Mental model: a blood pressure notebook that mimics the screen order of an OMRON device (SYS, DIA, PULSE top to bottom).
 
 ## 2. Identity motif
 
-Angka tensi besar dengan angka tabular, format seperti layar alat:
+Large blood pressure numbers with tabular figures, formatted like a device screen:
 
 ```text
 120/80
 64 bpm
 ```
 
-- SYS dan DIA: ukuran `bp-reading`, bobot 700, warna `text`. Garis miring `/` bobot 400, warna `text-muted`.
-- Baris nadi: ukuran `bp-pulse`, angka bobot 600 warna `text`, satuan "bpm" bobot 400 warna `text-muted`.
-- Selalu `font-variant-numeric: tabular-nums`, supaya angka tidak bergeser saat berubah dan kolom riwayat rata.
-- Dipakai di LatestReadingCard, ReadingList, dan PDF. Tidak dipakai sebagai hiasan di tempat lain.
-- Alasan: angka adalah isi utama app; meniru layar alat membuat pengguna langsung mengenali dan menyalin angka tanpa berpikir.
+- SYS and DIA: size `bp-reading`, weight 700, color `text`. Slash `/` weight 400, color `text-muted`.
+- Pulse row: size `bp-pulse`, number weight 600 color `text`, unit "bpm" weight 400 color `text-muted`.
+- Always `font-variant-numeric: tabular-nums`, so numbers do not shift as they change and history columns stay aligned.
+- Used in LatestReadingCard, ReadingList, and the PDF. Not used as decoration elsewhere.
+- Reason: numbers are the app's main content; mimicking the device screen lets users recognize and copy the numbers without thinking.
 
-## 3. Tipografi
+## 3. Typography
 
-**Typeface:** Plus Jakarta Sans lewat `next/font/google` (web) dan file TTF resmi Tokotype, lisensi SIL OFL 1.1 (PDF). Bobot yang dipakai hanya 400, 600, 700.
+**Typeface:** Plus Jakarta Sans via `next/font/google` (web) and the official Tokotype TTF files, SIL OFL 1.1 license (PDF). Only weights 400, 600, 700 are used.
 
-Alasan (PRD §6): dirancang untuk identitas Jakarta, terbaca baik di ukuran besar, dan punya angka tabular untuk angka tensi. Fitur `tnum` diverifikasi di T0.13; jika tidak ada, T0.13 berhenti dan bertanya ke owner.
+Reason (PRD §6): designed for Jakarta's identity, reads well at large sizes, and has tabular figures for blood pressure numbers. The `tnum` feature is verified in T0.13; if missing, T0.13 stops and asks the owner.
 
-Ukuran dasar 17px (`1.0625rem` di `body`). `font-size` di `:root`/`html` tidak diubah, jadi pengaturan ukuran teks browser tetap berlaku.
+Base size 17px (`1.0625rem` on `body`). `font-size` on `:root`/`html` is not changed, so browser text-size settings still apply.
 
-| Token         | Ukuran           | Bobot | Line-height | Dipakai untuk                                                      |
-| ------------- | ---------------- | ----- | ----------- | ------------------------------------------------------------------ |
-| `caption`     | 0.9375rem (15px) | 400   | 1.45        | Hint field, waktu relatif, keterangan. Ukuran teks terkecil di app |
-| `body`        | 1.0625rem (17px) | 400   | 1.55        | Teks dasar, label field, isi daftar                                |
-| `body-strong` | 1.0625rem (17px) | 600   | 1.55        | Label tombol, nama profil, teks chip                               |
-| `title`       | 1.1875rem (19px) | 600   | 1.35        | Judul kartu                                                        |
-| `h2`          | 1.375rem (22px)  | 700   | 1.3         | Judul bagian di halaman                                            |
-| `h1`          | 1.625rem (26px)  | 700   | 1.25        | Judul halaman, satu per halaman                                    |
-| `bp-input`    | 2rem (32px)      | 600   | 1.2         | Field angka SYS, DIA, PULSE di Catat                               |
-| `bp-pulse`    | 1.25rem (20px)   | 600   | 1.3         | Baris nadi di motif                                                |
-| `bp-reading`  | 3rem (48px)      | 700   | 1.05        | Angka SYS/DIA di motif                                             |
+| Token         | Size              | Weight | Line-height | Used for                                                   |
+| ------------- | ----------------- | ------ | ----------- | ---------------------------------------------------------- |
+| `caption`     | 0.9375rem (15px)  | 400    | 1.45        | Field hints, relative time, captions. Smallest text in app |
+| `body`        | 1.0625rem (17px)  | 400    | 1.55        | Base text, field labels, list content                      |
+| `body-strong` | 1.0625rem (17px)  | 600    | 1.55        | Button labels, profile names, chip text                    |
+| `title`       | 1.1875rem (19px)  | 600    | 1.35        | Card titles                                                |
+| `h2`          | 1.375rem (22px)   | 700    | 1.3         | Section titles on a page                                   |
+| `h1`          | 1.625rem (26px)   | 700    | 1.25        | Page title, one per page                                   |
+| `bp-input`    | 2rem (32px)       | 600    | 1.2         | SYS, DIA, PULSE number fields in Catat                     |
+| `bp-pulse`    | 1.25rem (20px)    | 600    | 1.3         | Pulse row in the motif                                     |
+| `bp-reading`  | 3rem (48px)       | 700    | 1.05        | SYS/DIA numbers in the motif                               |
 
-Aturan:
+Rules:
 
-- Kontrol form: `font-size: max(1rem, 1em)` supaya iOS tidak zoom saat fokus.
-- Tanpa label huruf kapital dengan tracking lebar, tanpa font monospace.
-- Angka desimal ditulis dengan koma (22,5).
+- Form controls: `font-size: max(1rem, 1em)` so iOS does not zoom on focus.
+- No uppercase labels with wide tracking, no monospace fonts.
+- Decimal numbers written with a comma (22,5).
 
-## 4. Warna
+## 4. Color
 
-Palet inti: 1 netral hangat (latar dan permukaan) dan 1 teal tua (aksi utama). Ditambah warna semantik: 4 kategori tensi (bagian 5) dan 1 warna error untuk pesan form. Netral tidak dihitung sebagai warna inti (R-29).
+Core palette: 1 warm neutral (background and surfaces) and 1 deep teal (primary action). Plus semantic colors: 4 blood pressure categories (section 5) and 1 error color for form messages. The neutral does not count as a core color (R-29).
 
-Satu aksen yang disengaja: item **Catat** di tengah bottom nav adalah satu-satunya item nav berisi blok teal penuh. Teal di tempat lain hanya untuk tombol utama, tautan, dan state terpilih.
+One deliberate accent: the **Catat** item in the middle of the bottom nav is the only nav item with a full teal block. Teal elsewhere is only for primary buttons, links, and selected state.
 
-Tema ikut sistem dan bisa diganti di halaman Akun (Sistem / Terang / Gelap). Tidak ada alasan produk untuk memaksa satu tema (R-21); kedua tema wajib lolos AA.
+Theme follows the system and can be changed on the Akun page (Sistem / Terang / Gelap). There is no product reason to force one theme (R-21); both themes must pass AA.
 
-| Token           | Terang    | Gelap     | Peran                                               | Alasan                                                                                                     |
-| --------------- | --------- | --------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `bg`            | `#F6F3EE` | `#171513` | Latar halaman                                       | Netral hangat: terasa seperti kertas buku catatan, tidak dingin seperti putih klinik                       |
-| `surface`       | `#FFFFFF` | `#221F1B` | Kartu, form, dialog, bottom nav                     | Sedikit lebih terang dari latar, memisahkan kartu tanpa bayangan                                           |
-| `text`          | `#23201C` | `#F3EEE7` | Teks utama, angka tensi                             | Hampir hitam yang hangat, kontras tinggi untuk lansia                                                      |
-| `text-muted`    | `#5C554C` | `#B9B0A4` | Hint, waktu, satuan, garis miring motif             | Tetap di atas 6:1, tidak pernah abu-abu pucat                                                              |
-| `border-strong` | `#857C70` | `#8E8477` | Border input, radio, switch, tombol sekunder        | Batas kontrol lolos 3:1 (WCAG 1.4.11)                                                                      |
-| `divider`       | `#E4DED4` | `#3A352F` | Garis pemisah dekoratif antar baris                 | Dekoratif, bukan batas kontrol, jadi tidak wajib 3:1. Tidak boleh dipakai sebagai satu-satunya batas field |
-| `primary`       | `#0B5D59` | `#5BC2B8` | Tombol utama, tautan, state terpilih, wordmark      | Teal tua sesuai PRD: tenang, klinis, tidak bertabrakan dengan warna kategori                               |
-| `primary-hover` | `#084744` | `#7FD3CA` | Hover dan tekan tombol utama                        | Terang: lebih gelap; gelap: lebih terang. Perbedaan terlihat tanpa animasi                                 |
-| `on-primary`    | `#FFFFFF` | `#0A2220` | Teks dan ikon di atas `primary`                     | Lolos 7:1 di kedua state                                                                                   |
-| `focus`         | `#0B5D59` | `#7FD3CA` | Ring fokus                                          | Satu warna identitas; lolos 3:1 terhadap `bg` dan `surface`                                                |
-| `error`         | `#A52A1F` | `#FF8A80` | Pesan error field dan "Gagal menyimpan. Coba lagi." | Merah bata, beda dari merah kategori; selalu berupa teks                                                   |
+| Token           | Light     | Dark      | Role                                                | Reason                                                                                                      |
+| --------------- | --------- | --------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `bg`            | `#F6F3EE` | `#171513` | Page background                                     | Warm neutral: feels like notebook paper, not cold like clinic white                                         |
+| `surface`       | `#FFFFFF` | `#221F1B` | Cards, forms, dialogs, bottom nav                   | Slightly brighter than the background, separates cards without shadows                                      |
+| `text`          | `#23201C` | `#F3EEE7` | Primary text, blood pressure numbers                | Warm near-black, high contrast for the elderly                                                              |
+| `text-muted`    | `#5C554C` | `#B9B0A4` | Hints, time, units, motif slash                     | Stays above 6:1, never pale gray                                                                            |
+| `border-strong` | `#857C70` | `#8E8477` | Input, radio, switch, secondary button borders      | Control boundary passes 3:1 (WCAG 1.4.11)                                                                   |
+| `divider`       | `#E4DED4` | `#3A352F` | Decorative divider lines between rows               | Decorative, not a control boundary, so 3:1 is not required. Must not be the only field boundary             |
+| `primary`       | `#0B5D59` | `#5BC2B8` | Primary buttons, links, selected state, wordmark    | Deep teal per the PRD: calm, clinical, does not clash with category colors                                  |
+| `primary-hover` | `#084744` | `#7FD3CA` | Hover and press on primary buttons                  | Light: darker; dark: lighter. Difference visible without animation                                          |
+| `on-primary`    | `#FFFFFF` | `#0A2220` | Text and icons on `primary`                         | Passes 7:1 in both states                                                                                   |
+| `focus`         | `#0B5D59` | `#7FD3CA` | Focus ring                                          | Single identity color; passes 3:1 against `bg` and `surface`                                                |
+| `error`         | `#A52A1F` | `#FF8A80` | Field error messages and "Gagal menyimpan. Coba lagi." | Brick red, distinct from the category red; always as text                                               |
 
-Kontras setiap pasangan ada di bagian 12.
+Contrast for each pair is in section 12.
 
-## 5. Kategori tensi
+## 5. Blood pressure categories
 
-Empat kategori PNPK Hipertensi Dewasa 2026 (D31: Tabel 2 ESC 2024 untuk Normal dan Meningkat, hal. 28 sampai 29 untuk derajat), dipakai di chip, titik grafik, dan tabel PDF. Warna ini semantik (seperti skala status), bukan dekorasi.
+Four categories from PNPK Hipertensi Dewasa 2026 (D31: ESC 2024 Table 2 for Normal and Meningkat, pp. 28 to 29 for the grades), used in chips, chart points, and the PDF table. These colors are semantic (like a status scale), not decoration.
 
-| Token           | Label                | Terang (fill) | Gelap (fill) | Teks di atas fill                 |
-| --------------- | -------------------- | ------------- | ------------ | --------------------------------- |
-| `cat-normal`    | Normal               | `#2D7A47`     | `#5DBB7C`    | Terang `#FFFFFF`, gelap `#161310` |
-| `cat-meningkat` | Meningkat            | `#8A6400`     | `#E0B53E`    | Terang `#FFFFFF`, gelap `#161310` |
-| `cat-derajat-1` | Hipertensi derajat 1 | `#C2410C`     | `#F08C52`    | Terang `#FFFFFF`, gelap `#161310` |
-| `cat-derajat-2` | Hipertensi derajat 2 | `#9F1239`     | `#F27CA0`    | Terang `#FFFFFF`, gelap `#161310` |
+| Token           | Label                | Light (fill) | Dark (fill) | Text on fill                      |
+| --------------- | -------------------- | ------------ | ----------- | --------------------------------- |
+| `cat-normal`    | Normal               | `#2D7A47`    | `#5DBB7C`   | Light `#FFFFFF`, dark `#161310`   |
+| `cat-meningkat` | Meningkat            | `#8A6400`    | `#E0B53E`   | Light `#FFFFFF`, dark `#161310`   |
+| `cat-derajat-1` | Hipertensi derajat 1 | `#C2410C`    | `#F08C52`   | Light `#FFFFFF`, dark `#161310`   |
+| `cat-derajat-2` | Hipertensi derajat 2 | `#9F1239`    | `#F27CA0`   | Light `#FFFFFF`, dark `#161310`   |
 
-Aturan:
+Rules:
 
-- Kategori **tidak pernah** ditunjukkan hanya dengan warna. Chip selalu berisi label teks lengkap; tabel PDF menulis kategori sebagai teks supaya terbaca saat dicetak hitam-putih.
-- Urutan hijau, kuning tua, oranye, merah tua mengikuti kebiasaan bagan tensi di klinik, jadi pengguna mengenali arah "makin berat".
-- Fill lolos 3:1 terhadap `bg` dan `surface` di kedua tema (chip interaktif dan titik grafik), teks di atas fill lolos 4.5:1.
-- Batas yang diketahui: validator dataviz (`validate_palette.js`) mengukur Meningkat dan Derajat 1 hampir sama untuk deuteranopia (ΔE 3,3 terang; 5,9 gelap) dan jarak normal-vision terdekat 12,3 (terang) dan 10,9 (gelap), di bawah target 15. Empat hue di rentang terang yang sama dengan syarat kontras tidak bisa dipisah lebih jauh. Karena itu label teks wajib di chip, dan di grafik (T4.3) titik kategori wajib punya penanda kedua (tooltip berlabel + tabel Riwayat; bentuk penanda per kategori diputuskan di T4.3 dengan `dataviz`).
-- Chip berbentuk pil (`radius-full`) dengan ikon Phosphor `Info` kecil di kanan; tap atau Enter membuka Popover berisi "Acuan klasifikasi klinik PNPK Hipertensi 2026. Satu kali ukur bukan diagnosis." (D14). Untuk Meningkat, popover juga memuat "Tekanan darah di atas normal, belum termasuk hipertensi. Terus pantau dan jaga pola hidup." (PRD §6).
+- Categories are **never** shown by color alone. The chip always contains the full text label; the PDF table writes the category as text so it stays legible in black-and-white printing.
+- The order green, dark yellow, orange, dark red follows the convention of blood pressure charts in clinics, so users recognize the "more severe" direction.
+- Fill passes 3:1 against `bg` and `surface` in both themes (interactive chips and chart points), text on fill passes 4.5:1.
+- Known limit: the dataviz validator (`validate_palette.js`) measures Meningkat and Derajat 1 as nearly identical for deuteranopia (ΔE 3.3 light; 5.9 dark) and the closest normal-vision distance is 12.3 (light) and 10.9 (dark), below the target of 15. Four hues in the same light range with the contrast requirement cannot be separated further. That is why text labels are mandatory on chips, and in the chart (T4.3) category points must have a second marker (labeled tooltip + History table; the marker shape per category is decided in T4.3 with `dataviz`).
+- The chip is pill-shaped (`radius-full`) with a small Phosphor `Info` icon on the right; tap or Enter opens a Popover containing "Acuan klasifikasi klinik PNPK Hipertensi 2026. Satu kali ukur bukan diagnosis." (D14). For Meningkat, the popover also contains "Tekanan darah di atas normal, belum termasuk hipertensi. Terus pantau dan jaga pola hidup." (PRD §6).
 
-## 6. Spasi dan layout
+## 6. Spacing and layout
 
-Skala 4px: `4, 8, 12, 16, 20, 24, 32, 48` (px).
+4px scale: `4, 8, 12, 16, 20, 24, 32, 48` (px).
 
-| Pemakaian                    | Nilai                                                    | Alasan                                           |
-| ---------------------------- | -------------------------------------------------------- | ------------------------------------------------ |
-| Gutter halaman               | 16px di < 640px, 24px di ≥ 640px                         | Lebar baca maksimal di HP 360px                  |
-| Padding kartu                | 16px di < 640px, 20px di ≥ 640px                         | Ruang cukup untuk angka besar                    |
-| Jarak antar kartu dan bagian | 24px                                                     | Whitespace sebagai pemisah, bukan garis          |
-| Jarak antar field form       | 20px                                                     | Label, field, dan hint terbaca sebagai satu grup |
-| Jarak label ke field         | 8px                                                      |                                                  |
-| Lebar konten maksimal        | 40rem untuk form dan daftar; 64rem untuk Beranda desktop | Baris tidak terlalu panjang untuk dibaca         |
+| Usage                          | Value                                                   | Reason                                       |
+| ------------------------------ | ------------------------------------------------------- | -------------------------------------------- |
+| Page gutter                    | 16px below 640px, 24px at ≥ 640px                       | Maximum reading width on a 360px phone       |
+| Card padding                   | 16px below 640px, 20px at ≥ 640px                       | Enough room for large numbers                |
+| Gap between cards and sections | 24px                                                    | Whitespace as separator, not lines           |
+| Gap between form fields        | 20px                                                    | Label, field, and hint read as one group     |
+| Label-to-field gap             | 8px                                                     |                                              |
+| Max content width              | 40rem for forms and lists; 64rem for desktop Beranda    | Lines are not too long to read               |
 
-- Mobile: satu kolom, bottom nav 5 item dengan label teks di bawah ikon, tinggi item ≥ 56px. Desktop (≥ 1024px): side rail kiri dengan item yang sama.
-- Tap target ≥ 48px untuk semua kontrol; input 52px saat `pointer: coarse`.
-- Reflow di 320px tanpa scroll horizontal.
+- Mobile: single column, bottom nav with 5 items with text labels below the icons, item height ≥ 56px. Desktop (≥ 1024px): left side rail with the same items.
+- Tap target ≥ 48px for all controls; input 52px with `pointer: coarse`.
+- Reflow at 320px without horizontal scroll.
 
-## 7. Radius, garis, bayangan
+## 7. Radius, lines, shadows
 
-| Token         | Nilai  | Dipakai untuk                                |
-| ------------- | ------ | -------------------------------------------- |
-| `radius-md`   | 10px   | Tombol, input, radio berbentuk kartu         |
-| `radius-lg`   | 14px   | Kartu                                        |
-| `radius-xl`   | 18px   | Dialog                                       |
-| `radius-full` | 9999px | Hanya chip kategori dan chip ProfileSwitcher |
+| Token         | Value  | Used for                                   |
+| ------------- | ------ | ------------------------------------------ |
+| `radius-md`   | 10px   | Buttons, inputs, card-shaped radio         |
+| `radius-lg`   | 14px   | Cards                                      |
+| `radius-xl`   | 18px   | Dialog                                     |
+| `radius-full` | 9999px | Only category chips and ProfileSwitcher chips |
 
-- Tidak semua elemen berbentuk pil: hanya dua jenis chip, supaya chip terbaca sebagai "label", bukan tombol biasa.
-- Border kontrol 1.5px `border-strong`. Kartu: tanpa border, dipisahkan oleh `surface` di atas `bg`; di tema gelap kartu diberi border 1px `divider` supaya tepinya tetap terlihat.
-- Bayangan hanya untuk dialog (`0 12px 32px rgb(0 0 0 / 0.18)`), karena dialog satu-satunya lapisan di atas halaman. Kartu dan tombol rata.
-- Tanpa glassmorphism, glow, gradient, atau pola latar.
+- Not every element is pill-shaped: only two chip types, so chips read as "labels", not ordinary buttons.
+- Control border 1.5px `border-strong`. Cards: no border, separated by `surface` on `bg`; in dark theme cards get a 1px `divider` border so their edges stay visible.
+- Shadow only for the dialog (`0 12px 32px rgb(0 0 0 / 0.18)`), because the dialog is the only layer above the page. Cards and buttons are flat.
+- No glassmorphism, glow, gradients, or background patterns.
 
-## 8. Fokus dan state interaksi
+## 8. Focus and interaction states
 
-- Fokus: `outline: 3px solid var(--focus); outline-offset: 2px` lewat `:focus-visible` di semua kontrol. Tidak pernah `outline: none` tanpa pengganti.
-- `cursor: pointer` di base layer untuk semua kontrol aktif, `cursor: not-allowed` untuk yang nonaktif.
-- Hover tombol utama: `primary-hover`. Tekan (`:active`): `primary-hover` + inset 1px. Tombol sekunder: border `border-strong`, teks `text`, hover latar `bg`.
-- Nonaktif: atribut `disabled`, teks `text-muted`, latar `bg`, border putus-putus `border-strong`, ditambah teks alasan di dekatnya bila PRD memberikannya (contoh: "Tidak ada data di rentang ini."). Bentuk berbeda, bukan hanya warna.
-- State terpilih (radio Periode, Lengan, Tema): border 2px `primary` + ikon centang, bukan hanya warna.
-- Error field: teks `error` di bawah field lewat `aria-describedby`, ikon Phosphor `WarningCircle`, border field 2px `error`.
+- Focus: `outline: 3px solid var(--focus); outline-offset: 2px` via `:focus-visible` on every control. Never `outline: none` without a replacement.
+- `cursor: pointer` in the base layer for all active controls, `cursor: not-allowed` for disabled ones.
+- Primary button hover: `primary-hover`. Press (`:active`): `primary-hover` + 1px inset. Secondary button: `border-strong` border, `text` text, `bg` background on hover.
+- Disabled: the `disabled` attribute, `text-muted` text, `bg` background, dashed `border-strong` border, plus the reason text nearby when the PRD provides one (example: "Tidak ada data di rentang ini."). Different shape, not just color.
+- Selected state (Period, Arm, Theme radio): 2px `primary` border + check icon, not just color.
+- Field error: `error` text below the field via `aria-describedby`, Phosphor `WarningCircle` icon, 2px `error` field border.
 
-## 9. Gerak
+## 9. Motion
 
-- Hanya transisi `background-color`, `border-color`, `color`, `opacity` ≤ 150ms, `ease-out`, di dalam `@media (prefers-reduced-motion: no-preference)`.
-- Skeleton loading statis (tanpa shimmer atau pulse), dengan tinggi sama seperti isi akhirnya supaya tidak menggeser layout.
-- Spinner di tombol hanya bersama teks ("Menyimpan…", "Membuat analisis…", "Menyiapkan PDF…"); saat reduced motion spinner berhenti, teks tetap.
-- Tanpa animasi masuk, parallax, atau loop.
+- Only transitions of `background-color`, `border-color`, `color`, `opacity` ≤ 150ms, `ease-out`, inside `@media (prefers-reduced-motion: no-preference)`.
+- Static loading skeleton (no shimmer or pulse), with the same height as the final content so it does not shift layout.
+- Spinner in a button only together with text ("Menyimpan…", "Membuat analisis…", "Menyiapkan PDF…"); with reduced motion the spinner stops, the text stays.
+- No entrance animation, parallax, or loops.
 
-## 10. Ikon (Phosphor)
+## 10. Icons (Phosphor)
 
-- Library `@phosphor-icons/react` (D19). Server Component mengimpor dari `@phosphor-icons/react/dist/ssr`. Tanpa lucide-react.
-- Bobot `bold` untuk semua ikon; `fill` hanya untuk item nav yang aktif. Alasan: garis tebal tetap terbaca di HP untuk mata lansia, dan perubahan bobot memberi tanda halaman aktif selain warna.
-- Ukuran 24px di nav, 20px di tombol dan baris.
-- Ikon selalu bersama label teks dan diberi `aria-hidden="true"`. Tombol ikon tanpa teks wajib punya `aria-label`.
-- Pemetaan awal (owner boleh mengganti):
+- `@phosphor-icons/react` library (D19). Server Components import from `@phosphor-icons/react/dist/ssr`. No lucide-react.
+- `bold` weight for all icons; `fill` only for the active nav item. Reason: thick strokes stay legible on phones for elderly eyes, and the weight change marks the active page besides color.
+- 24px in nav, 20px in buttons and rows.
+- Icons always come with a text label and get `aria-hidden="true"`. Icon-only buttons must have an `aria-label`.
+- Initial mapping (owner may change):
 
-| Tempat              | Ikon                     | Relevansi                             |
-| ------------------- | ------------------------ | ------------------------------------- |
-| Beranda             | `House`                  | Halaman awal                          |
-| Riwayat             | `ClockCounterClockwise`  | Daftar pengukuran lampau              |
-| Catat               | `Plus`                   | Aksi menambah pengukuran              |
-| Pengingat           | `Bell`                   | Notifikasi jadwal ukur                |
-| Akun                | `UserCircle`             | Pengaturan akun                       |
-| Detak tidak teratur | `Heartbeat`              | Sama dengan ikon detak di layar OMRON |
-| Info chip kategori  | `Info`                   | Membuka penjelasan                    |
-| Ubah / Hapus        | `PencilSimple` / `Trash` | Aksi baris riwayat                    |
-| Ekspor PDF          | `FilePdf`                | Jenis file yang diunduh               |
-| Pemilih profil      | `CaretDown`              | Membuka daftar profil                 |
+| Place                   | Icon                     | Relevance                                             |
+| ----------------------- | ------------------------ | ----------------------------------------------------- |
+| Beranda                 | `House`                  | Landing page                                          |
+| Riwayat                 | `ClockCounterClockwise`  | List of past measurements                             |
+| Catat                   | `Plus`                   | Action to add a measurement                           |
+| Pengingat               | `Bell`                   | Measurement schedule notification                     |
+| Akun                    | `UserCircle`             | Account settings                                      |
+| Irregular heartbeat     | `Heartbeat`              | Same as the heartbeat icon on the OMRON screen        |
+| Category chip info      | `Info`                   | Opens the explanation                                 |
+| Edit / Delete           | `PencilSimple` / `Trash` | History row actions                                   |
+| Export PDF              | `FilePdf`                | The type of file being downloaded                     |
+| Profile switcher        | `CaretDown`              | Opens the profile list                                |
 
-## 11. Aset yang belum disetujui (R-23)
+## 11. Assets not yet approved (R-23)
 
-- Logo: wordmark teks "TensiKami", Plus Jakarta Sans 700, warna `primary`. Placeholder sampai owner memberi konsep logo.
-- Ikon PWA 192, 512, maskable: monogram placeholder, ditandai di `public/icons/README.md` (fase 6).
-- Tanpa foto, avatar, ilustrasi, testimoni, atau statistik.
-- Grafik (T4.3), **menunggu persetujuan owner**. Tanpa warna baru, hanya token yang sudah ada:
-  - SYS: garis 2px `text`. DIA: garis 2px `primary`. PULSE (toggle): garis 2px `text-muted` putus-putus `6 4`. Garis acuan 135 dan 85: `border-strong` titik-titik `2 4`, dinamai di legenda "Batas tensi rumah (135/85)" dan diberi tick sendiri di sumbu Y.
-  - Titik sesi: fill kategori (bagian 5), r 5px, cincin 2px `surface`. Kategori juga tertulis di tooltip, jadi warna bukan satu-satunya penanda (jawaban butir 2 bagian 13).
-  - Alasan: validator `dataviz` menolak pasangan token ini sebagai palet kategorikal (`text` dan `primary` terlalu dekat untuk deuteranopia, `text-muted` di bawah batas chroma). Identitas garis tetap aman karena SYS selalu di atas DIA (SYS > DIA dijaga skema), garis PULSE dan acuan punya pola garis berbeda, dan legenda selalu ada. Palet seri baru (contoh biru, ungu tua, teal yang lolos validator) ditolak karena menambah 3 warna di luar R-29 dan biru/ungu mudah tertukar dengan warna kategori di tema gelap.
+- Logo: text wordmark "TensiKami", Plus Jakarta Sans 700, color `primary`. Placeholder until the owner supplies a logo concept.
+- PWA icons 192, 512, maskable: placeholder monogram, marked in `public/icons/README.md` (phase 6).
+- No photos, avatars, illustrations, testimonials, or statistics.
+- Chart (T4.3), **awaiting owner approval**. No new colors, only existing tokens:
+  - SYS: 2px `text` line. DIA: 2px `primary` line. PULSE (toggle): 2px `text-muted` dashed `6 4`. Reference lines 135 and 85: `border-strong` dotted `2 4`, named in the legend "Batas tensi rumah (135/85)" and given their own tick on the Y axis.
+  - Session points: category fill (section 5), r 5px, 2px `surface` ring. The category is also written in the tooltip, so color is not the only marker (answer to item 2 of section 13).
+  - Reason: the `dataviz` validator rejects this token pair as a categorical palette (`text` and `primary` are too close for deuteranopia, `text-muted` is below the chroma limit). Line identity stays safe because SYS is always above DIA (SYS > DIA is enforced by the schema), the PULSE and reference lines have different dash patterns, and the legend is always present. A new series palette (e.g. blue, deep purple, teal that pass the validator) was rejected because it adds 3 colors beyond R-29 and blue/purple are easily confused with the category colors in dark theme.
 
-## 12. Bukti kontras
+## 12. Contrast evidence
 
-Dijalankan dengan `python ~/.claude/skills/antislop-human/contrast-check.py "<fg>" "<bg>"` (2026-11-27). Output ditempel apa adanya.
+Run with `python ~/.claude/skills/antislop-human/contrast-check.py "<fg>" "<bg>"` (2026-11-27). Output pasted verbatim.
 
-Cara membaca: pasangan teks harus PASS di baris `normal text (4.5:1)`. Pasangan non-teks (border, ring fokus, fill chip, titik grafik) diukur dengan batas 3:1 (WCAG 1.4.11), yaitu baris `large text (3.0:1)`. Token non-teks tidak pernah membawa teks, jadi baris `normal text` pada pasangan itu tidak berlaku; tiga baris `FAIL` di bawah semuanya milik `border-strong` dan semuanya PASS di batas 3:1.
+How to read: text pairs must PASS on the `normal text (4.5:1)` line. Non-text pairs (borders, focus rings, chip fills, chart points) are measured with the 3:1 threshold (WCAG 1.4.11), i.e. the `large text (3.0:1)` line. Non-text tokens never carry text, so the `normal text` line does not apply to those pairs; the three `FAIL` lines below all belong to `border-strong` and all PASS at the 3:1 threshold.
 
-Hasil: 56 pasangan, 0 gagal di batas yang berlaku.
+Result: 56 pairs, 0 failures at the applicable threshold.
 
-Terang (teks, butuh 4.5:1):
+Light (text, needs 4.5:1):
 
 ```text
 $ python contrast-check.py "#23201C" "#F6F3EE"   # text / bg
@@ -216,7 +216,7 @@ $ python contrast-check.py "#FFFFFF" "#9F1239"   # on-cat / cat-derajat-2
   ratio: 8.02:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
 ```
 
-Terang (non-teks, butuh 3:1):
+Light (non-text, needs 3:1):
 
 ```text
 $ python contrast-check.py "#857C70" "#F6F3EE"   # border-strong / bg
@@ -249,7 +249,7 @@ $ python contrast-check.py "#9F1239" "#F6F3EE"   # cat-derajat-2 / bg
   ratio: 7.24:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
 ```
 
-Gelap (teks, butuh 4.5:1):
+Dark (text, needs 4.5:1):
 
 ```text
 $ python contrast-check.py "#F3EEE7" "#171513"   # text / bg
@@ -282,7 +282,7 @@ $ python contrast-check.py "#161310" "#F27CA0"   # on-cat / cat-derajat-2
   ratio: 7.20:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
 ```
 
-Gelap (non-teks, butuh 3:1):
+Dark (non-text, needs 3:1):
 
 ```text
 $ python contrast-check.py "#8E8477" "#171513"   # border-strong / bg
@@ -315,15 +315,15 @@ $ python contrast-check.py "#F27CA0" "#171513"   # cat-derajat-2 / bg
   ratio: 7.08:1 | normal text (4.5:1): PASS | large text  (3.0:1): PASS
 ```
 
-Tidak diukur: `divider` (dekoratif, lihat bagian 4) dan state nonaktif (WCAG 1.4.3 mengecualikan kontrol nonaktif; tetap dibedakan dengan border putus-putus dan teks alasan).
+Not measured: `divider` (decorative, see section 4) and disabled states (WCAG 1.4.3 exempts disabled controls; they are still distinguished by a dashed border and reason text).
 
-## 13. Untuk diputuskan owner
+## 13. For the owner to decide
 
-1. Palet kategori: setuju hijau, kuning tua, oranye, merah tua (terang) dan versi lebih terang di tema gelap, dengan Derajat 2 berwarna merah muda tua di tema gelap (`#F27CA0`) supaya terpisah dari oranye?
-2. Batas buta warna di bagian 5 diterima, dengan syarat label teks selalu ada dan grafik memakai penanda kedua (diputuskan di T4.3)?
-3. Pemetaan ikon di bagian 10 diterima?
-4. Warna grafik di bagian 11 (SYS `text`, DIA `primary`, PULSE `text-muted` putus-putus, garis acuan titik-titik, titik berwarna kategori + kategori di tooltip) diterima?
+1. Category palette: agree with green, dark yellow, orange, dark red (light) and lighter versions in dark theme, with Derajat 2 in dark pink in dark theme (`#F27CA0`) so it separates from the orange?
+2. The color blindness limit in section 5 is accepted, provided text labels are always present and the chart uses a second marker (decided in T4.3)?
+3. The icon mapping in section 10 is accepted?
+4. The chart colors in section 11 (SYS `text`, DIA `primary`, PULSE dashed `text-muted`, dotted reference lines, points colored by category + category in tooltip) are accepted?
 
-## Persetujuan
+## Approval
 
-- [x] Disetujui owner. Tanggal: 2026-11-27 (dicatat juga di Development Log rencana).
+- [x] Approved by owner. Date: 2026-11-27 (also recorded in the plan's Development Log).
